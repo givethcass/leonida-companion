@@ -1,0 +1,21 @@
+{
+  "name": "leonida-companion",
+  "private": true,
+  "description": "Portfolio concept: an official-style companion app for GTA 6. Unofficial; not affiliated with Rockstar Games or Take-Two Interactive.",
+  "workspaces": [
+    "packages/*"
+  ],
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "seed": "npm run seed -w @leonida/seed",
+    "check": "npm run check --workspaces --if-present"
+  },
+  "devDependencies": {
+    "@apidevtools/swagger-parser": "^13.1.0",
+    "ajv": "^8.20.0",
+    "ajv-formats": "^3.0.1",
+    "yaml": "^2.9.1"
+  }
+}

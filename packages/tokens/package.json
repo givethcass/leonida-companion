@@ -1,0 +1,13 @@
+{
+  "name": "@leonida/tokens",
+  "private": true,
+  "type": "module",
+  "description": "Design tokens for Leonida Companion (direction A, Atardecer en Leonida).",
+  "exports": {
+    ".": "./src/index.mjs",
+    "./tokens.json": "./src/tokens.json"
+  },
+  "scripts": {
+    "check": "node test/check.mjs"
+  }
+}

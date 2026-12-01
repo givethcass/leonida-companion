@@ -1,0 +1,217 @@
+openapi: 3.1.0
+info:
+  title: Leonida Companion API (simulated)
+  version: 0.1.0
+  description: >
+    Contract for the simulated backend of Leonida Companion, a portfolio concept of an
+    official-style companion app for GTA 6. Unofficial; not affiliated with Rockstar Games
+    or Take-Two Interactive. The backend runs inside the app; data comes from packages/seed.
+servers:
+  - url: https://leonida.local/v1
+paths:
+  /me:
+    get:
+      summary: The signed-in player, with story progress, money and stats
+      responses:
+        '200': { description: OK, content: { application/json: { schema: { $ref: '#/components/schemas/Player' } } } }
+  /story/missions:
+    get:
+      summary: Every story mission with the player's status
+      responses:
+        '200': { description: OK, content: { application/json: { schema: { type: array, items: { $ref: '#/components/schemas/Mission' } } } } }
+  /map/regions:
+    get:
+      summary: The six regions of Leonida
+      responses:
+        '200': { description: OK, content: { application/json: { schema: { type: array, items: { $ref: '#/components/schemas/Region' } } } } }
+  /map/places:
+    get:
+      summary: Places on the map, filterable by region and type
+      parameters:
+        - { name: region, in: query, schema: { $ref: '#/components/schemas/RegionId' } }
+        - { name: type, in: query, schema: { $ref: '#/components/schemas/PlaceType' } }
+      responses:
+        '200': { description: OK, content: { application/json: { schema: { type: array, items: { $ref: '#/components/schemas/Place' } } } } }
+  /me/collectibles:
+    get:
+      summary: Collectible progress by kind and region
+      responses:
+        '200': { description: OK, content: { application/json: { schema: { type: array, items: { $ref: '#/components/schemas/CollectibleProgress' } } } } }
+  /vehicles:
+    get:
+      summary: Vehicle catalog
+      responses:
+        '200': { description: OK, content: { application/json: { schema: { type: array, items: { $ref: '#/components/schemas/Vehicle' } } } } }
+  /me/garage:
+    get:
+      summary: Vehicles the player owns
+      responses:
+        '200': { description: OK, content: { application/json: { schema: { type: array, items: { $ref: '#/components/schemas/GarageEntry' } } } } }
+  /properties:
+    get:
+      summary: Businesses to buy, with the ones the player owns
+      responses:
+        '200': { description: OK, content: { application/json: { schema: { type: array, items: { $ref: '#/components/schemas/Property' } } } } }
+  /news:
+    get:
+      summary: News visible at the demo clock's time, newest first
+      parameters:
+        - { name: at, in: query, description: Demo clock time, schema: { type: string, format: date-time } }
+      responses:
+        '200': { description: OK, content: { application/json: { schema: { type: array, items: { $ref: '#/components/schemas/NewsItem' } } } } }
+components:
+  schemas:
+    RegionId:
+      type: string
+      enum: [mount-kalaga, ambrosia, port-gellhorn, grassrivers, vice-city, leonida-keys]
+    PlaceType:
+      type: string
+      enum: [shop, safehouse, landmark, service]
+    Protagonist:
+      type: string
+      enum: [jason, lucia, duo]
+    Point:
+      type: object
+      required: [x, y]
+      properties:
+        x: { type: integer, minimum: 0, maximum: 1000 }
+        y: { type: integer, minimum: 0, maximum: 1400 }
+    Region:
+      type: object
+      required: [id, name, kind, center, blurb]
+      properties:
+        id: { $ref: '#/components/schemas/RegionId' }
+        name: { type: string }
+        kind: { type: string }
+        center: { $ref: '#/components/schemas/Point' }
+        blurb: { type: string }
+    Place:
+      type: object
+      required: [id, region, name, type, x, y]
+      properties:
+        id: { type: string }
+        region: { $ref: '#/components/schemas/RegionId' }
+        name: { type: string }
+        type: { $ref: '#/components/schemas/PlaceType' }
+        x: { type: integer, minimum: 0, maximum: 1000 }
+        y: { type: integer, minimum: 0, maximum: 1400 }
+    Mission:
+      type: object
+      required: [id, chapter, order, title, who, region, status]
+      properties:
+        id: { type: string, pattern: '^m[0-9]{2}$' }
+        chapter: { type: integer, minimum: 1, maximum: 10 }
+        order: { type: integer, minimum: 1, maximum: 5 }
+        title: { type: string }
+        who: { $ref: '#/components/schemas/Protagonist' }
+        region: { $ref: '#/components/schemas/RegionId' }
+        status: { type: string, enum: [done, current, locked] }
+        completedAt: { type: string, format: date-time }
+        medal: { type: string, enum: [gold, silver, bronze] }
+        minutes: { type: integer, minimum: 1 }
+    CollectibleProgress:
+      type: object
+      required: [id, name, total, found, perRegion]
+      properties:
+        id: { type: string }
+        name: { type: string }
+        total: { type: integer, minimum: 1 }
+        found: { type: integer, minimum: 0 }
+        perRegion:
+          type: array
+          items:
+            type: object
+            required: [region, total, found]
+            properties:
+              region: { $ref: '#/components/schemas/RegionId' }
+              total: { type: integer, minimum: 0 }
+              found: { type: integer, minimum: 0 }
+    Vehicle:
+      type: object
+      required: [id, make, model, class, topSpeedKmh, price]
+      properties:
+        id: { type: string }
+        make: { type: string, description: Invented maker }
+        model: { type: string }
+        class: { type: string }
+        topSpeedKmh: { type: integer, minimum: 1 }
+        price: { type: integer, minimum: 0 }
+    GarageEntry:
+      type: object
+      required: [vehicleId, owner, color, mods, storedAt, acquiredAt, favorite]
+      properties:
+        vehicleId: { type: string }
+        owner: { $ref: '#/components/schemas/Protagonist' }
+        color: { type: string }
+        mods: { type: array, items: { type: string } }
+        storedAt: { type: string, description: Place id of a safehouse }
+        acquiredAt: { type: string, format: date-time }
+        favorite: { type: boolean }
+    Property:
+      type: object
+      required: [id, name, region, price, weekly, owned]
+      properties:
+        id: { type: string }
+        name: { type: string }
+        region: { $ref: '#/components/schemas/RegionId' }
+        price: { type: integer, minimum: 0 }
+        weekly: { type: integer, minimum: 0, description: Income per in-game week }
+        owned: { type: boolean }
+        earnedToDate: { type: integer, minimum: 0 }
+    ProtagonistStats:
+      type: object
+      required: [distanceKm, wantedMaxStars, timesWanted, headshots, vehiclesStolen]
+      properties:
+        distanceKm: { type: integer, minimum: 0 }
+        wantedMaxStars: { type: integer, minimum: 0, maximum: 5 }
+        timesWanted: { type: integer, minimum: 0 }
+        headshots: { type: integer, minimum: 0 }
+        vehiclesStolen: { type: integer, minimum: 0 }
+    Player:
+      type: object
+      required: [id, gamertag, platform, startedAt, playtimeHours, storyPercent, currentMissionId, money, stats, timeByRegion, curiosities]
+      properties:
+        id: { type: string }
+        gamertag: { type: string }
+        platform: { type: string, enum: [PS5, Xbox Series X|S] }
+        startedAt: { type: string, format: date-time }
+        playtimeHours: { type: number, minimum: 0 }
+        storyPercent: { type: integer, minimum: 0, maximum: 100 }
+        currentMissionId: { type: string }
+        money:
+          type: object
+          required: [jason, lucia]
+          properties:
+            jason: { type: integer, minimum: 0 }
+            lucia: { type: integer, minimum: 0 }
+        stats:
+          type: object
+          required: [jason, lucia, duo]
+          properties:
+            jason: { $ref: '#/components/schemas/ProtagonistStats' }
+            lucia: { $ref: '#/components/schemas/ProtagonistStats' }
+            duo:
+              type: object
+              required: [missionsTogether, photosTaken, goldMedals]
+              properties:
+                missionsTogether: { type: integer, minimum: 0 }
+                photosTaken: { type: integer, minimum: 0 }
+                goldMedals: { type: integer, minimum: 0 }
+        timeByRegion:
+          type: array
+          items:
+            type: object
+            required: [region, hours]
+            properties:
+              region: { $ref: '#/components/schemas/RegionId' }
+              hours: { type: number, minimum: 0 }
+        curiosities: { type: array, items: { type: string } }
+    NewsItem:
+      type: object
+      required: [id, publishedAt, kind, title, summary]
+      properties:
+        id: { type: string }
+        publishedAt: { type: string, format: date-time }
+        kind: { type: string, enum: [launch, patch, guide, known-issue, event, online] }
+        title: { type: string }
+        summary: { type: string }
