@@ -2,6 +2,7 @@
 
 Documento vivo: https://claude.ai/artifact/L8mPxwQ59dxi3ouuG2RB1d
 Opciones visuales: https://claude.ai/artifact/Ep1qyJCNe6MUFY4c2aSCN4
+Pantallas clave: https://claude.ai/artifact/D3zn25RjieVAtxoHhtG3B3
 
 | Semana | Entrega |
 | --- | --- |

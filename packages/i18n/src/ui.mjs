@@ -1,0 +1,20 @@
+// English for screen text. Keys are the Spanish text.
+export const ui = {
+  'Inicio': 'Home', 'Noticias': 'News', 'Mapa': 'Map', 'Historia': 'Story', 'Mi historia': 'My story', 'Comunidad': 'Social',
+  'Sigue donde te quedaste': 'Pick up where you left off', 'Abrir el mapa': 'Open the map', 'Ver todo': 'See all',
+  'Capítulo {a}': 'Chapter {a}', 'Cap. {a}': 'Ch. {a}', 'Misión actual': 'Current mission', 'Misiones': 'Missions',
+  'Completada': 'Completed', 'En curso': 'In progress', 'Bloqueada': 'Locked', 'Oro': 'Gold', 'Plata': 'Silver', 'Bronce': 'Bronze',
+  'Te falta en {a}': 'Still to find in {a}', '{a} coleccionables': '{a} collectibles', 'Coleccionables': 'Collectibles',
+  'Dinero': 'Money', 'Tiempo de juego': 'Play time', '{a} h': '{a} h', 'Destacada': 'Featured', 'Patrocinado': 'Sponsored',
+  'Garaje': 'Garage', 'Propiedades': 'Properties', 'Tuya': 'Owned', 'En venta': 'For sale', 'Ingreso semanal': 'Weekly income',
+  'Ganado': 'Earned', 'Mejoras': 'Upgrades', 'Guardado en': 'Stored at', 'Vel. máx.': 'Top speed', 'Favorito': 'Favorite',
+  'Distancia': 'Distance', 'Estrellas máx.': 'Max stars', 'Veces buscado': 'Times wanted', 'Tiros a la cabeza': 'Headshots',
+  'Vehículos robados': 'Vehicles stolen', 'Juntos': 'Together', 'Misiones en dúo': 'Duo missions', 'Fotos': 'Photos', 'Medallas de oro': 'Gold medals',
+  'Tiempo por región': 'Time by region', 'Curiosidades': 'Fun facts', 'Dúo': 'Duo',
+  'Capas': 'Layers', 'Tiendas': 'Shops', 'Escondites': 'Safehouses', 'Lugares': 'Landmarks', 'Servicios': 'Services',
+  'Progreso en la región': 'Region progress', 'Lugares en {a}': 'Places in {a}', '{a} lugares': '{a} places', 'Cómo llegar': 'Get directions',
+  'Parche': 'Patch', 'Problema conocido': 'Known issue', 'Guía': 'Guide', 'Evento': 'Event', 'Lanzamiento': 'Launch',
+  'Online, próximamente': 'Online, coming soon', 'Avísame cuando llegue': 'Notify me when it arrives', 'Te avisaremos': "We'll let you know",
+  'Crews de ejemplo': 'Example crews', 'Reto de la semana': 'Weekly challenge', 'Fotos de la comunidad': 'Community photos',
+  'Concepto no oficial': 'Unofficial concept', 'Hace {a} días': '{a} days ago', 'Hoy': 'Today', 'Ayer': 'Yesterday',
+};

@@ -9,3 +9,4 @@ expo-env.d.ts
 dist-portable/
 dist-demo/
 _site/
+design/canvas/dist/

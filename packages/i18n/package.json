@@ -1,0 +1,8 @@
+{
+  "name": "@leonida/i18n",
+  "private": true,
+  "type": "module",
+  "description": "Spanish is the source text; this package translates it to English.",
+  "exports": { ".": "./src/index.mjs" },
+  "scripts": { "check": "node test/check.mjs" }
+}
