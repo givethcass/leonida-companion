@@ -67,6 +67,6 @@ export const ui = {
   'Esta sección es la capa social de la app: jugadores, fotos y cifras son de ejemplo.': "This section is the app's social layer: players, photos and numbers are examples.",
   'Guías para empezar': 'Starter guides', 'Condado de {a}': '{a} County',
   'Los totales son los del juego; el reparto por región es una estimación de la app.': "Totals are the game's; the split by region is the app's estimate.",
-  'Leonida tiene cinco condados: Mariana, Vice-Dale, Kelly, Leonard y Lummox. El mapa es la Florida real en la que se inspira el juego, con cada región sobre la zona que parodia; las ubicaciones son aproximadas.':
-    'Leonida has five counties: Mariana, Vice-Dale, Kelly, Leonard and Lummox. The map is the real Florida the game is based on, with each region over the area it parodies; locations are approximate.',
+  'Leonida tiene cinco condados: Mariana, Vice-Dale, Kelly, Leonard y Lummox. El mapa parte de la Florida real y la deforma hacia la forma de Leonida: el Panhandle se pliega, Vice City y los Cayos crecen y la costa cambia. Las ubicaciones son aproximadas.':
+    'Leonida has five counties: Mariana, Vice-Dale, Kelly, Leonard and Lummox. The map starts from real Florida and bends it toward the shape of Leonida: the Panhandle folds in, Vice City and the Keys grow and the coast changes. Locations are approximate.',
 };

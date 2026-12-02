@@ -1,32 +1,24 @@
 // Builds the Leonida map from public-domain geography of Florida (US Census cartographic
 // boundaries via us-atlas, and Natural Earth 10m). See tools/map/README.md. Usage:
-//   node build-map.mjs <dataDir/> <outTsFile> <outSeedGeoFile> [previewSvg]
+//   node build-map.mjs <dataDir/> <outTsFile> [previewSvg]
 import { readFileSync, writeFileSync } from 'node:fs';
-import * as d3 from 'd3-geo';
 import pc from 'polygon-clipping';
 import { feature, merge, mesh } from 'topojson-client';
 import { topology } from 'topojson-server';
+import { BEND, projectExact } from '../../packages/seed/src/geo.mjs';
 import { presimplify, simplify } from 'topojson-simplify';
 
-const [G, OUT_TS, OUT_SEED, OUT_SVG] = process.argv.slice(2);
+const [G, OUT_TS, OUT_SVG] = process.argv.slice(2);
 
 const W = 1000, H = 1400;
 const read = (f) => JSON.parse(readFileSync(G + f));
 
-// ---- Projection: Mercator, Florida from the Forgotten Coast to the Keys fitted to the grid.
-const FIT = [-86.0, 24.4, -79.85, 31.0];
+// ---- Projection: real Florida in Mercator, bent toward the game's shape (packages/seed/src/geo.mjs).
 const rect = ([x0, y0, x1, y1]) => ({ type: 'Polygon', coordinates: [[[x0, y0], [x1, y0], [x1, y1], [x0, y1], [x0, y0]]] });
-const projection = d3.geoMercator().fitExtent([[30, 30], [W - 30, H - 30]], { type: 'MultiPoint', coordinates: [[FIT[0], FIT[1]], [FIT[2], FIT[3]]] });
-const scale = projection.scale(), [tx, ty] = projection.translate();
-const P = ([lon, lat]) => {
-  const l = (lon * Math.PI) / 180, p = (lat * Math.PI) / 180;
-  return [scale * l + tx, ty - scale * Math.log(Math.tan(Math.PI / 4 + p / 2))];
-};
-// Data is kept a bit past the grid so wide screens (letterboxed) still show geography.
-const [lonL, latT] = projection.invert([-380, -80]);
-const [lonR, latB] = projection.invert([W + 380, H + 80]);
-const CLIP = [lonL, latB, lonR, latT];
-console.log('scale', scale.toFixed(3), 'translate', tx.toFixed(3), ty.toFixed(3), 'clip', CLIP.map((v) => v.toFixed(2)).join(','));
+if (process.env.MEASURE) Object.assign(BEND.fit, { s: 1, x0: 0, y0: 0, ox: 0, oy: 0 });
+const P = projectExact;
+// Data is kept well past the grid so wide screens (letterboxed) still show geography.
+const CLIP = [-91.5, 23.14, -77.17, 32.4];
 
 // ---- polygon helpers (lon/lat, polygon-clipping format: MultiPolygon = Polygon[] = Ring[] = Point[])
 const asMulti = (g) => (g.type === 'Polygon' ? [g.coordinates] : g.type === 'MultiPolygon' ? g.coordinates : []);
@@ -47,11 +39,17 @@ const landSrc = [...read('ne_10m_land.geojson').features, ...read('ne_10m_minor_
 let land = [];
 for (const f of landSrc) { const c = clipTo(asMulti(f.geometry), LAND_BOX); if (c.length) land.push(c); }
 land = union(...land);
+// Invented islands in Vice City's bay: Starfish Island's cluster and a port island (not in the real bay).
+const blob = (lon, lat, rx, ry, rot = 0, n = 24) => [[Array.from({ length: n + 1 }, (_, i) => { const a = ((i % n) / n) * Math.PI * 2, x = Math.cos(a) * rx, y = Math.sin(a) * ry; return [lon + x * Math.cos(rot) - y * Math.sin(rot), lat + x * Math.sin(rot) + y * Math.cos(rot)]; })]];
+const ISLANDS = [blob(-80.152, 25.776, 0.011, 0.006, 0.3), blob(-80.163, 25.769, 0.009, 0.005, -0.2), blob(-80.146, 25.765, 0.008, 0.005, 0.5), blob(-80.178, 25.758, 0.026, 0.006, 0.15)];
+land = union(land, ...ISLANDS);
 
 const us = read('us/package/counties-10m.json');
 const states = feature(us, us.objects.states).features;
 const neighborStates = union(...states.filter((s) => ['01', '13', '28'].includes(s.id)).map((s) => clipTo(asMulti(s.geometry), CLIP)));
-const flZone = pc.difference(rect(CLIP).coordinates, neighborStates);
+// Florida's own box, so barrier islands of Georgia or Mississippi (outside the Census state outlines) stay neighbors.
+const FL_BOX = [[[[-87.65, 24.3], [-79.8, 24.3], [-79.8, 30.72], [-81.7, 30.72], [-81.7, 31.01], [-87.65, 31.01], [-87.65, 24.3]]]];
+const flZone = pc.intersection(pc.difference(rect(CLIP).coordinates, neighborStates), FL_BOX);
 const flLand = pc.intersection(land, flZone);
 const neighbors = pc.difference(land, flZone);
 
@@ -134,14 +132,24 @@ const countyLineCoords = countyLines.coordinates;
 const REEF = [[-80.09, 25.6], [-80.15, 25.38], [-80.25, 25.2], [-80.37, 25.03], [-80.52, 24.9], [-80.62, 24.85], [-80.8, 24.76], [-80.98, 24.67], [-81.1, 24.63], [-81.3, 24.57], [-81.42, 24.54], [-81.6, 24.5], [-81.8, 24.46], [-81.95, 24.45]];
 
 // ---- Project, build one topology so shared borders simplify the same way.
-const projPoly = (mp) => ({ type: 'MultiPolygon', coordinates: mp.map((poly) => poly.map((ring) => ring.map(P))) });
-const projLines = (ls) => ({ type: 'MultiLineString', coordinates: ls.map((l) => l.map(P)) });
+// Long straight segments are split first so the bend curves them like everything else.
+const dense = (line, step = 0.02) => { const out = []; for (let i = 0; i < line.length; i++) { const p = line[i]; if (i) { const q = line[i - 1], n = Math.ceil(Math.hypot(p[0] - q[0], p[1] - q[1]) / step); for (let k = 1; k < n; k++) out.push([q[0] + ((p[0] - q[0]) * k) / n, q[1] + ((p[1] - q[1]) * k) / n]); } out.push(p); } return out; };
+const projPoly = (mp) => ({ type: 'MultiPolygon', coordinates: mp.map((poly) => poly.map((ring) => dense(ring).map(P))) });
+const projLines = (ls) => ({ type: 'MultiLineString', coordinates: ls.map((l) => dense(l).map(P)) });
 const objects = {
   land: projPoly(flLand), neighbors: projPoly(neighbors), lakes: projPoly(lakes), deep: projPoly(deep), deeper: projPoly(deeper), deepest: projPoly(deepest),
   parks: projPoly(parks), urban: projPoly(urban),
   roadsMajor: projLines(roadsMajor), roadsMinor: projLines(roadsMinor), rivers: projLines(rivers), counties: projLines(countyLineCoords),
   regions: { type: 'FeatureCollection', features: ORDER.map((id) => ({ type: 'Feature', id, properties: {}, geometry: projPoly(regions[id]) })) },
 };
+if (process.env.MEASURE) {
+  let b = [Infinity, Infinity, -Infinity, -Infinity];
+  for (const poly of objects.land.coordinates) for (const [x, y] of poly[0]) b = [Math.min(b[0], x), Math.min(b[1], y), Math.max(b[2], x), Math.max(b[3], y)];
+  const w = b[2] - b[0], h = b[3] - b[1], sc = Math.min(850 / w, 1200 / h); // leaves sea on the east for Vice City's name
+  console.log('land bbox before fit', b.map((v) => v.toFixed(1)).join(', '));
+  console.log(`fit: { s: ${sc.toFixed(4)}, x0: ${b[0].toFixed(1)}, y0: ${b[1].toFixed(1)}, ox: ${(40 + (850 - w * sc) / 2).toFixed(1)}, oy: ${(110 + (1200 - h * sc) / 2).toFixed(1)} }`);
+  process.exit(0);
+}
 let topo = topology(objects, 1e6);
 topo = presimplify(topo);
 const MIN = Number(process.env.MIN_AREA || 0.35);
@@ -230,29 +238,32 @@ out.LIGHTS = lights.map(([x, y]) => `M${num(x)} ${num(y)}h0`).join('');
 const marsh = scatter(geo('parks'), 70, 11);
 out.MARSH = marsh.map(([x, y]) => `M${num(x)} ${num(y)}h4`).join('');
 
-// ---- Mount Kalaga: invented relief (Florida is flat; the game's region has a mountain).
-const PEAK = P([-81.78, 29.22]);
+// ---- Mount Kalaga: an invented range (Florida is flat; the game's region has mountains).
+const PEAKS = [[-81.8, 29.25, 7], [-82.02, 29.5, 5], [-81.6, 29.48, 4], [-82.2, 29.2, 3]].map(([lon, lat, n]) => [...P([lon, lat]), n]);
 const rings = [];
-for (let k = 1; k <= 6; k++) {
-  const rnd = mulberry(100 + k); const pts = [];
-  const ph = rnd() * 6.28, ph2 = rnd() * 6.28;
-  for (let i = 0; i <= 48; i++) {
-    const a = (i / 48) * Math.PI * 2;
-    const rad = k * 9 * (1 + 0.18 * Math.sin(3 * a + ph) + 0.1 * Math.sin(5 * a + ph2));
-    pts.push([PEAK[0] + Math.cos(a) * rad * 1.25, PEAK[1] + Math.sin(a) * rad]);
+PEAKS.forEach(([px, py, n], j) => {
+  for (let k = 1; k <= n; k++) {
+    const rnd = mulberry(100 + j * 10 + k); const pts = [];
+    const ph = rnd() * 6.28, ph2 = rnd() * 6.28;
+    for (let i = 0; i <= 48; i++) {
+      const a = (i / 48) * Math.PI * 2;
+      const rad = k * 8 * (1 + 0.2 * Math.sin(3 * a + ph) + 0.12 * Math.sin(5 * a + ph2));
+      pts.push([px + Math.cos(a) * rad * 1.3, py + Math.sin(a) * rad]);
+    }
+    pts[pts.length - 1] = pts[0];
+    rings.push(encRing(pts, true));
   }
-  pts[pts.length - 1] = pts[0];
-  rings.push(encRing(pts, true));
-}
+});
 out.RELIEF = rings.join('');
 
 const sizes = Object.fromEntries([...Object.entries(out), ...Object.entries(REGION_PATHS).map(([k, v]) => ['r:' + k, v])].map(([k, v]) => [k, v.length]));
 console.log(sizes, 'total', Object.values(sizes).reduce((a, b) => a + b, 0));
 
 // ---- Write the app module.
-const header = `// Generated by the map build script from public-domain geography: US Census cartographic boundaries
-// (via us-atlas) and Natural Earth 10m. Leonida is a parody of Florida, so the app draws real Florida
-// and maps each of the game's regions onto the area it is based on. Grid: 1000 x 1400, north up.
+const header = `// Generated by tools/map from public-domain geography: US Census cartographic boundaries (via us-atlas)
+// and Natural Earth 10m. Leonida parodies Florida, so the map starts from real Florida and bends it toward
+// the game's shape (packages/seed/src/geo.mjs); each region covers the area it is based on, plus a few
+// invented features (Vice City's islands, Mount Kalaga's range). Grid: 1000 x 1400, north up.
 // Do not edit by hand.
 /* eslint-disable */
 `;
@@ -260,26 +271,18 @@ let ts = header;
 for (const [k, v] of Object.entries(out)) ts += `export const ${k} = '${v}';\n`;
 ts += `export const REGION_PATHS: Record<string, string> = ${JSON.stringify(REGION_PATHS)};\n`;
 ts += `/** [minX, minY, maxX, maxY] of each region on the grid. */\nexport const REGION_BOX: Record<string, [number, number, number, number]> = ${JSON.stringify(REGION_BOX)};\n`;
-ts += `export const PEAK = [${PEAK.map((v) => Math.round(v)).join(', ')}] as const;\n`;
-writeFileSync(OUT_TS, ts);
-
-// ---- Write the seed projection.
-const seed = `// Generated by the map build script. The app's map is real Florida geography in Mercator, fitted to
-// the 1000 x 1400 grid; project() turns a real-world [lon, lat] into a grid point.
-export const PROJECTION = { scale: ${scale.toFixed(4)}, tx: ${tx.toFixed(4)}, ty: ${ty.toFixed(4)} };
-
-/** [lon, lat] in degrees to [x, y] on the app's map grid (rounded). */
-export function project([lon, lat]) {
-  const l = (lon * Math.PI) / 180, p = (lat * Math.PI) / 180;
-  return [Math.round(PROJECTION.scale * l + PROJECTION.tx), Math.round(PROJECTION.ty - PROJECTION.scale * Math.log(Math.tan(Math.PI / 4 + p / 2)))];
+{
+  let b = [Infinity, Infinity, -Infinity, -Infinity];
+  const g = geo('land'); for (const poly of g.coordinates) for (const [x, y] of poly[0]) b = [Math.min(b[0], x), Math.min(b[1], y), Math.max(b[2], x), Math.max(b[3], y)];
+  ts += `/** Leonida's land on the grid, with sea around it and room east and south for the Vice City and Keys names. */\nexport const STATE_BOX: [number, number, number, number] = ${JSON.stringify([b[0] - 20, b[1] - 25, b[2] + 75, b[3] + 55].map(Math.round))};\n`;
 }
-`;
-writeFileSync(OUT_SEED, seed);
+ts += `export const PEAKS: [number, number][] = ${JSON.stringify(PEAKS.map(([x, y]) => [Math.round(x), Math.round(y)]))};\n`;
+writeFileSync(OUT_TS, ts);
 
 // ---- Optional quick preview.
 if (OUT_SVG) {
   const colors = { 'vice-city': '#FF5FA2', 'leonida-keys': '#3FD6C8', grassrivers: '#7BD389', ambrosia: '#FFAD36', 'mount-kalaga': '#9C8CFF', 'port-gellhorn': '#FF7A59' };
-  const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="-380 -80 1760 1560" width="1760" height="1560">
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="-200 -50 1400 1500" width="1400" height="1500">
 <rect x="-400" y="-100" width="1800" height="1600" fill="#2C6E8A"/>
 <path d="${out.DEEP}" fill="#173250"/>
 <path d="${out.NEIGHBORS}" fill="#2A1D33" stroke="#000" stroke-opacity=".3"/>

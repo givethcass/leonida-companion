@@ -1,7 +1,7 @@
-// The map of Leonida. Leonida is the game's parody of Florida, so the map is real Florida drawn from
-// public-domain data (US Census boundaries and Natural Earth, see ui/map/geo.ts): coastline, keys,
-// lakes, rivers, highways, cities, parks and the sea floor. Each of the game's six regions covers the
-// real area it is based on. Regions are tappable areas, places are pins filtered by layer; nearby pins
+// The map of Leonida. Leonida is the game's parody of Florida, so the map starts from real Florida
+// drawn from public-domain data (US Census boundaries and Natural Earth, see ui/map/geo.ts) and bends it
+// toward the game's shape: a shorter state, the Panhandle folded in, more room for Vice City and the
+// Keys, a coast of its own, invented islands and mountains. Each region covers the area it is based on. Regions are tappable areas, places are pins filtered by layer; nearby pins
 // group into one with a count, and the focused view zooms to a region and names its places.
 import { useId, useState } from 'react';
 import { View } from 'react-native';
@@ -13,8 +13,6 @@ import * as GEO from './map/geo';
 import { font, PLACE_COLOR, REGION_COLOR } from './theme';
 
 const ALL: PlaceType[] = ['shop', 'safehouse', 'landmark', 'service'];
-// The whole state with a little sea around it; the grid's top and bottom margins show up on tall screens.
-const STATE_BOX: [number, number, number, number] = [0, 105, 1000, 1312];
 // Vice City is a thin strip along the coast, so its name runs up the shore, out at sea.
 const LABEL_ROTATE: Partial<Record<RegionId, number>> = { 'vice-city': -90 };
 const WORLD = 'M-3000 -3000H4000V4400H-3000Z';
@@ -70,7 +68,7 @@ export function LeonidaMap({ regions, places, layers = ALL, focus, selected, onR
 
   // The view: the state, or the focused region with some room, widened to the frame's shape. A region
   // whose places sit in a small part of it (a city in a long strip) zooms to those places instead.
-  const b = focus ? focusBox(focus, places) : STATE_BOX;
+  const b = focus ? focusBox(focus, places) : GEO.STATE_BOX;
   const room = focus ? Math.max(b[2] - b[0], b[3] - b[1]) * 0.16 + 24 : 0;
   let [vx, vy, vw, vh] = [b[0] - room, b[1] - room, b[2] - b[0] + room * 2, b[3] - b[1] + room * 2];
   const aspect = width / height;
@@ -146,7 +144,7 @@ export function LeonidaMap({ regions, places, layers = ALL, focus, selected, onR
         {/* Wetlands and parks, then the made-up mountain of Mount Kalaga (Florida is flat). */}
         <Path d={GEO.PARKS} fill="#7BCF8E" fillOpacity={0.12} />
         <Path d={GEO.MARSH} stroke="#9BE3A6" strokeOpacity={0.38} strokeWidth={px(0.8)} strokeLinecap="round" />
-        <Circle cx={GEO.PEAK[0]} cy={GEO.PEAK[1]} r={60} fill={`url(#${id}peak)`} />
+        {GEO.PEAKS.map(([x, y], i) => <Circle key={i} cx={x} cy={y} r={i ? 34 : 50} fill={`url(#${id}peak)`} />)}
         <Path d={GEO.RELIEF} fill="none" stroke="#FFFFFF" strokeOpacity={0.22} strokeWidth={px(0.7)} />
 
         {/* Cities glow at dusk. */}

@@ -49,7 +49,7 @@ export default function MapScreen() {
         </View>
       </Reveal>
       <Body muted style={{ fontSize: 12, textAlign: 'center' }}>{t('Toca una región para ver qué te falta ahí.')}</Body>
-      <Body muted style={{ fontSize: 12, textAlign: 'center' }}>{t('Leonida tiene cinco condados: Mariana, Vice-Dale, Kelly, Leonard y Lummox. El mapa es la Florida real en la que se inspira el juego, con cada región sobre la zona que parodia; las ubicaciones son aproximadas.')}</Body>
+      <Body muted style={{ fontSize: 12, textAlign: 'center' }}>{t('Leonida tiene cinco condados: Mariana, Vice-Dale, Kelly, Leonard y Lummox. El mapa parte de la Florida real y la deforma hacia la forma de Leonida: el Panhandle se pliega, Vice City y los Cayos crecen y la costa cambia. Las ubicaciones son aproximadas.')}</Body>
 
       <SectionHead title={t('Regiones')} />
       <View style={{ flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between', rowGap: 12 }}>
