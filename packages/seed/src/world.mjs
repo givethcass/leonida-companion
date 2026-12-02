@@ -21,7 +21,7 @@ export const REGIONS = [
   { id: 'vice-city', name: 'Vice City', county: 'Vice-Dale', kind: tr('Ciudad', 'City'), center: at(-79.9, 26.05),
     blurb: tr('Más de 20 barrios, de Downtown y Little Cuba a Ocean Beach y Starfish Island. Aquí pasan los capítulos 3 a 5.',
       'Over 20 neighborhoods, from Downtown and Little Cuba to Ocean Beach and Starfish Island. Chapters 3 to 5 happen here.') },
-  { id: 'leonida-keys', name: 'Leonida Keys', county: 'Mariana', kind: tr('Cayos', 'Keys'), center: at(-81.0, 24.55),
+  { id: 'leonida-keys', name: 'Leonida Keys', county: 'Mariana', kind: tr('Cayos', 'Keys'), center: at(-81.0, 24.6),
     blurb: tr('Donde empieza la historia: Key Lento, la casa de Jason y la marina de Brian Heder.',
       "Where the story starts: Key Lento, Jason's house and Brian Heder's marina.") },
 ];

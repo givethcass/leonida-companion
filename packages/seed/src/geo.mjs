@@ -23,12 +23,12 @@ const vnoise = (x, y) => {
 const fbm = (x, y) => vnoise(x, y) * 0.62 + vnoise(x * 2.1 + 7.3, y * 2.1 + 3.1) * 0.28 + vnoise(x * 4.3 + 1.7, y * 4.3 + 9.2) * 0.1;
 
 export const BEND = {
-  fold: { x: 380, squeeze: 0.45, tilt: 0.22 }, // the Panhandle: west of x is squeezed in and tilted down
-  middle: { from: 470, to: 880, keep: 0.9 }, // central Leonida is shortened
-  lens: { x: 918, y: 992, r: 280, gain: 1.2 }, // Vice City gets more room
-  keys: { x: 770, y: 1175, r: 230, gain: 0.9 }, // and so do the Keys
-  warp: { amp: 34, size: 200 }, // the coast's own shape
-  fit: { s: 1.0188, x0: 120.7, y0: 165.0, ox: 40, oy: 130 }, // fills the 1000 x 1400 grid
+  fold: { x: 380, squeeze: 0.34, tilt: 0.32 }, // the Panhandle: west of x is squeezed in and tilted down
+  middle: { from: 470, to: 880, keep: 0.76 }, // central Leonida is shortened
+  lens: { x: 918, y: 935, r: 320, gain: 1.8 }, // Vice City gets more room
+  keys: { x: 760, y: 1118, r: 270, gain: 1.4 }, // and so do the Keys
+  warp: { amp: 52, size: 180 }, // the coast's own shape
+  fit: { s: 1.0806, x0: 190.8, y0: 170.2, ox: 40.0, oy: 167.1 }, // fills the 1000 x 1400 grid
 };
 
 /** Plain Mercator grid point to the bent map (unrounded). */
