@@ -1,0 +1,9 @@
+{
+  "name": "@leonida/api",
+  "private": true,
+  "type": "module",
+  "description": "Simulated backend for Leonida Companion. Runs inside the app and answers contract/openapi.yaml from the seed.",
+  "exports": { ".": { "types": "./src/index.d.mts", "default": "./src/index.mjs" } },
+  "scripts": { "check": "node test/check.mjs" },
+  "dependencies": { "@leonida/seed": "*" }
+}

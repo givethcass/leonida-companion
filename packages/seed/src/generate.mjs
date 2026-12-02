@@ -123,7 +123,8 @@ export function generate({ seed = SEED } = {}) {
   ].map(([at, kind, title, summary]) => ({ id: slug(title), publishedAt: new Date(at).toISOString(), kind, title, summary }));
 
   const sponsors = SPONSORS;
-  const meta = { seed, launch: LAUNCH, now: DEMO_NOW, onlineDay: ONLINE_DAY, moments: DEMO_MOMENTS, contractVersion: '0.1.0' };
+  const meta = { seed, launch: LAUNCH, now: DEMO_NOW, onlineDay: ONLINE_DAY, moments: DEMO_MOMENTS, contractVersion: '0.2.0' };
 
-  return { meta, player, regions, places, missions, collectibles, vehicles, garage, properties, news, sponsors };
+  const chapters = CHAPTERS.map((c) => ({ ...c }));
+  return { meta, player, chapters, regions, places, missions, collectibles, vehicles, garage, properties, news, sponsors };
 }

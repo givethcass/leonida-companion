@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: Leonida Companion API (simulated)
-  version: 0.1.0
+  version: 0.2.0
   description: >
     Contract for the simulated backend of Leonida Companion, a portfolio concept of an
     official-style companion app for GTA 6. Unofficial; not affiliated with Rockstar Games
@@ -9,6 +9,35 @@ info:
 servers:
   - url: https://leonida.local/v1
 paths:
+  /clock:
+    get:
+      summary: The demo clock's moments, in order
+      responses:
+        '200': { description: OK, content: { application/json: { schema: { type: array, items: { $ref: '#/components/schemas/DemoMoment' } } } } }
+  /home:
+    get:
+      summary: Everything the Home tab shows, at the demo clock's time
+      parameters:
+        - { name: at, in: query, schema: { type: string, format: date-time } }
+      responses:
+        '200': { description: OK, content: { application/json: { schema: { $ref: '#/components/schemas/Home' } } } }
+  /map/regions/{id}:
+    get:
+      summary: One region with its places, collectibles left and story progress
+      parameters:
+        - { name: id, in: path, required: true, schema: { $ref: '#/components/schemas/RegionId' } }
+      responses:
+        '200': { description: OK, content: { application/json: { schema: { $ref: '#/components/schemas/RegionDetail' } } } }
+        '404': { description: Not found }
+  /news/{id}:
+    get:
+      summary: One news item, if the demo clock has reached it
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string } }
+        - { name: at, in: query, schema: { type: string, format: date-time } }
+      responses:
+        '200': { description: OK, content: { application/json: { schema: { $ref: '#/components/schemas/NewsItem' } } } }
+        '404': { description: Not found }
   /me:
     get:
       summary: The signed-in player, with story progress, money and stats
@@ -85,6 +114,7 @@ components:
         kind: { type: string }
         center: { $ref: '#/components/schemas/Point' }
         blurb: { type: string }
+        left: { type: integer, minimum: 0, description: Collectibles still to find (list endpoint only) }
     Place:
       type: object
       required: [id, region, name, type, x, y]
@@ -215,3 +245,65 @@ components:
         kind: { type: string, enum: [launch, patch, guide, known-issue, event, online] }
         title: { type: string }
         summary: { type: string }
+    DemoMoment:
+      type: object
+      required: [id, at, label]
+      properties:
+        id: { type: string, enum: [launch, today, online] }
+        at: { type: string, format: date-time }
+        label: { type: string }
+    Sponsor:
+      type: object
+      required: [id, name, line]
+      properties:
+        id: { type: string }
+        name: { type: string, description: Invented brand }
+        line: { type: string }
+    Home:
+      type: object
+      required: [player, currentMission, chapterTitle, featured, toFind, sponsor, online]
+      properties:
+        player: { $ref: '#/components/schemas/Player' }
+        currentMission: { $ref: '#/components/schemas/Mission' }
+        chapterTitle: { type: string }
+        featured: { $ref: '#/components/schemas/NewsItem' }
+        toFind:
+          type: array
+          items:
+            type: object
+            required: [region, left]
+            properties:
+              region: { $ref: '#/components/schemas/RegionId' }
+              left: { type: integer, minimum: 0 }
+        sponsor: { $ref: '#/components/schemas/Sponsor' }
+        online:
+          type: object
+          required: [announced, live, day]
+          properties:
+            announced: { type: boolean }
+            live: { type: boolean }
+            day: { type: string, format: date-time }
+    RegionDetail:
+      type: object
+      required: [region, places, collectibles, missions, hours]
+      properties:
+        region: { $ref: '#/components/schemas/Region' }
+        places: { type: array, items: { $ref: '#/components/schemas/Place' } }
+        collectibles:
+          type: array
+          items:
+            type: object
+            required: [id, name, region, total, found]
+            properties:
+              id: { type: string }
+              name: { type: string }
+              region: { $ref: '#/components/schemas/RegionId' }
+              total: { type: integer, minimum: 0 }
+              found: { type: integer, minimum: 0 }
+        missions:
+          type: object
+          required: [done, total]
+          properties:
+            done: { type: integer, minimum: 0 }
+            total: { type: integer, minimum: 0 }
+        hours: { type: number, minimum: 0 }

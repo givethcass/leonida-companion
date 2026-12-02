@@ -1,0 +1,27 @@
+// Line icons on a 24px grid, round ends to match the soft, rounded look of direction A.
+import Svg, { Circle, Path } from 'react-native-svg';
+import { color as palette } from './theme';
+
+const shapes = {
+  home: ['M3.5 11 12 4l8.5 7', 'M5.5 10v10h13V10'],
+  news: ['M4 5h13v14H6a2 2 0 01-2-2z', 'M17 9h3v8a2 2 0 01-2 2', 'M7 9h7M7 13h7M7 16h4'],
+  map: ['M12 21s-7-7.2-7-12a7 7 0 0114 0c0 4.8-7 12-7 12z', { cx: 12, cy: 9, r: 2.6 }],
+  story: [{ cx: 12, cy: 8, r: 4 }, 'M4 21c.8-4 4-6.5 8-6.5s7.2 2.5 8 6.5'],
+  social: ['M2.5 20c.8-3.5 3.3-5.5 6.5-5.5s5.7 2 6.5 5.5', 'M17 14.5c2.3 0 4 1.5 4.5 4', { cx: 9, cy: 8, r: 3.5 }, { cx: 17, cy: 9, r: 2.5 }],
+  back: ['M15 5l-7 7 7 7'],
+  chev: ['M9 5l7 7-7 7'],
+  clock: ['M12 7.5V12l3 2', { cx: 12, cy: 12, r: 8.5 }],
+  globe: [{ cx: 12, cy: 12, r: 8.5 }, 'M3.5 12h17', 'M12 3.5c2.5 2.6 3.5 5.4 3.5 8.5s-1 5.9-3.5 8.5c-2.5-2.6-3.5-5.4-3.5-8.5s1-5.9 3.5-8.5z'],
+  star: ['M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8-5.2-2.7-5.2 2.7 1-5.8-4.3-4.1 5.9-.9z'],
+  check: ['M5 12.5l4.5 4.5L19 7.5'],
+} satisfies Record<string, (string | { cx: number; cy: number; r: number })[]>;
+
+export type IconName = keyof typeof shapes;
+
+export function Icon({ name, size = 22, color = palette.text }: { name: IconName; size?: number; color?: string }) {
+  return (
+    <Svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke={color} strokeWidth={1.9} strokeLinecap="round" strokeLinejoin="round">
+      {shapes[name].map((s, i) => (typeof s === 'string' ? <Path key={i} d={s} /> : <Circle key={i} {...s} />))}
+    </Svg>
+  );
+}
