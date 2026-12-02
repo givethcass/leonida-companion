@@ -1,0 +1,20 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>Leonida art</title>
+<style>@font-face{font-family:"Inter Tight";font-weight:900;font-style:italic;src:url("../../node_modules/@expo-google-fonts/inter-tight/900Black_Italic/InterTight_900Black_Italic.ttf")} @font-face{font-family:"Inter Tight";font-weight:800;font-style:normal;src:url("../../node_modules/@expo-google-fonts/inter-tight/800ExtraBold/InterTight_800ExtraBold.ttf")} @font-face{font-family:"Inter Tight";font-weight:900;font-style:normal;src:url("../../node_modules/@expo-google-fonts/inter-tight/900Black/InterTight_900Black.ttf")}</style>
+<style>body{margin:0;background:#111;color:#eee;font:14px sans-serif} canvas{display:block;max-width:100%;margin:8px 0}</style>
+</head><body>
+<script src="engine.js"></script>
+<script src="scenes.js"></script>
+<script>
+  // Paints one scene into a canvas and returns it as a JPEG data URL.
+  window.paint = async (name, scale = 1) => {
+    await Promise.all(['900 italic 40px "Inter Tight"', '900 40px "Inter Tight"', '800 40px "Inter Tight"'].map((f) => document.fonts.load(f)));
+    const [w, h, draw] = window.SCENES[name];
+    const c = window.ART.canvas(Math.round(w * scale), Math.round(h * scale));
+    const ctx = c.getContext('2d');
+    ctx.save(); ctx.scale(scale, scale); draw(ctx, w, h); ctx.restore();
+    document.body.appendChild(c);
+    return c.toDataURL('image/jpeg', 0.86);
+  };
+</script>
+</body></html>

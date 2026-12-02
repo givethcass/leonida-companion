@@ -1,0 +1,52 @@
+// Shared look-ups: the painted art (the same files as the mobile app), colors per region and per place,
+// and the labels and covers for each kind of news.
+import type { NewsItem, NewsKind, PlaceType, Protagonist, RegionId, TrophyTier } from './api';
+import ambrosia from '@art/ambrosia.jpg';
+import grassrivers from '@art/grassrivers.jpg';
+import keys from '@art/leonida-keys.jpg';
+import kalaga from '@art/mount-kalaga.jpg';
+import online from '@art/online.jpg';
+import gellhorn from '@art/port-gellhorn.jpg';
+import sunset from '@art/sunset.jpg';
+import vice from '@art/vice-city.jpg';
+import photoAmbrosia from '@art/photo-ambrosia.jpg';
+import photoGator from '@art/photo-gator.jpg';
+import photoGellhorn from '@art/photo-gellhorn.jpg';
+import photoKalaga from '@art/photo-kalaga.jpg';
+import photoKeys from '@art/photo-keys.jpg';
+import photoNeon from '@art/photo-neon.jpg';
+
+export type SceneName = 'sunset' | 'online' | RegionId;
+export const ART: Record<SceneName, string> = {
+  sunset, online, 'vice-city': vice, 'leonida-keys': keys, grassrivers, 'mount-kalaga': kalaga, ambrosia, 'port-gellhorn': gellhorn,
+};
+export const PHOTO: Record<RegionId, string> = {
+  'leonida-keys': photoKeys, grassrivers: photoGator, 'vice-city': photoNeon, 'mount-kalaga': photoKalaga, ambrosia: photoAmbrosia, 'port-gellhorn': photoGellhorn,
+};
+
+export const REGION_COLOR: Record<RegionId, string> = {
+  'mount-kalaga': '#5FD3A0', ambrosia: '#FFAD36', 'port-gellhorn': '#9EC7FF', grassrivers: '#7BCF8E', 'vice-city': '#FF8FB8', 'leonida-keys': '#6FE0E0',
+};
+export const PLACE_COLOR: Record<PlaceType, string> = { shop: '#FFAD36', safehouse: '#FF8FB8', landmark: '#FFFFFF', service: '#5FD3A0' };
+export const PLACE_LABEL: Record<PlaceType, string> = { shop: 'Tiendas', safehouse: 'Escondites', landmark: 'Lugares', service: 'Servicios' };
+
+export const WHO_COLOR: Record<Protagonist, string> = { jason: '#FFAD36', lucia: '#FF8FB8', duo: '#FFFFFF' };
+export const WHO_NAME: Record<Protagonist, string> = { jason: 'Jason', lucia: 'Lucia', duo: 'Jason & Lucia' };
+export const TIER_COLOR: Record<TrophyTier, string> = { platinum: '#C9E7FF', gold: '#FFC94D', silver: '#D5D0DC', bronze: '#E09A6A' };
+export const SPONSOR_COLOR: Record<string, [string, string]> = {
+  'tropi-cola': ['#D81E5B', '#FFB547'], 'gator-energy': ['#14532D', '#7BEA5F'], 'palmera-bank': ['#134E6F', '#6FE0E0'],
+};
+
+export const NEWS_KIND: Record<NewsKind, { label: string; tint: string }> = {
+  launch: { label: 'Lanzamiento', tint: '#FFAD36' }, patch: { label: 'Parche', tint: '#DCCFE3' }, guide: { label: 'Guía', tint: '#5FD3A0' },
+  'known-issue': { label: 'Problema conocido', tint: '#FF8FB8' }, event: { label: 'Evento', tint: '#FFAD36' }, online: { label: 'Online', tint: '#FF8FB8' },
+};
+// Same covers as the mobile app: known stories pick a fitting scene; anything new falls back by kind.
+const BY_ID: Record<string, SceneName> = {
+  'leonida-abre-sus-puertas': 'sunset', 'guarda-tu-efectivo': 'leonida-keys', 'usa-el-modo-focus': 'mount-kalaga',
+  'el-dia-dura-mas': 'port-gellhorn', 'viaje-rapido-sin-mapa': 'grassrivers', 'robos-con-plan': 'vice-city',
+  'autos-robados-sin-dolor': 'ambrosia', 'baja-el-calor-policial': 'vice-city', 'reto-de-la-comunidad-flamencos': 'leonida-keys',
+  'ocho-nominaciones-en-the-game-awards': 'online', 'parche-1-003': 'ambrosia', 'online-llega-el-14-de-abril': 'online',
+};
+const BY_KIND: Record<NewsKind, SceneName> = { launch: 'sunset', patch: 'ambrosia', guide: 'mount-kalaga', 'known-issue': 'port-gellhorn', event: 'leonida-keys', online: 'online' };
+export const newsArt = (n: NewsItem) => ART[BY_ID[n.id] ?? BY_KIND[n.kind]];

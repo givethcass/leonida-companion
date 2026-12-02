@@ -3,19 +3,26 @@
   "private": true,
   "description": "Portfolio concept: an official-style companion app for GTA 6. Unofficial; not affiliated with Rockstar Games or Take-Two Interactive.",
   "workspaces": [
-    "packages/*"
+    "packages/*",
+    "apps/*"
   ],
   "engines": {
     "node": ">=22"
   },
   "scripts": {
     "seed": "npm run seed -w @leonida/seed",
-    "check": "npm run check --workspaces --if-present"
+    "check": "npm run check --workspaces --if-present",
+    "typecheck": "npm run typecheck --workspaces --if-present",
+    "web": "npm run web -w @leonida/mobile",
+    "export:web": "npm run export:web -w @leonida/mobile",
+    "build:web": "npm run build -w @leonida/web",
+    "demo": "npm run export:web && npm run build:web && node scripts/demo/bundle.mjs"
   },
   "devDependencies": {
     "@apidevtools/swagger-parser": "^13.1.0",
     "ajv": "^8.20.0",
     "ajv-formats": "^3.0.1",
-    "yaml": "^2.9.1"
+    "yaml": "^2.9.1",
+    "typescript": "~6.0.3"
   }
 }
