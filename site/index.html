@@ -88,6 +88,7 @@
   .phones img, .devices .phone img { border-radius: 30px; border: 6px solid #0D0811; box-shadow: 0 0 0 1px var(--line); }
   .devices .tablet img { border-radius: 22px; border: 8px solid #0D0811; box-shadow: 0 0 0 1px var(--line); }
   figure.bare img { border: 0; border-radius: 14px; background: none; }
+  figure video { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; border-radius: 12px; border: 1px solid var(--line); background: #000; }
   figcaption { font-size: 14px; color: var(--subtle); line-height: 1.45; }
   figcaption b { color: var(--ink); font-weight: 700; }
   /* Phone and tablet side by side at one height: columns in proportion to each screen's aspect ratio. */
@@ -232,6 +233,21 @@
 </header>
 
 <main>
+  <section class="wrap" aria-labelledby="recorrido">
+    <div class="wide">
+      <div class="head">
+        <div class="eyebrow">El recorrido</div>
+        <h2 id="recorrido">Dos minutos por el teléfono, la tablet y la web</h2>
+      </div>
+      <figure>
+        <video controls preload="metadata" playsinline poster="img/recorrido.jpg" width="1600" height="900">
+          <source src="recorrido.mp4" type="video/mp4">
+        </video>
+        <figcaption><b>Recorrido de la demo, sin sonido.</b> El mapa con sus capas, Mi historia con el escudo anti-spoilers, la versión de tablet, la web con su portada en three.js, el reloj de demo que adelanta la llegada de Online y el cambio a inglés.</figcaption>
+      </figure>
+    </div>
+  </section>
+
   <section class="wrap" aria-labelledby="problema">
     <div class="col">
       <div class="head">

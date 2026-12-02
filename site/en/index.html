@@ -88,6 +88,7 @@
   .phones img, .devices .phone img { border-radius: 30px; border: 6px solid #0D0811; box-shadow: 0 0 0 1px var(--line); }
   .devices .tablet img { border-radius: 22px; border: 8px solid #0D0811; box-shadow: 0 0 0 1px var(--line); }
   figure.bare img { border: 0; border-radius: 14px; background: none; }
+  figure video { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; border-radius: 12px; border: 1px solid var(--line); background: #000; }
   figcaption { font-size: 14px; color: var(--subtle); line-height: 1.45; }
   figcaption b { color: var(--ink); font-weight: 700; }
   /* Phone and tablet side by side at one height: columns in proportion to each screen's aspect ratio. */
@@ -232,6 +233,21 @@
 </header>
 
 <main>
+  <section class="wrap" aria-labelledby="walkthrough">
+    <div class="wide">
+      <div class="head">
+        <div class="eyebrow">The walkthrough</div>
+        <h2 id="walkthrough">Two minutes across phone, tablet and web</h2>
+      </div>
+      <figure>
+        <video controls preload="metadata" playsinline poster="../img/recorrido.jpg" width="1600" height="900">
+          <source src="../recorrido.mp4" type="video/mp4">
+        </video>
+        <figcaption><b>Demo walkthrough, no sound.</b> The map and its layers, My story with the spoiler shield, the tablet layout, the web with its three.js cover, and the demo clock that jumps to the Online launch. Recorded in Spanish; the last shot switches to English.</figcaption>
+      </figure>
+    </div>
+  </section>
+
   <section class="wrap" aria-labelledby="problem">
     <div class="col">
       <div class="head">
