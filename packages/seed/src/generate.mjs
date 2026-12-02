@@ -1,130 +1,177 @@
 // Builds every record of the demo from a fixed seed. Same seed, same data, every run.
+// The game's content (story, places, collectible totals, trophies, guides) is real; the player's
+// progress through it (Neon_Gator) and the community layer are illustrative.
 import { createRng, clamp } from './rng.mjs';
 import { LAUNCH, DEMO_NOW, ONLINE_DAY, DEMO_MOMENTS, SEED } from './constants.mjs';
-import {
-  REGIONS, PLACES, CHAPTERS, MISSION_WORDS, COLLECTIBLE_KINDS, VEHICLES, PROPERTY_TYPES, SPONSORS,
-} from './world.mjs';
+import { REGIONS, COUNTIES, PLACES, CHARACTERS, VEHICLES, COLORS, MODS, PROPERTIES, SPONSORS } from './world.mjs';
+import { CHAPTERS, MISSIONS, SIDE_LINES } from './story.mjs';
+import { COLLECTIBLE_KINDS, COMPLETION, TROPHIES } from './progress.mjs';
+import { NEWS } from './news.mjs';
+import { PHOTOS, CHALLENGES, CHALLENGE_ENDS, CREATORS, RIVAL } from './community.mjs';
 
 const HOUR = 3600e3;
 const slug = (s) => s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)/g, '');
 const iso = (ms) => new Date(ms).toISOString();
 
+/** Splits `total` over weights as whole numbers that add up exactly (largest remainder). */
+function spread(total, weights) {
+  const sum = weights.reduce((s, w) => s + w, 0);
+  const raw = weights.map((w) => (total * w) / sum);
+  const out = raw.map(Math.floor);
+  let left = total - out.reduce((s, n) => s + n, 0);
+  raw.map((r, i) => [r - Math.floor(r), i]).sort((a, b) => b[0] - a[0]).forEach(([, i]) => { if (left > 0) { out[i]++; left--; } });
+  return out;
+}
+
+// The demo player: 62 of 91 missions done (68%), now on "Lawyer Up" in chapter 4.
+const DONE = 62;
+// Illustrative progress on the parts of 100% that are not collectibles.
+const COMPLETION_DONE = {
+  'odd-jobs': 47, 'card-sets': 4, 'kenton-sets': 2, 'bret-decks': 4, styles: 23, vehicles: 131, weapons: 29, animals: 44, playlists: 2,
+  stunts: 86, races: 9, 'race-challenges': 3, shooting: 12, drones: 6, challenges: 38, pool: 2, minigolf: 2, arcade: 4,
+  'gang-ops': 14, banks: 6, loans: 3, vaults: 2, robberies: 21, 'quick-hits': 15,
+  'launder-drugs': 64000, 'launder-jewels': 41000, 'launder-bills': 120000, 'launder-cars': 75000,
+};
+// Trophies earned that are not tied to a mission or chapter.
+const EARNED = new Set(['in-the-beginning', 'baited-my-tackle', 'spin-on-this', 'on-the-spot', 'dont-touch-my-deck', 'hot-together', 'retail-therapy',
+  'sneakthief', 'a-classic-blitz-play', 'stick-fiddler', 'lets-go-bowling', 'capital-offense', 'gunslinger', 'master-of-none', 'treat-yo-self']);
+const SIDE_DONE = { 'dr-merle': 1, freddie: 1, kirk: 3, kyle: 2, alvan: 2, yago: 2, 'papa-audacity': 3, 'pilot-pete': 0, kenton: 1, billy: 2, andy: 1, randy: 3, tyrone: 2 };
+const OWNED_PROPERTIES = new Set(['casa-de-jason-en-key-lento', 'refugio-en-ocean-beach', 'garaje-1', 'garaje-4', 'garaje-5']);
+
 export function generate({ seed = SEED } = {}) {
   const rng = createRng(seed);
   const t0 = Date.parse(LAUNCH);
   const now = Date.parse(DEMO_NOW);
+  const startedAt = t0 + 20 * HOUR;
 
   // Regions and places
   const regions = REGIONS.map((r) => ({ ...r, center: { x: r.center[0], y: r.center[1] } }));
   const places = PLACES.map(([region, name, type, [x, y]]) => ({ id: slug(name), region, name, type, x, y }));
 
-  // Story: 50 missions; the demo player has finished 34 (68%) and is in chapter 7.
-  const DONE = 34;
-  const words = rng.shuffle(MISSION_WORDS);
+  // Story
   const missions = [];
-  let clock = t0 + 20 * HOUR;
-  CHAPTERS.forEach((ch, ci) => {
-    for (let k = 0; k < 5; k++) {
-      const n = ci * 5 + k;
-      const who = k === 4 ? 'duo' : rng.weighted([['jason', 4], ['lucia', 4], ['duo', 2]]);
+  let clock = startedAt;
+  for (const ch of CHAPTERS) {
+    MISSIONS[ch.n].forEach(([title, who, opt = {}], k) => {
+      const n = missions.length;
       const done = n < DONE;
-      const minutes = rng.int(9, 34);
-      if (done) clock += rng.int(40, 300) * 60e3 + (rng.chance(0.25) ? rng.int(8, 20) * HOUR : 0);
+      if (done) clock += rng.int(30, 150) * 60e3 + (rng.chance(0.15) ? rng.int(6, 14) * HOUR : 0);
       missions.push({
-        id: `m${String(n + 1).padStart(2, '0')}`,
-        chapter: ch.n,
-        order: k + 1,
-        title: words[n],
-        who,
-        region: rng.chance(0.75) ? ch.region : rng.pick(REGIONS).id,
+        id: `m${String(n + 1).padStart(2, '0')}`, chapter: ch.n, order: k + 1, title, who, region: opt.region ?? ch.region,
         status: done ? 'done' : n === DONE ? 'current' : 'locked',
-        ...(done && {
-          completedAt: iso(Math.min(clock, now - HOUR)),
-          medal: rng.weighted([['gold', 5], ['silver', 3], ['bronze', 2]]),
-          minutes,
-        }),
+        ...(opt.heist && { heist: true }),
+        ...(done && { completedAt: iso(Math.min(clock, now - HOUR)), minutes: rng.int(12, 48) }),
       });
-    }
-  });
-
-  // Collectibles: share found per region, weighted toward places the story has visited.
-  const visited = new Set(missions.filter((m) => m.status === 'done').map((m) => m.region));
-  const collectibles = COLLECTIBLE_KINDS.map((kind) => {
-    const perRegion = REGIONS.map((r, i) => {
-      const base = Math.floor(kind.total / REGIONS.length) + (i < kind.total % REGIONS.length ? 1 : 0);
-      const rate = visited.has(r.id) ? 0.55 + rng.float() * 0.35 : 0.1 + rng.float() * 0.2;
-      return { region: r.id, total: base, found: clamp(Math.round(base * rate), 0, base) };
     });
-    return { id: kind.id, name: kind.name, total: kind.total, found: perRegion.reduce((s, r) => s + r.found, 0), perRegion };
+  }
+  const chapters = CHAPTERS.map((c) => ({ ...c, missions: missions.filter((m) => m.chapter === c.n).length }));
+  const current = missions[DONE];
+  const doneMissions = missions.filter((m) => m.status === 'done');
+
+  const sideLines = SIDE_LINES.map(({ id, contact, about, sf = false, missions: total, from, only, trophy }) => {
+    const done = SIDE_DONE[id];
+    const status = total != null
+      ? (done === total ? 'done' : from != null && from > current.chapter ? 'locked' : 'active')
+      : (EARNED.has(trophy) ? 'done' : 'active');
+    return { id, contact, about, sf, ...(total != null && { missions: total, done }), ...(from != null && { from }), ...(only && { only }), ...(trophy && { trophy }), status };
   });
 
-  // Vehicles and garage (9 owned)
-  const vehicles = VEHICLES.map(([make, model, cls, topSpeed]) => ({
-    id: slug(`${make}-${model}`), make, model, class: cls, topSpeedKmh: topSpeed,
-    price: Math.round((topSpeed * topSpeed * (cls.includes('Super') ? 18 : 6)) / 1000) * 1000,
-  }));
-  const owned = rng.sample(vehicles.filter((v) => !['Helicóptero', 'Avioneta'].includes(v.class)), 8)
-    .concat(vehicles.find((v) => v.id === 'garza-cayo'));
-  const MODS = ['Motor', 'Frenos', 'Suspensión', 'Blindaje', 'Turbo', 'Pintura', 'Rines', 'Neón'];
-  const garage = owned.map((v, i) => ({
-    vehicleId: v.id,
-    owner: i % 3 === 0 ? 'lucia' : i % 3 === 1 ? 'jason' : 'duo',
-    color: rng.pick(['Rosa atardecer', 'Turquesa', 'Blanco perla', 'Negro mate', 'Naranja mango', 'Verde pantano']),
-    mods: rng.sample(MODS, rng.int(1, 5)).sort(),
-    storedAt: rng.pick(places.filter((p) => p.type === 'safehouse')).id,
-    acquiredAt: iso(t0 + rng.int(6, (now - t0) / HOUR - 4) * HOUR),
-    favorite: i === 0,
-  }));
-
-  // Properties: owns three, the rest are for sale.
-  const ownedProps = new Set(['car-wash', 'bait-shop', 'motel']);
-  const properties = PROPERTY_TYPES.map((p) => ({
-    ...p,
-    owned: ownedProps.has(p.id),
-    ...(ownedProps.has(p.id) && { earnedToDate: p.weekly * rng.int(1, 2) + rng.int(0, 9) * 1000 }),
-  }));
+  // Collectibles: real totals spread over the regions (estimate); found is the player's illustrative progress,
+  // higher where the story has been.
+  const visited = new Set(doneMissions.map((m) => m.region));
+  const collectibles = COLLECTIBLE_KINDS.map((kind) => {
+    const totals = spread(kind.total, kind.weights);
+    const perRegion = REGIONS.map((r, i) => {
+      const rate = r.id === 'vice-city' ? 0.22 + rng.float() * 0.1 : visited.has(r.id) ? 0.28 + rng.float() * 0.2 : 0.04 + rng.float() * 0.08;
+      return { region: r.id, total: totals[i], found: clamp(Math.round(totals[i] * rate), 0, totals[i]) };
+    });
+    return { id: kind.id, name: kind.name, total: kind.total, found: perRegion.reduce((s, r) => s + r.found, 0), estimated: true, perRegion };
+  });
+  const foundOf = (id) => collectibles.find((c) => c.id === id).found;
 
   // Player
-  const playHours = 58 + rng.int(0, 4);
-  const regionShare = REGIONS.map((r) => [r.id, r.id === 'vice-city' ? 0.38 : visited.has(r.id) ? 0.1 + rng.float() * 0.08 : 0.02 + rng.float() * 0.03]);
+  const playHours = 61;
+  const storyPercent = Math.round((doneMissions.length / missions.length) * 100);
+  const completion = COMPLETION.map(([id, group, name, total, required, extra = {}]) => {
+    const done = id === 'story' ? storyPercent : extra.collect ? foundOf(extra.collect) : COMPLETION_DONE[id];
+    return {
+      id, group, name, ...(total != null && { total }), required, done,
+      ...(extra.money && { unit: 'money' }), ...(extra.percent && { unit: 'percent' }), ...(extra.note && { note: extra.note }),
+    };
+  });
+  const completionPercent = Math.round((completion.reduce((s, c) => s + Math.min(c.done / c.required, 1), 0) / completion.length) * 100);
+
+  const missionDone = (title) => doneMissions.find((m) => m.title === title);
+  const chapterDone = (n) => missions.filter((m) => m.chapter === n).every((m) => m.status === 'done') && missions.filter((m) => m.chapter === n).at(-1);
+  const trophies = TROPHIES.map((x) => {
+    const by = x.mission ? missionDone(x.mission) : x.chapter ? chapterDone(x.chapter) : null;
+    const earnedAt = by ? by.completedAt : EARNED.has(x.id) ? iso(startedAt + rng.int(4, (now - startedAt) / HOUR - 2) * HOUR) : undefined;
+    const { mission, chapter, ...rest } = x;
+    return { ...rest, ...(earnedAt && { earnedAt }) };
+  });
+  const earned = trophies.filter((t) => t.earnedAt).length;
+
+  const regionShare = REGIONS.map((r) => [r.id, r.id === 'vice-city' ? 0.34 : visited.has(r.id) ? 0.12 + rng.float() * 0.08 : 0.02 + rng.float() * 0.03]);
   const shareTotal = regionShare.reduce((s, [, v]) => s + v, 0);
-  const done = missions.filter((m) => m.status === 'done');
   const player = {
-    id: 'p-neon-gator',
-    gamertag: 'Neon_Gator',
-    platform: 'PS5',
-    startedAt: iso(t0 + 20 * HOUR),
-    playtimeHours: playHours,
-    storyPercent: Math.round((done.length / missions.length) * 100),
-    currentMissionId: missions[DONE].id,
-    money: { jason: 1240000 + rng.int(0, 9) * 1000, lucia: 938000 + rng.int(0, 9) * 1000 },
+    id: 'p-neon-gator', gamertag: 'Neon_Gator', platform: 'PS5', edition: 'standard',
+    startedAt: iso(startedAt), playtimeHours: playHours, storyPercent, completionPercent, currentMissionId: current.id,
+    money: { jason: 412000 + rng.int(0, 9) * 1000, lucia: 368000 + rng.int(0, 9) * 1000 },
+    familySavings: 48500,
+    trophies: { earned, total: trophies.length },
     stats: {
-      jason: { distanceKm: 410 + rng.int(0, 60), wantedMaxStars: 5, timesWanted: rng.int(60, 90), headshots: rng.int(300, 420), vehiclesStolen: rng.int(120, 180) },
-      lucia: { distanceKm: 380 + rng.int(0, 60), wantedMaxStars: 4, timesWanted: rng.int(40, 70), headshots: rng.int(340, 460), vehiclesStolen: rng.int(90, 140) },
-      duo: { missionsTogether: done.filter((m) => m.who === 'duo').length, photosTaken: rng.int(180, 260), goldMedals: done.filter((m) => m.medal === 'gold').length },
+      jason: { health: 74, stamina: 58, focus: 63, profile: 'violent', distanceKm: 380 + rng.int(0, 60), wantedMaxStars: 5, timesWanted: rng.int(60, 90), headshots: rng.int(300, 420), vehiclesStolen: rng.int(120, 180) },
+      lucia: { health: 66, stamina: 82, focus: 71, profile: 'hardened', distanceKm: 300 + rng.int(0, 60), wantedMaxStars: 4, timesWanted: rng.int(40, 70), headshots: rng.int(340, 460), vehiclesStolen: rng.int(90, 140) },
+      duo: { missionsTogether: doneMissions.filter((m) => m.who === 'duo').length, photosTaken: rng.int(180, 260) },
     },
     timeByRegion: regionShare.map(([region, v]) => ({ region, hours: Math.round((v / shareTotal) * playHours * 10) / 10 })),
     curiosities: [
       `Lucia ha pasado ${rng.int(5, 9)} horas en lancha, más que Jason en auto deportivo.`,
       `Tu caimán más cercano: a ${rng.int(2, 6)} metros, en Grassrivers.`,
-      `Has visto ${rng.int(30, 48)} atardeceres en el juego.`,
+      `Le has dado de comer a Dolores ${rng.int(9, 16)} veces.`,
     ],
   };
 
-  // News (Spanish source text; translations arrive with the i18n package)
-  const news = [
-    ['2026-11-19T08:00:00-06:00', 'launch', 'Leonida abre sus puertas', 'El juego ya está disponible en PS5 y Xbox Series X|S.'],
-    ['2026-11-21T10:00:00-06:00', 'patch', 'Parche 1.01', 'Mejoras de estabilidad y corrección de guardado en la nube.'],
-    ['2026-11-24T12:00:00-06:00', 'guide', 'Cinco miradores para tu primera semana', 'Nuestra ruta por Mount Kalaga y los cayos.'],
-    ['2026-11-26T09:00:00-06:00', 'known-issue', 'Problema conocido: radio sin sonido', 'Algunas estaciones se quedan en silencio tras cargar partida. Ya trabajamos en ello.'],
-    ['2026-11-28T11:00:00-06:00', 'event', 'Fin de semana de atardeceres', 'Fotos del modo foto con el cielo de Leonida; las mejores aparecen en Comunidad.'],
-    ['2026-12-01T09:00:00-06:00', 'patch', 'Parche 1.02', 'Arregla la radio y mejora el tráfico en Vice City.'],
-    ['2027-04-07T10:00:00-06:00', 'online', 'Online llega el 14 de abril', 'Anuncio hipotético para la demo: crews, negocios compartidos y eventos semanales.'],
-  ].map(([at, kind, title, summary]) => ({ id: slug(title), publishedAt: new Date(at).toISOString(), kind, title, summary }));
+  // Garage (cars with confirmed names; the Ultimate-only Cheetah is not in a Standard edition garage)
+  const vehicles = VEHICLES.map((v) => ({ ...v }));
+  const garage = ['grotti-carbonizzare', 'grotti-furia', 'tempesta', 'zorrusso'].map((vehicleId, i) => ({
+    vehicleId,
+    owner: ['jason', 'lucia', 'duo', 'jason'][i],
+    color: COLORS[i],
+    mods: rng.sample(MODS, rng.int(1, 4)).sort(),
+    storedAt: i % 2 ? 'refugio-en-ocean-beach' : 'casa-de-jason-en-key-lento',
+    acquiredAt: iso(startedAt + rng.int(6, (now - startedAt) / HOUR - 4) * HOUR),
+    favorite: i === 0,
+  }));
+  const properties = PROPERTIES.map((p) => ({ ...p, owned: OWNED_PROPERTIES.has(p.id) }));
 
-  const sponsors = SPONSORS;
-  const meta = { seed, launch: LAUNCH, now: DEMO_NOW, onlineDay: ONLINE_DAY, moments: DEMO_MOMENTS, contractVersion: '0.2.0' };
+  const news = NEWS.map(([at, kind, title, summary, body]) => ({ id: slug(title), publishedAt: iso(Date.parse(at)), kind, title, summary, body }));
 
-  const chapters = CHAPTERS.map((c) => ({ ...c }));
-  return { meta, player, chapters, regions, places, missions, collectibles, vehicles, garage, properties, news, sponsors };
+  // Community (illustrative)
+  const flamingos = foundOf('flamingos');
+  const community = {
+    photos: PHOTOS.map(([author, region, caption, likes, hoursAgo], i) => ({ id: `ph${i + 1}`, author, region, caption, likes, takenAt: iso(now - hoursAgo * HOUR) })),
+    challenges: CHALLENGES.map((c) => ({ ...c, endsAt: iso(Date.parse(CHALLENGE_ENDS)) })),
+    creators: CREATORS.map((c) => ({ ...c })),
+    rival: {
+      ...RIVAL,
+      rows: [
+        { id: 'story', unit: 'percent', me: storyPercent, them: 74 },
+        { id: 'trophies', unit: 'count', me: earned, them: 26 },
+        { id: 'completion', unit: 'percent', me: completionPercent, them: completionPercent - 4 },
+        { id: 'playtime', unit: 'hours', me: playHours, them: 70 },
+        { id: 'flamingos', unit: 'count', me: flamingos, them: flamingos + 9 },
+        { id: 'wainK', unit: 'count', me: foundOf('wainK'), them: foundOf('wainK') - 7 },
+        { id: 'stunts', unit: 'count', me: COMPLETION_DONE.stunts, them: 140 },
+        { id: 'races', unit: 'count', me: COMPLETION_DONE.races, them: 6 },
+      ],
+    },
+  };
+
+  const characters = CHARACTERS.map((c) => ({ protagonist: false, ...c }));
+  const meta = { seed, launch: LAUNCH, now: DEMO_NOW, onlineDay: ONLINE_DAY, moments: DEMO_MOMENTS, counties: COUNTIES, contractVersion: '0.3.0' };
+  return {
+    meta, player, chapters, missions, characters, sideLines, regions, places, collectibles, completion, trophies,
+    vehicles, garage, properties, news, community, sponsors: SPONSORS,
+  };
 }

@@ -10,3 +10,6 @@ export const ago = (iso: string, now: string, t: T) => {
 
 export const longDate = (iso: string, lang: string) =>
   new Date(iso).toLocaleDateString(lang === 'en' ? 'en-US' : 'es-MX', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'America/Mexico_City' });
+
+/** 412000 → "412K", 1250000 → "1.3M". */
+export const compact = (n: number) => (n >= 1e6 ? `${(n / 1e6).toFixed(1)}M` : n >= 1e4 ? `${Math.round(n / 1e3)}K` : n >= 1e3 ? `${(n / 1e3).toFixed(1)}K` : `${n}`);

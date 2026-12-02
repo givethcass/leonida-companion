@@ -1,22 +1,48 @@
-// Types for contract/openapi.yaml v0.2.0 (hand-written; the contract is the source of truth).
+// Types for contract/openapi.yaml v0.3.0 (hand-written; the contract is the source of truth).
 export type RegionId = 'mount-kalaga' | 'ambrosia' | 'port-gellhorn' | 'grassrivers' | 'vice-city' | 'leonida-keys';
 export type PlaceType = 'shop' | 'safehouse' | 'landmark' | 'service';
 export type Protagonist = 'jason' | 'lucia' | 'duo';
-export interface Region { id: RegionId; name: string; kind: string; center: { x: number; y: number }; blurb: string; left?: number }
+export interface Region { id: RegionId; name: string; county: string; kind: string; center: { x: number; y: number }; blurb: string; left?: number }
 export interface Place { id: string; region: RegionId; name: string; type: PlaceType; x: number; y: number }
-export interface Mission { id: string; chapter: number; order: number; title: string; who: Protagonist; region: RegionId; status: 'done' | 'current' | 'locked'; completedAt?: string; medal?: 'gold' | 'silver' | 'bronze'; minutes?: number }
-export interface ProtagonistStats { distanceKm: number; wantedMaxStars: number; timesWanted: number; headshots: number; vehiclesStolen: number }
+export interface Chapter { n: number; title: string; region: RegionId; focus: Protagonist; summary: string; trophy: string; missions: number }
+export interface Mission { id: string; chapter: number; order: number; title: string; who: Protagonist; region: RegionId; status: 'done' | 'current' | 'locked'; heist?: boolean; completedAt?: string; minutes?: number }
+export interface Character { id: string; name: string; role: string; blurb: string; protagonist: boolean }
+export interface SideLine { id: string; contact: string; about: string; sf: boolean; missions?: number; done?: number; from?: number; only?: Protagonist; trophy?: string; status: 'done' | 'active' | 'locked' }
+export interface CollectibleProgress { id: string; name: string; total: number; found: number; estimated: boolean; perRegion: { region: RegionId; total: number; found: number }[] }
+export type CompletionGroup = 'story' | 'collectibles' | 'exploration' | 'activities' | 'crime';
+export interface CompletionItem { id: string; group: CompletionGroup; name: string; total?: number; required: number; done: number; unit?: 'money' | 'percent'; note?: string }
+export interface Completion { percent: number; unlocked: boolean; items: CompletionItem[] }
+export type TrophyTier = 'platinum' | 'gold' | 'silver' | 'bronze';
+export type TrophyGroup = 'story' | 'side' | 'collectibles' | 'crime' | 'activities' | 'other';
+export interface Trophy { id: string; name: string; tier: TrophyTier; group: TrophyGroup; desc: string; spoiler?: boolean; earnedAt?: string }
+export interface Vehicle { id: string; make?: string; model: string; class: string; edition: 'standard' | 'ultimate' }
+export interface GarageEntry { vehicleId: string; owner: Protagonist; color: string; mods: string[]; storedAt: string; acquiredAt: string; favorite: boolean }
+export interface Property { id: string; name: string; kind: 'home' | 'safehouse' | 'garage'; region: RegionId; owned: boolean }
+export type CriminalProfile = 'professional' | 'hardened' | 'violent' | 'psycho' | 'irredeemable';
+export interface ProtagonistStats {
+  health: number; stamina: number; focus: number; profile: CriminalProfile;
+  distanceKm: number; wantedMaxStars: number; timesWanted: number; headshots: number; vehiclesStolen: number;
+}
 export interface Player {
-  id: string; gamertag: string; platform: string; startedAt: string; playtimeHours: number; storyPercent: number; currentMissionId: string;
-  money: { jason: number; lucia: number };
-  stats: { jason: ProtagonistStats; lucia: ProtagonistStats; duo: { missionsTogether: number; photosTaken: number; goldMedals: number } };
+  id: string; gamertag: string; platform: string; edition: 'standard' | 'ultimate'; startedAt: string; playtimeHours: number;
+  storyPercent: number; completionPercent: number; currentMissionId: string;
+  money: { jason: number; lucia: number }; familySavings: number; trophies: { earned: number; total: number };
+  stats: { jason: ProtagonistStats; lucia: ProtagonistStats; duo: { missionsTogether: number; photosTaken: number } };
   timeByRegion: { region: RegionId; hours: number }[];
   curiosities: string[];
 }
 export type NewsKind = 'launch' | 'patch' | 'guide' | 'known-issue' | 'event' | 'online';
-export interface NewsItem { id: string; publishedAt: string; kind: NewsKind; title: string; summary: string }
+export interface NewsItem { id: string; publishedAt: string; kind: NewsKind; title: string; summary: string; body: string[] }
 export interface DemoMoment { id: 'launch' | 'today' | 'online'; at: string; label: string }
 export interface Sponsor { id: string; name: string; line: string }
+export interface Photo { id: string; author: string; region: RegionId; caption: string; likes: number; takenAt: string }
+export interface Challenge { id: string; title: string; goal: number; unit: string; done: number; players: number; endsAt: string; community?: { goal: number; done: number } }
+export interface Creator { id: string; name: string; focus: string; followers: number; featured: string; scene: RegionId }
+export type RivalStat = 'story' | 'trophies' | 'completion' | 'playtime' | 'flamingos' | 'wainK' | 'stunts' | 'races';
+export interface Community {
+  photos: Photo[]; challenges: Challenge[]; creators: Creator[];
+  rival: { gamertag: string; platform: string; rows: { id: RivalStat; unit: 'percent' | 'count' | 'hours'; me: number; them: number }[] };
+}
 export interface Home {
   player: Player; currentMission: Mission; chapterTitle: string; featured: NewsItem;
   toFind: { region: RegionId; left: number }[]; sponsor: Sponsor; online: { announced: boolean; live: boolean; day: string };

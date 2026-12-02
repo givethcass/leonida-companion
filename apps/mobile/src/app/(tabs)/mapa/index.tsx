@@ -49,6 +49,7 @@ export default function MapScreen() {
         </View>
       </Reveal>
       <Body muted style={{ fontSize: 12, textAlign: 'center' }}>{t('Toca una región para ver qué te falta ahí.')}</Body>
+      <Body muted style={{ fontSize: 12, textAlign: 'center' }}>{t('Leonida tiene cinco condados: Mariana, Vice-Dale, Kelly, Leonard y Lummox. El mapa es un dibujo propio de la app.')}</Body>
 
       <SectionHead title={t('Regiones')} />
       <View style={{ flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between', rowGap: 12 }}>
@@ -59,7 +60,7 @@ export default function MapScreen() {
                 <Scene name={REGION_SCENE[r.id]} height={170} />
                 <View style={st.bottom}>
                   <Text style={[display.card, { fontSize: 19, lineHeight: 21 }]} numberOfLines={1}>{r.name}</Text>
-                  <Text style={st.kind} numberOfLines={1}>{t(r.kind)}</Text>
+                  <Text style={st.kind} numberOfLines={1}>{t(r.kind)} · {r.county}</Text>
                   <View style={{ marginTop: 6 }}>
                     {r.left ? <Pill tone="amber">{t('Faltan {a}', { a: r.left })}</Pill> : <Pill tone="green">{t('Completa')}</Pill>}
                   </View>

@@ -35,7 +35,10 @@ export function createApi(seed) {
         online: online(at),
       };
     }],
+    ['GET', /^\/story\/chapters$/, () => d.chapters],
     ['GET', /^\/story\/missions$/, () => d.missions],
+    ['GET', /^\/story\/characters$/, () => d.characters],
+    ['GET', /^\/story\/side-missions$/, () => d.sideLines],
     ['GET', /^\/map\/regions$/, () => d.regions.map((r) => ({ ...r, left: leftIn(r.id) }))],
     ['GET', /^\/map\/regions\/([\w-]+)$/, ([id]) => {
       const r = region(id);
@@ -51,9 +54,12 @@ export function createApi(seed) {
     }],
     ['GET', /^\/map\/places$/, (_, q) => d.places.filter((p) => (!q.region || p.region === q.region) && (!q.type || p.type === q.type))],
     ['GET', /^\/me\/collectibles$/, () => d.collectibles],
+    ['GET', /^\/me\/completion$/, () => ({ percent: d.player.completionPercent, unlocked: d.player.storyPercent === 100, items: d.completion })],
+    ['GET', /^\/me\/trophies$/, () => d.trophies],
     ['GET', /^\/vehicles$/, () => d.vehicles],
     ['GET', /^\/me\/garage$/, () => d.garage],
     ['GET', /^\/properties$/, () => d.properties],
+    ['GET', /^\/community$/, () => d.community],
     ['GET', /^\/news$/, (_, q) => visibleNews(q.at ?? new Date(d.meta.now).toISOString())],
     ['GET', /^\/news\/([\w-]+)$/, ([id], q) => {
       const n = d.news.find((x) => x.id === id);

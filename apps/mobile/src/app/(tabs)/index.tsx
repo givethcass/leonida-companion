@@ -1,11 +1,11 @@
 // Inicio: where the story stands, both protagonists side by side, what is left to find, today's news,
-// Online and a sponsor. The hero is the sunset scene, edge to edge.
+// starter guides, Online and a sponsor. The hero is the sunset scene, edge to edge.
 import { router } from 'expo-router';
 import { useId } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 import Svg, { Defs, LinearGradient, Path, Rect, Stop } from 'react-native-svg';
 import { api } from '@/api/client';
-import type { Home, Mission, Region } from '@/api/types';
+import type { Home, Mission, NewsItem, Region } from '@/api/types';
 import { useClock } from '@/lib/clock';
 import { ago, money } from '@/lib/format';
 import { useT } from '@/lib/lang';
@@ -23,6 +23,7 @@ export default function HomeScreen() {
   const home = api.get<Home>('/home', { at: now });
   const regions = api.get<Region[]>('/map/regions');
   const missions = api.get<Mission[]>('/story/missions');
+  const guides = api.get<NewsItem[]>('/news', { at: now }).filter((n) => n.kind === 'guide').reverse();
   const region = (id: string) => regions.find((r) => r.id === id)!;
   const { player: p, currentMission: m, online } = home;
   const done = missions.filter((x) => x.status === 'done').length;
@@ -63,7 +64,7 @@ export default function HomeScreen() {
         <View style={{ flexDirection: 'row', gap: 10 }}>
           <MiniStat icon="clock" value={p.playtimeHours} format={(n) => `${Math.round(n)} h`} label={t('Jugado')} />
           <MiniStat icon="check" value={done} format={(n) => `${Math.round(n)}/${missions.length}`} label={t('Misiones')} />
-          <MiniStat icon="trophy" value={p.stats.duo.goldMedals} format={(n) => `${Math.round(n)}`} label={t('Oro')} />
+          <MiniStat icon="trophy" value={p.trophies.earned} format={(n) => `${Math.round(n)}/${p.trophies.total}`} label={t('Trofeos')} onPress={() => router.push('/historia?tab=trophies')} />
         </View>
       </Reveal>
 
@@ -109,6 +110,21 @@ export default function HomeScreen() {
           </View>
         </Tap>
       </Reveal>
+
+      {guides.length > 0 && (
+        <Reveal delay={660} style={{ gap: 12 }}>
+          <SectionHead title={t('Guías para empezar')} />
+          <Strip gap={10}>
+            {guides.map((g) => (
+              <Tap key={g.id} onPress={() => router.push(`/noticias/${g.id}`)} label={t(g.title)} style={st.guide}>
+                <View style={st.guideIcon}><Icon name="news" size={16} color={color.success} /></View>
+                <Text style={st.guideTitle} numberOfLines={2}>{t(g.title)}</Text>
+                <Text style={st.guideBody} numberOfLines={3}>{t(g.summary)}</Text>
+              </Tap>
+            ))}
+          </Strip>
+        </Reveal>
+      )}
 
       <Reveal delay={700}>
         <Tap onPress={() => router.push('/comunidad')} label="Online · Leonida">
@@ -168,14 +184,15 @@ function WantedStars({ n, tint }: { n: number; tint: string }) {
   );
 }
 
-function MiniStat({ icon, value, format, label }: { icon: IconName; value: number; format: (n: number) => string; label: string }) {
-  return (
-    <View style={st.mini}>
+function MiniStat({ icon, value, format, label, onPress }: { icon: IconName; value: number; format: (n: number) => string; label: string; onPress?: () => void }) {
+  const body = (
+    <>
       <Icon name={icon} size={16} color={color.primary} />
       <CountUp value={value} format={format} style={st.miniValue} />
       <Text style={st.miniLabel} numberOfLines={1}>{label}</Text>
-    </View>
+    </>
   );
+  return onPress ? <Tap onPress={onPress} label={label} style={st.mini}>{body}</Tap> : <View style={st.mini}>{body}</View>;
 }
 
 const st = StyleSheet.create({
@@ -195,4 +212,8 @@ const st = StyleSheet.create({
   cardBottom: { position: 'absolute', left: 14, right: 14, bottom: 12 },
   left: { fontFamily: font.extrabold, fontSize: 12, color: color.primary, marginTop: 2 },
   ago: { fontFamily: font.bold, fontSize: 11.5, color: color.textSubtle },
+  guide: { width: 200, minHeight: 138, gap: 6, padding: 14, borderRadius: 18, backgroundColor: 'rgba(95,211,160,0.08)', borderWidth: 1, borderColor: 'rgba(95,211,160,0.3)' },
+  guideIcon: { width: 30, height: 30, borderRadius: 10, alignItems: 'center', justifyContent: 'center', backgroundColor: 'rgba(95,211,160,0.16)' },
+  guideTitle: { fontFamily: font.blackItalic, fontSize: 17, lineHeight: 19, letterSpacing: -0.3, color: color.text },
+  guideBody: { fontFamily: font.medium, fontSize: 12.5, lineHeight: 17, color: color.textMuted },
 });

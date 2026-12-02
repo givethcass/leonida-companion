@@ -18,7 +18,7 @@ const fixRefs = (x) => JSON.parse(JSON.stringify(x).replaceAll('"#/components', 
 
 // Every path in the contract answers 200 and matches its schema.
 for (const [path, ops] of Object.entries(contract.paths)) {
-  const real = path.replace('{id}', path.startsWith('/news') ? 'parche-1-01' : 'vice-city');
+  const real = path.replace('{id}', path.startsWith('/news') ? 'parche-1-003' : 'vice-city');
   check(`GET ${path} matches the contract`, () => {
     const res = api.handle({ path: real });
     assert.equal(res.status, 200, JSON.stringify(res.body));

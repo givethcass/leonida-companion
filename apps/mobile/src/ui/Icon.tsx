@@ -18,6 +18,13 @@ const shapes = {
   camera: ['M4 8h3l1.5-2h7L17 8h3v11H4z', { cx: 12, cy: 13, r: 3.5 }],
   pin: ['M12 21s-6-6.2-6-10.5a6 6 0 0112 0C18 14.8 12 21 12 21z', { cx: 12, cy: 10.5, r: 2 }],
   bell: ['M6 16V11a6 6 0 0112 0v5l1.5 2h-15z', 'M10 20.5a2 2 0 004 0'],
+  lock: ['M7.5 11V8a4.5 4.5 0 019 0v3', 'M5.5 11h13v9.5h-13z'],
+  shield: ['M12 3.5l7 2.6v5.4c0 4.3-3 7.6-7 9-4-1.4-7-4.7-7-9V6.1z', 'M9 12l2.2 2.2L15.5 10'],
+  car: ['M5 16l1.5-5.2a2 2 0 011.9-1.5h7.2a2 2 0 011.9 1.5L19 16', 'M3.5 16h17v3.5h-17z', 'M7 19.5V21M17 19.5V21'],
+  flag: ['M5.5 21V4', 'M5.5 4.5h11l-2 3.5 2 3.5h-11'],
+  heart: ['M12 20s-7-4.4-7-10a4 4 0 017-2.6A4 4 0 0119 10c0 5.6-7 10-7 10z'],
+  percent: ['M6 18L18 6', { cx: 7.5, cy: 7.5, r: 2.2 }, { cx: 16.5, cy: 16.5, r: 2.2 }],
+  bolt: ['M13 3L5 13.5h6L10 21l8-10.5h-6z'],
 } satisfies Record<string, (string | { cx: number; cy: number; r: number })[]>;
 
 export type IconName = keyof typeof shapes;

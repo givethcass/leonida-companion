@@ -26,7 +26,7 @@ export default function RegionScreen() {
 
   const hero = (
     <Hero scene={REGION_SCENE[d.region.id]} height={420}>
-      <Reveal delay={60}><Overline style={{ color: tint }}>{t(d.region.kind)}</Overline></Reveal>
+      <Reveal delay={60}><Overline style={{ color: tint }}>{t(d.region.kind)} · {t('Condado de {a}', { a: d.region.county })}</Overline></Reveal>
       <Reveal delay={140}><Text style={display.hero} accessibilityRole="header">{d.region.name}</Text></Reveal>
       <Reveal delay={220}><Body style={{ color: color.textMuted }}>{t(d.region.blurb)}</Body></Reveal>
     </Hero>
@@ -53,6 +53,7 @@ export default function RegionScreen() {
       <Reveal delay={360} style={{ gap: 10 }}>
         <SectionHead title={t('Coleccionables')} />
         <Card style={{ gap: 14 }}>
+          <Body muted style={{ fontSize: 12 }}>{t('Los totales son los del juego; el reparto por región es una estimación de la app.')}</Body>
           {d.collectibles.map((c) => {
             const complete = c.found === c.total;
             return (
@@ -84,7 +85,7 @@ export default function RegionScreen() {
                 <View style={{ width: 10, height: 10, borderRadius: 5, backgroundColor: PLACE_COLOR[p.type] }} />
               </View>
               <View style={{ flex: 1 }}>
-                <Strong>{p.name}</Strong>
+                <Strong>{t(p.name)}</Strong>
                 <Body muted style={{ fontSize: 12 }}>{t(TYPE_LABEL[p.type])}</Body>
               </View>
             </View>

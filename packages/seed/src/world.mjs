@@ -1,104 +1,104 @@
-// The six region names are public (press coverage of the official map). Everything inside
-// them (places, shops, missions, vehicles, brands) is invented for this concept.
-// Map coordinates are on a 1000 x 1400 grid, north at the top.
+// Leonida as the released game shows it (report: "GTA 6: contenido real para Leonida Companion").
+// Region, county, place and character names are real. Map positions are on the app's own drawing
+// (1000 x 1400 grid, north at the top), not the game's map. Sponsors are invented brands.
+import { tr } from './text.mjs';
+
 export const REGIONS = [
-  { id: 'mount-kalaga', name: 'Mount Kalaga', kind: 'Parque nacional', center: [360, 170], blurb: 'Bosque, lagos y caminos de terracería al norte del estado.' },
-  { id: 'ambrosia', name: 'Ambrosia', kind: 'Pueblo industrial', center: [600, 330], blurb: 'Refinería de azúcar, talleres y bandas de moteros.' },
-  { id: 'port-gellhorn', name: 'Port Gellhorn', kind: 'Costa olvidada', center: [170, 470], blurb: 'Antiguo puerto turístico venido a menos en el golfo.' },
-  { id: 'grassrivers', name: 'Grassrivers', kind: 'Humedales', center: [560, 760], blurb: 'Pantanos, hidroplanos y caimanes en todas partes.' },
-  { id: 'vice-city', name: 'Vice City', kind: 'Ciudad', center: [820, 1000], blurb: 'Playas, rascacielos y vida nocturna en la costa este.' },
-  { id: 'leonida-keys', name: 'Leonida Keys', kind: 'Cayos', center: [560, 1310], blurb: 'Cadena de islas unidas por puentes largos.' },
+  { id: 'mount-kalaga', name: 'Mount Kalaga', county: 'Lummox', kind: tr('Parque nacional', 'National park'), center: [360, 170],
+    blurb: tr('Bosque y montaña al norte: lugares de meditación, estudio de animales, paracaidismo y la mina MacAlister.',
+      'Forest and mountains up north: meditation spots, wildlife, skydiving and the MacAlister mine.') },
+  { id: 'ambrosia', name: 'Ambrosia', county: 'Kelly', kind: tr('Pueblo industrial', 'Industrial town'), center: [600, 330],
+    blurb: tr('El pueblo de la refinería de azúcar Allied Crystal, en el condado de Kelly.', 'Home of the Allied Crystal sugar refinery, in Kelly County.') },
+  { id: 'port-gellhorn', name: 'Port Gellhorn', county: 'Kelly', kind: tr('Costa del golfo', 'Gulf coast'), center: [170, 470],
+    blurb: tr('Puerto venido a menos en el golfo, con la prisión estatal cerca. Aquí pasa el capítulo 2.',
+      'A faded port on the gulf, near the state prison. Chapter 2 happens here.') },
+  { id: 'grassrivers', name: 'Grassrivers', county: 'Mariana', kind: tr('Humedales', 'Wetlands'), center: [560, 760],
+    blurb: tr('Pantanos y humedales del condado de Mariana, al sur del estado.', 'Swamps and wetlands in Mariana County, in the south of the state.') },
+  { id: 'vice-city', name: 'Vice City', county: 'Vice-Dale', kind: tr('Ciudad', 'City'), center: [820, 1000],
+    blurb: tr('Más de 20 barrios, de Downtown y Little Cuba a Ocean Beach y Starfish Island. Aquí pasan los capítulos 3 a 5.',
+      'Over 20 neighborhoods, from Downtown and Little Cuba to Ocean Beach and Starfish Island. Chapters 3 to 5 happen here.') },
+  { id: 'leonida-keys', name: 'Leonida Keys', county: 'Mariana', kind: tr('Cayos', 'Keys'), center: [560, 1310],
+    blurb: tr('Donde empieza la historia: Key Lento, la casa de Jason y la marina de Brian Heder.',
+      "Where the story starts: Key Lento, Jason's house and Brian Heder's marina.") },
 ];
 
-// Invented places. type: shop | safehouse | landmark | service
+// The five counties of Leonida. Leonard has none of the six regions the first trailer showed.
+export const COUNTIES = ['Mariana', 'Vice-Dale', 'Kelly', 'Leonard', 'Lummox'];
+
+// Real places. type: shop | safehouse | landmark | service. Positions are the app's own.
 export const PLACES = [
-  ['mount-kalaga', 'Mirador del Halcón', 'landmark', [330, 120]],
-  ['mount-kalaga', 'Cabaña Pino Seco', 'safehouse', [410, 210]],
-  ['mount-kalaga', 'Armería Ruta 9', 'shop', [280, 230]],
-  ['mount-kalaga', 'Lago Tres Cruces', 'landmark', [460, 140]],
-  ['ambrosia', 'Refinería Dulce Norte', 'landmark', [620, 300]],
-  ['ambrosia', 'Taller Cromo & Grasa', 'service', [570, 360]],
-  ['ambrosia', 'Bar El Pistón', 'shop', [650, 380]],
-  ['ambrosia', 'Motel Caña Brava', 'safehouse', [540, 290]],
-  ['port-gellhorn', 'Muelle Viejo', 'landmark', [130, 460]],
-  ['port-gellhorn', 'Gasolinera Sol Poniente', 'shop', [200, 520]],
-  ['port-gellhorn', 'Casa rodante de la bahía', 'safehouse', [160, 410]],
-  ['port-gellhorn', 'Hotel Flamenco Azul', 'landmark', [230, 450]],
-  ['grassrivers', 'Embarcadero Garza', 'service', [520, 720]],
-  ['grassrivers', 'Tienda de carnada Lodo Fino', 'shop', [600, 800]],
-  ['grassrivers', 'Torre de observación', 'landmark', [480, 790]],
-  ['grassrivers', 'Palafito del pantano', 'safehouse', [620, 700]],
-  ['vice-city', 'Bulevar Coral', 'landmark', [860, 960]],
-  ['vice-city', 'Taller Neón Custom', 'service', [780, 1040]],
-  ['vice-city', 'Boutique Palma Rosa', 'shop', [840, 1080]],
-  ['vice-city', 'Estudio de tatuaje Mantarraya', 'shop', [800, 940]],
-  ['vice-city', 'Departamento en Ocean Strip', 'safehouse', [900, 1010]],
-  ['vice-city', 'Club Marea Alta', 'landmark', [880, 1110]],
-  ['vice-city', 'Garaje de la calle 8', 'safehouse', [760, 990]],
-  ['leonida-keys', 'Puente de las Siete Millas', 'landmark', [500, 1290]],
-  ['leonida-keys', 'Marina Cayo Hueso Chico', 'service', [620, 1340]],
-  ['leonida-keys', 'Bar de playa La Concha', 'shop', [430, 1320]],
-  ['leonida-keys', 'Casa de playa en Cayo Pelícano', 'safehouse', [680, 1300]],
+  ['leonida-keys', tr('Casa de Jason en Key Lento', "Jason's house in Key Lento"), 'safehouse', [690, 1302]],
+  ['leonida-keys', tr('Marina de Brian Heder', "Brian Heder's marina"), 'service', [575, 1318]],
+  ['leonida-keys', 'Mile Zero Air Station', 'landmark', [420, 1318]],
+  ['leonida-keys', tr('Outer Keys: tesoros bajo el agua', 'Outer Keys: underwater finds'), 'landmark', [500, 1292]],
+  ['grassrivers', 'Pelican Valley', 'landmark', [520, 720]],
+  ['grassrivers', 'Watson Bay', 'landmark', [610, 805]],
+  ['port-gellhorn', 'Leonida State Prison', 'landmark', [160, 410]],
+  ['port-gellhorn', 'Gellhorn International Raceway', 'landmark', [200, 525]],
+  ['port-gellhorn', 'Avery Pawn', 'shop', [235, 450]],
+  ['port-gellhorn', 'Kingpin Bowling', 'shop', [120, 475]],
+  ['port-gellhorn', tr('Moses, perista', 'Moses, fence'), 'service', [255, 500]],
+  ['port-gellhorn', tr('Dunk, perista', 'Dunk, fence'), 'service', [180, 365]],
+  ['ambrosia', tr('Refinería Allied Crystal', 'Allied Crystal refinery'), 'landmark', [620, 300]],
+  ['mount-kalaga', 'Mount Kalaga National Park', 'landmark', [330, 120]],
+  ['mount-kalaga', tr('Meditación en Mount Kalaga', 'Mount Kalaga meditation spot'), 'landmark', [410, 210]],
+  ['mount-kalaga', tr('Mina MacAlister', 'MacAlister mine'), 'landmark', [460, 140]],
+  ['mount-kalaga', 'Grayson', 'landmark', [280, 230]],
+  ['vice-city', tr('Refugio en Ocean Beach', 'Ocean Beach safehouse'), 'safehouse', [900, 1010]],
+  ['vice-city', tr('Yasmani, perista de Little Cuba', 'Yasmani, Little Cuba fence'), 'service', [780, 1040]],
+  ['vice-city', tr('Tyrone, perista', 'Tyrone, fence'), 'service', [745, 1100]],
+  ['vice-city', 'Only Raw Records', 'landmark', [840, 960]],
+  ['vice-city', 'Club Jack of Hearts', 'landmark', [880, 1110]],
+  ['vice-city', tr('Aeropuerto VCIA', 'VCIA airport'), 'landmark', [760, 960]],
+  ['vice-city', 'Tisha-Wocka Flea Market', 'shop', [800, 1080]],
+  ['vice-city', 'Starfish Island', 'landmark', [930, 1060]],
 ];
 
-// Story: 10 chapters of 5 missions. who: jason | lucia | duo
-export const CHAPTERS = [
-  { n: 1, title: 'Golpe de suerte', region: 'vice-city' },
-  { n: 2, title: 'Cuentas pendientes', region: 'vice-city' },
-  { n: 3, title: 'Sal y azúcar', region: 'ambrosia' },
-  { n: 4, title: 'Aguas bajas', region: 'grassrivers' },
-  { n: 5, title: 'Fuera de temporada', region: 'port-gellhorn' },
-  { n: 6, title: 'Cumbre', region: 'mount-kalaga' },
-  { n: 7, title: 'Puentes largos', region: 'leonida-keys' },
-  { n: 8, title: 'Ciudad mágica', region: 'vice-city' },
-  { n: 9, title: 'Todo o nada', region: 'grassrivers' },
-  { n: 10, title: 'El último atardecer', region: 'vice-city' },
+// Rockstar's official cast (game site, May 2025), plus the protagonists' confirmed details.
+export const CHARACTERS = [
+  { id: 'jason', name: 'Jason Duval', protagonist: true, role: tr('Protagonista', 'Protagonist'),
+    blurb: tr('Veterano del ejército con infancia criminal. Vive en Key Lento, en una casa que le renta Brian Heder, y trabaja para traficantes locales. Tiene una serpiente, Dolores.',
+      'An army veteran with a criminal childhood. He lives in Key Lento, in a house Brian Heder rents him, and works for local drug runners. He has a snake, Dolores.') },
+  { id: 'lucia', name: 'Lucia Caminos', protagonist: true, role: tr('Protagonista', 'Protagonist'),
+    blurb: tr('Su padre la entrenó como peleadora desde niña. Cayó presa por sacar adelante a su familia y sale de prisión en el capítulo 1. Es la primera protagonista mujer de un GTA principal.',
+      'Her father trained her as a fighter from childhood. She went to prison trying to provide for her family and gets out in chapter 1. She is the first female lead of a main GTA.') },
+  { id: 'brian', name: 'Brian Heder', role: tr('Traficante de los Cayos', 'Keys drug runner'),
+    blurb: tr('Traficante veterano de los Cayos y casero de Jason. Lleva el negocio con su esposa, Lori.', "A veteran Keys drug runner and Jason's landlord. He runs the business with his wife, Lori.") },
+  { id: 'cal', name: 'Cal Hampton', role: tr('Amigo de Jason', "Jason's friend"),
+    blurb: tr('Amigo de Jason, ligado a Brian. Pone el toque cómico.', "Jason's friend, tied to Brian. The comic relief.") },
+  { id: 'boobie', name: 'Boobie Ike', role: tr('Empresario de Vice City', 'Vice City businessman'),
+    blurb: tr('Sus negocios legales (bienes raíces, un estudio de grabación, un club) nacieron del crimen.', 'His legit businesses (real estate, a recording studio, a club) grew out of crime.') },
+  { id: 'drequan', name: "Dre'Quan Priest", role: tr('Dueño de Only Raw Records', 'Owner of Only Raw Records'),
+    blurb: tr('Más buscavidas que gánster. Dirige el sello Only Raw Records.', 'More hustler than gangster. He runs the Only Raw Records label.') },
+  { id: 'real-dimez', name: 'Real Dimez', role: tr('Dúo de rap', 'Rap duo'),
+    blurb: tr('Bae-Luxe y Roxy, amigas desde la prepa, rapean y son estrellas de redes. Firmaron con Only Raw.', 'Bae-Luxe and Roxy, friends since high school, rap and are social media stars. Signed to Only Raw.') },
+  { id: 'raul', name: 'Raul Bautista', role: tr('Ladrón de bancos', 'Bank robber'),
+    blurb: tr('Ladrón de bancos curtido que siempre anda buscando talento.', 'A seasoned bank robber who is always looking for talent.') },
 ];
 
-export const MISSION_WORDS = [
-  'Entrega urgente', 'Ruta panorámica', 'Mal momento', 'Llamada perdida', 'Sin testigos',
-  'Marea roja', 'Doble o nada', 'Precio justo', 'Visita sorpresa', 'Último aviso',
-  'Cambio de planes', 'Mucho calor', 'Viejos amigos', 'Carga pesada', 'Media noche',
-  'Pista falsa', 'Paso a desnivel', 'Señal débil', 'Tormenta tropical', 'Cara o cruz',
-  'Agua salada', 'Línea directa', 'Hora pico', 'Plan B', 'Buena racha',
-  'Silencio', 'Contra reloj', 'Fiesta privada', 'Atajo', 'Mano a mano',
-  'Peaje', 'Lluvia de billetes', 'Sin frenos', 'Luna llena', 'Estática',
-  'Brillo de neón', 'Arena movediza', 'Gran apuesta', 'Puerto seguro', 'Cuenta regresiva',
-  'Alta mar', 'Tierra firme', 'Corte de luz', 'Paraíso', 'Todo incluido',
-  'Último baile', 'Vuelo nocturno', 'Sin salida', 'Amanecer', 'Atardecer',
-];
-
-export const COLLECTIBLE_KINDS = [
-  { id: 'postcards', name: 'Postales de Leonida', total: 50 },
-  { id: 'murals', name: 'Murales', total: 30 },
-  { id: 'gator-stickers', name: 'Calcomanías de caimán', total: 40 },
-  { id: 'lost-tapes', name: 'Casetes perdidos', total: 20 },
-];
-
-// Invented parody makers and models.
+// Cars with confirmed names. Classes are the app's labels; the Cheetah '95 comes with the Ultimate edition.
 export const VEHICLES = [
-  ['Sorella', 'Brisa GT', 'Deportivo', 228], ['Sorella', 'Vela', 'Convertible', 205], ['Kaimán', 'Pantano 4x4', 'Todoterreno', 168],
-  ['Kaimán', 'Marisma', 'Pickup', 172], ['Oceanic', 'Coral', 'Sedán', 190], ['Oceanic', 'Bahía', 'Familiar', 176],
-  ['Rayo', 'Fénix', 'Muscle', 236], ['Rayo', 'Cometa', 'Muscle', 224], ['Palmar', 'Ola', 'Moto', 214],
-  ['Palmar', 'Arena', 'Moto todoterreno', 160], ['Vesta', 'Luna', 'Superdeportivo', 298], ['Vesta', 'Eclipse', 'Superdeportivo', 312],
-  ['Garza', 'Hidro 3', 'Hidroplano', 96], ['Garza', 'Cayo', 'Lancha', 118], ['Garza', 'Marlín', 'Lancha', 132],
-  ['Flamenco', 'Rosa', 'Compacto', 158], ['Flamenco', 'Tropic', 'Compacto', 164], ['Atlas', 'Mula', 'Camión', 120],
-  ['Atlas', 'Bisonte', 'SUV', 182], ['Atlas', 'Toro', 'SUV', 188], ['Rayo', 'Trueno', 'Clásico', 198],
-  ['Sorella', 'Dolce', 'Clásico', 186], ['Halcón', 'Patrulla X', 'Helicóptero', 240], ['Halcón', 'Gaviota', 'Avioneta', 260],
+  { id: 'grotti-carbonizzare', make: 'Grotti', model: 'Carbonizzare', class: tr('Deportivo', 'Sports'), edition: 'standard' },
+  { id: 'grotti-furia', make: 'Grotti', model: 'Furia', class: tr('Superdeportivo', 'Supercar'), edition: 'standard' },
+  { id: 'tempesta', model: 'Tempesta', class: 'Superdeportivo', edition: 'standard' },
+  { id: 'zorrusso', model: 'Zorrusso', class: 'Superdeportivo', edition: 'standard' },
+  { id: 'grotti-cheetah-95', make: 'Grotti', model: "Cheetah '95", class: tr('Clásico deportivo', 'Sports classic'), edition: 'ultimate' },
 ];
 
-export const PROPERTY_TYPES = [
-  { id: 'car-wash', name: 'Autolavado Espuma Rosa', region: 'vice-city', price: 450000, weekly: 18000 },
-  { id: 'bait-shop', name: 'Tienda de carnada Lodo Fino', region: 'grassrivers', price: 180000, weekly: 6500 },
-  { id: 'motel', name: 'Motel Caña Brava', region: 'ambrosia', price: 320000, weekly: 12000 },
-  { id: 'beach-bar', name: 'Bar de playa La Concha', region: 'leonida-keys', price: 610000, weekly: 24000 },
-  { id: 'nightclub', name: 'Club Marea Alta', region: 'vice-city', price: 1450000, weekly: 52000 },
-  { id: 'marina', name: 'Marina Cayo Hueso Chico', region: 'leonida-keys', price: 980000, weekly: 35000 },
+export const COLORS = [tr('Rosa atardecer', 'Sunset pink'), tr('Turquesa', 'Turquoise'), tr('Blanco perla', 'Pearl white'), tr('Negro mate', 'Matte black'), tr('Naranja mango', 'Mango orange')];
+export const MODS = [tr('Motor', 'Engine'), tr('Frenos', 'Brakes'), tr('Suspensión', 'Suspension'), tr('Blindaje', 'Armor'), tr('Turbo', 'Turbo'), tr('Rines', 'Wheels'), tr('Rastreador', 'Tracker')];
+
+// Homes and the 8 garages of the Little Boxes trophy. Garage locations are illustrative.
+export const PROPERTIES = [
+  { id: 'casa-de-jason-en-key-lento', name: 'Casa de Jason en Key Lento', kind: 'home', region: 'leonida-keys' },
+  { id: 'refugio-en-ocean-beach', name: 'Refugio en Ocean Beach', kind: 'safehouse', region: 'vice-city' },
+  ...['vice-city', 'vice-city', 'vice-city', 'leonida-keys', 'port-gellhorn', 'ambrosia', 'grassrivers', 'mount-kalaga']
+    .map((region, i) => ({ id: `garaje-${i + 1}`, name: `Garaje ${i + 1}`, kind: 'garage', region })),
 ];
 
 // Invented sponsors for "Patrocinado" cards (no ad SDK, as in the Gears POC).
 export const SPONSORS = [
-  { id: 'tropi-cola', name: 'Tropi-Cola', line: 'Burbujas con sabor a atardecer.' },
-  { id: 'gator-energy', name: 'Gator Energy', line: 'Muerde el día.' },
-  { id: 'palmera-bank', name: 'Banco Palmera', line: 'Tu dinero, bajo la sombra.' },
+  { id: 'tropi-cola', name: 'Tropi-Cola', line: tr('Burbujas con sabor a atardecer.', 'Bubbles that taste like sunset.') },
+  { id: 'gator-energy', name: 'Gator Energy', line: tr('Muerde el día.', 'Bite the day.') },
+  { id: 'palmera-bank', name: 'Banco Palmera', line: tr('Tu dinero, bajo la sombra.', 'Your money, in the shade.') },
 ];
