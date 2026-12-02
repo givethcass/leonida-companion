@@ -1,7 +1,8 @@
 // The map of Leonida. Leonida is the game's parody of Florida, so the map starts from real Florida
-// drawn from public-domain data (US Census boundaries and Natural Earth, see ui/map/geo.ts) and bends it
-// toward the game's shape: a shorter state, the Panhandle folded in, more room for Vice City and the
-// Keys, a coast of its own, invented islands and mountains. Each region covers the area it is based on. Regions are tappable areas, places are pins filtered by layer; nearby pins
+// drawn from public-domain data (US Census boundaries and Natural Earth, see ui/map/geo.ts) and reshapes
+// it into an island laid out like the game's: the Panhandle wraps the northwest, Vice City and the Keys
+// get more room, the sea floor is invented, and so are a few islands and the mountains. Each region covers
+// the area it is based on. Regions are tappable areas, places are pins filtered by layer; nearby pins
 // group into one with a count, and the focused view zooms to a region and names its places.
 import { useId, useState } from 'react';
 import { View } from 'react-native';
@@ -14,7 +15,7 @@ import { font, PLACE_COLOR, REGION_COLOR } from './theme';
 
 const ALL: PlaceType[] = ['shop', 'safehouse', 'landmark', 'service'];
 // Vice City is a thin strip along the coast, so its name runs up the shore, out at sea.
-const LABEL_ROTATE: Partial<Record<RegionId, number>> = { 'vice-city': -90 };
+const LABEL_ROTATE: Partial<Record<RegionId, number>> = { 'vice-city': -90, 'port-gellhorn': -65 };
 const WORLD = 'M-3000 -3000H4000V4400H-3000Z';
 
 interface Props {
@@ -133,7 +134,6 @@ export function LeonidaMap({ regions, places, layers = ALL, focus, selected, onR
         {/* Shallows along the coast, the neighbors up north, then Leonida. */}
         <Path d={GEO.LAND} fill="none" stroke="#7FE6E6" strokeOpacity={0.1} strokeWidth={px(9)} strokeLinejoin="round" />
         <Path d={GEO.LAND} fill="none" stroke="#7FE6E6" strokeOpacity={0.16} strokeWidth={px(3.5)} strokeLinejoin="round" />
-        <Path d={GEO.NEIGHBORS} fill="#21162B" stroke="#FFFFFF" strokeOpacity={0.06} strokeWidth={px(0.6)} />
         <Path d={GEO.LAND} fill={`url(#${id}land)`} />
 
         {regions.map((r) => (
@@ -210,8 +210,8 @@ export function LeonidaMap({ regions, places, layers = ALL, focus, selected, onR
 
         {!focus && (
           <G>
-            <SvgText x={300} y={790} textAnchor="middle" fontFamily={font.blackItalic} fontWeight="900" fontStyle="italic" fontSize={px(30)} letterSpacing={px(6)} fill="#FFFFFF" opacity={0.09}>LEONIDA</SvgText>
-            <G transform={`translate(${170} ${1130}) scale(${u})`}>
+            <SvgText x={770} y={1300} textAnchor="middle" fontFamily={font.blackItalic} fontWeight="900" fontStyle="italic" fontSize={px(30)} letterSpacing={px(6)} fill="#FFFFFF" opacity={0.09}>LEONIDA</SvgText>
+            <G transform={`translate(${150} ${1090}) scale(${u})`}>
               <Circle r={20} fill="rgba(26,18,32,0.6)" stroke="rgba(255,255,255,0.3)" strokeWidth={1} />
               <Polygon points="0,-15 5,0 0,-3 -5,0" fill="#FFAD36" />
               <Polygon points="0,15 5,0 0,3 -5,0" fill="rgba(255,255,255,0.45)" />

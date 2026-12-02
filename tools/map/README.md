@@ -1,21 +1,21 @@
 # Map build
 
-Leonida is the game's parody of Florida. The app's map sits halfway between the two: it starts from real Florida, drawn from public-domain data, and bends it toward the game's layout, so it is neither the real state nor a copy of the game's map.
+Leonida is the game's parody of Florida, and the game's map is an island. The app's map starts from real Florida, drawn from public-domain data, and reshapes it into an island laid out like the game's (where each area sits, used as a guide only), so every coastline on it is still real Florida and nothing is traced from the game's map or from fan maps.
 
 Sources (both public domain):
 
 - **US Census cartographic boundaries** (counties and states, via [us-atlas](https://github.com/topojson/us-atlas)): the Florida border and the county groups each region is made of.
-- **Natural Earth 10m**: coastline and keys, lakes, rivers, highways, urban areas, parks and the sea floor (200 m, 1,000 m and 3,000 m).
+- **Natural Earth 10m**: coastline and keys, lakes, rivers, highways, urban areas and parks.
 
-The bend lives in `packages/seed/src/geo.mjs` (`BEND` and `bend()`), so the seed and the drawn map use the same function and always line up:
+The reshaping lives in `packages/seed/src/geo.mjs` (`BEND` and `layout()`), so the seed and the drawn map use the same function and always line up. Real Florida is cut in two at `arm.cut`:
 
-1. **Fold**: the Panhandle is squeezed in toward the peninsula and tilted down.
-2. **Middle**: central Leonida is shortened.
-3. **Lenses**: Vice City and the Keys get more room.
+1. **Peninsula**: every latitude is stretched between its own coasts and laid between the island's coasts (`W` and `E`) at a new height (`row`), which shortens the north and gives the south more room.
+2. **Panhandle**: bent around the island's northwest as a band, Gulf coast out. Its east end becomes the north coast (Mount Kalaga) and the rest the west coast (Port Gellhorn). It covers the peninsula's straight state lines, and whatever of the peninsula falls under it is dropped, so nothing shows twice.
+3. **Lenses**: Vice City and the far Keys get more room.
 4. **Warp**: a smooth noise warp gives the coast its own outline.
 5. **Fit**: the result fills the app's 1000 x 1400 grid, with sea left on the east and south for the Vice City and Keys names.
 
-Invented on top: four small islands in Vice City's bay and the Mount Kalaga hills (Florida is flat). Nothing is traced from Rockstar's map or from fan maps.
+Invented on top: the island at the end of the Keys (`BEND.isles`), four small islands in Vice City's bay, the Mount Kalaga hills (Florida is flat) and the sea floor, which follows the distance to the new coast because the real one no longer fits.
 
 ```sh
 cd tools/map
@@ -25,4 +25,4 @@ npm run build   # writes apps/mobile/src/ui/map/geo.ts and data/preview.svg
 MEASURE=1 node build-map.mjs data/ /dev/null   # after changing BEND: prints the fit to paste into BEND.fit
 ```
 
-Places in the seed are written as real coordinates with `at(lon, lat)`, which runs them through the same bend.
+Places in the seed are written as real coordinates with `at(lon, lat)`, which runs them through the same `layout()`.

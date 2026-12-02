@@ -1,6 +1,6 @@
 # 0008. Mapa a medio camino entre Florida y Leonida
 
-Fecha: 2026-12-02 · Estado: aceptada · Ajusta [0007](0007-mapa-real-y-arte-pintado-por-codigo.md)
+Fecha: 2026-12-02 · Estado: reemplazada por [0009](0009-mapa-isla-con-acomodo-del-juego.md) · Ajusta [0007](0007-mapa-real-y-arte-pintado-por-codigo.md)
 
 ## Contexto
 

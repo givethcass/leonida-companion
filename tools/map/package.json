@@ -8,6 +8,7 @@
     "build": "node build-map.mjs data/ ../../apps/mobile/src/ui/map/geo.ts data/preview.svg"
   },
   "dependencies": {
+    "d3-contour": "4.0.2",
     "polygon-clipping": "0.15.7",
     "topojson-client": "^3.1.0",
     "topojson-server": "3.0.1",

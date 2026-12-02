@@ -67,6 +67,6 @@ export const ui = {
   'Esta sección es la capa social de la app: jugadores, fotos y cifras son de ejemplo.': "This section is the app's social layer: players, photos and numbers are examples.",
   'Guías para empezar': 'Starter guides', 'Condado de {a}': '{a} County',
   'Los totales son los del juego; el reparto por región es una estimación de la app.': "Totals are the game's; the split by region is the app's estimate.",
-  'Leonida tiene cinco condados: Mariana, Vice-Dale, Kelly, Leonard y Lummox. El mapa parte de la Florida real y la deforma hacia la forma de Leonida: el Panhandle se pliega, Vice City y los Cayos crecen y la costa cambia. Las ubicaciones son aproximadas.':
-    'Leonida has five counties: Mariana, Vice-Dale, Kelly, Leonard and Lummox. The map starts from real Florida and bends it toward the shape of Leonida: the Panhandle folds in, Vice City and the Keys grow and the coast changes. Locations are approximate.',
+  'Leonida tiene cinco condados: Mariana, Vice-Dale, Kelly, Leonard y Lummox. El mapa es la Florida real rehecha como isla, con el acomodo del juego: el Panhandle envuelve el noroeste como costa de Port Gellhorn, el lago queda al noreste, Vice City al este y los Cayos terminan en una isla al suroeste. Las ubicaciones son aproximadas.':
+    "Leonida has five counties: Mariana, Vice-Dale, Kelly, Leonard and Lummox. The map is real Florida reshaped into an island laid out like the game's: the Panhandle wraps the northwest as Port Gellhorn's coast, the lake sits in the northeast, Vice City in the east and the Keys end in an island to the southwest. Locations are approximate.",
 };
