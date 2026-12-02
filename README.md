@@ -22,6 +22,8 @@ Plan completo: [docs/plan.md](docs/plan.md). Demo web: https://claude.ai/artifac
 
 ```
 apps/mobile             App Expo (iOS, Android y web): Inicio, Noticias, Mapa, Historia, Comunidad
+apps/web                Sitio de escritorio (React, Tailwind y three.js) con el mismo backend simulado
+scripts/demo            Selector Móvil/Tablet/Web que junta las dos apps en una sola demo
 contract/openapi.yaml   Contrato del backend simulado (v0.3.0)
 packages/api            Backend simulado que corre dentro de la app
 packages/i18n           Español como fuente, catálogo en inglés
@@ -39,6 +41,8 @@ npm run seed    # escribe packages/seed/out/seed.json
 npm run check       # tokens AA, contrato, seed, API e inglés
 npm run web         # la app en el navegador
 npm run export:web  # build web portable en apps/mobile/dist-portable
+npm run build:web   # sitio de escritorio en apps/web/dist
+npm run demo        # las dos apps detrás del selector de dispositivos, en dist-demo
 ```
 
 Requiere Node 22 o superior.

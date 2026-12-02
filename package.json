@@ -14,7 +14,9 @@
     "check": "npm run check --workspaces --if-present",
     "typecheck": "npm run typecheck --workspaces --if-present",
     "web": "npm run web -w @leonida/mobile",
-    "export:web": "npm run export:web -w @leonida/mobile"
+    "export:web": "npm run export:web -w @leonida/mobile",
+    "build:web": "npm run build -w @leonida/web",
+    "demo": "npm run export:web && npm run build:web && node scripts/demo/bundle.mjs"
   },
   "devDependencies": {
     "@apidevtools/swagger-parser": "^13.1.0",

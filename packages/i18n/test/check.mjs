@@ -33,7 +33,9 @@ for (const s of missing) console.log(`FAIL no English for: ${s}`);
 // Every literal the screens pass to t() (or keep as a label to translate) must have English too.
 const screens = [];
 const walk = (dir) => { for (const f of readdirSync(dir)) { const p = join(dir, f); if (statSync(p).isDirectory()) walk(p); else if (/\.tsx?$/.test(f)) screens.push(p); } };
+// Both apps: the Expo app (phone and tablet) and the desktop website.
 walk(new URL('../../../apps/mobile/src', import.meta.url).pathname);
+walk(new URL('../../../apps/web/src', import.meta.url).pathname);
 const SAME = new Set(['{a} h', '{a} {b}', '100%', 'Online', 'Focus']);
 const ui = new Set();
 for (const f of screens) {

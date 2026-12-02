@@ -69,4 +69,11 @@ export const ui = {
   'Los totales son los del juego; el reparto por región es una estimación de la app.': "Totals are the game's; the split by region is the app's estimate.",
   'Leonida tiene cinco condados: Mariana, Vice-Dale, Kelly, Leonard y Lummox. El mapa es la Florida real rehecha como isla, con el acomodo del juego: el Panhandle envuelve el noroeste como costa de Port Gellhorn, el lago queda al noreste, Vice City al este y los Cayos terminan en una isla al suroeste. Las ubicaciones son aproximadas.':
     "Leonida has five counties: Mariana, Vice-Dale, Kelly, Leonard and Lummox. The map is real Florida reshaped into an island laid out like the game's: the Panhandle wraps the northwest as Port Gellhorn's coast, the lake sits in the northeast, Vice City in the east and the Keys end in an island to the southwest. Locations are approximate.",
+  // Week 4: the desktop website
+  'Saltar al contenido': 'Skip to content', 'Secciones': 'Sections', 'Idioma': 'Language', 'Filtrar': 'Filter', '{a} historias': '{a} stories',
+  'No está afiliado con Rockstar Games ni con Take-Two Interactive. Los datos del juego vienen de Rockstar y de guías públicas; tu partida, la comunidad y Online son de demo.':
+    "Not affiliated with Rockstar Games or Take-Two Interactive. Game data comes from Rockstar and public guides; your save, the community and Online are demo content.",
+  'Arte, mapa y sello hechos con código.': 'Art, map and seal made with code.', 'Sin logos, capturas ni fuentes del juego.': "No logos, screenshots or fonts from the game.",
+  'Me gusta': 'Like', 'Seguir': 'Follow', 'Siguiendo': 'Following', 'Toda Leonida': 'All of Leonida', 'Faltan': 'Left',
+  'Elige una región en el mapa o en la lista para ver qué te falta ahí.': 'Pick a region on the map or in the list to see what you still have to find there.',
 };

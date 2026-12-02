@@ -1,0 +1,184 @@
+<meta charset="utf-8">
+<title>Leonida Companion · Demo</title>
+<meta name="description" content="Concepto no oficial con datos simulados. Cambia entre móvil, tablet y web.">
+<style>
+  :root { color-scheme: dark; --bg: #1a1220; --line: rgb(255 255 255 / 0.12); --ink: #fff; --muted: #dccfe3; --subtle: #b9a8c4; --amber: #ffad36; --pink: #ff8fb8; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; color: var(--ink); font: 15px/1.4 system-ui, -apple-system, 'Segoe UI', sans-serif; overflow: hidden; }
+  body { display: flex; flex-direction: column;
+    background: radial-gradient(70% 55% at 50% 100%, rgb(255 154 107 / 0.22), transparent 70%), radial-gradient(60% 50% at 50% 0%, rgb(119 70 108 / 0.75), transparent 75%), var(--bg); }
+  /* A faint sun low on the horizon behind the devices, with a few retro stripes. */
+  body::before { content: ''; position: fixed; left: 50%; bottom: -34vh; width: 70vh; height: 70vh; transform: translateX(-50%); border-radius: 50%; pointer-events: none; opacity: 0.16;
+    background: linear-gradient(#ffe7a0, #ff8fb8 60%, #ff6fae);
+    mask-image: repeating-linear-gradient(180deg, #000 0 14px, transparent 14px 20px); }
+  header { position: relative; z-index: 2; height: 64px; flex: none; display: flex; align-items: center; gap: 16px; padding: 0 20px; border-bottom: 1px solid var(--line); background: rgb(26 18 32 / 0.65); backdrop-filter: blur(10px); }
+  .brand { display: flex; align-items: center; gap: 10px; white-space: nowrap; font-weight: 900; font-style: italic; letter-spacing: -0.02em; font-size: 18px; }
+  .brand span { background: linear-gradient(100deg, var(--pink), #ff9a6b, var(--amber)); -webkit-background-clip: text; background-clip: text; color: transparent; padding-right: 2px; }
+  .brand svg { width: 30px; height: 30px; flex: none; }
+  .seg { position: relative; display: flex; margin: 0 auto; padding: 4px; border: 1px solid var(--line); border-radius: 999px; background: rgb(0 0 0 / 0.35); }
+  .seg button { position: relative; z-index: 1; display: flex; align-items: center; gap: 8px; height: 36px; padding: 0 16px; border: 0; border-radius: 999px; background: none; color: var(--muted);
+    font: 700 14px/1 system-ui, sans-serif; cursor: pointer; transition: color 0.25s; }
+  .seg button:hover { color: var(--ink); }
+  .seg button:focus { outline: none; }
+  .seg button:focus-visible { outline: 2px solid var(--amber); outline-offset: -2px; }
+  .seg button[aria-pressed='true'] { color: #1a1208; }
+  .seg button svg { width: 16px; height: 16px; }
+  .seg kbd { font: 11px/1 ui-monospace, monospace; opacity: 0.6; border: 1px solid currentColor; border-radius: 4px; padding: 2px 4px; }
+  .seg .pill { position: absolute; top: 4px; bottom: 4px; left: 0; width: 0; border-radius: 999px; background: linear-gradient(100deg, var(--pink), var(--amber));
+    box-shadow: 0 6px 24px rgb(255 143 184 / 0.35); transition: transform 0.45s cubic-bezier(.2,.7,.2,1), width 0.45s cubic-bezier(.2,.7,.2,1); }
+  .lang { display: flex; padding: 3px; border: 1px solid var(--line); border-radius: 999px; background: rgb(0 0 0 / 0.35); }
+  .lang button { height: 30px; min-width: 40px; padding: 0 10px; border: 0; border-radius: 999px; background: none; color: var(--subtle); font: 800 12px/1 system-ui, sans-serif; letter-spacing: 0.1em; cursor: pointer; transition: color 0.2s, background 0.2s; }
+  .lang button:hover { color: var(--ink); }
+  .lang button:focus-visible { outline: 2px solid var(--amber); outline-offset: -2px; }
+  .lang button[aria-pressed='true'] { color: #1a1220; background: #fff; }
+  .spec { font-size: 13px; color: var(--subtle); white-space: nowrap; min-width: 230px; text-align: right; }
+  .spec b { color: var(--muted); font-weight: 700; }
+  main { position: relative; flex: 1; min-height: 0; }
+  .device { position: absolute; left: 50%; top: 50%; transform-origin: center; opacity: 0; pointer-events: none; visibility: hidden;
+    transition: opacity 0.35s ease, transform 0.5s cubic-bezier(.2,.7,.2,1), visibility 0s linear 0.35s; }
+  .device.on { opacity: 1; pointer-events: auto; visibility: visible; transition: opacity 0.35s ease 0.1s, transform 0.5s cubic-bezier(.2,.7,.2,1), visibility 0s; }
+  .device iframe { display: block; border: 0; background: var(--bg); }
+  .phone { padding: 12px; background: #0b070d; border-radius: 62px; box-shadow: 0 0 0 1px #3a2a44, 0 0 0 4px #140d18, 0 30px 90px rgb(0 0 0 / 0.65), 0 0 120px rgb(255 143 184 / 0.12); }
+  .phone iframe { border-radius: 50px; }
+  .tablet { padding: 18px; background: #0b070d; border-radius: 42px; box-shadow: 0 0 0 1px #3a2a44, 0 0 0 4px #140d18, 0 30px 90px rgb(0 0 0 / 0.65), 0 0 120px rgb(255 143 184 / 0.12); }
+  .tablet iframe { border-radius: 24px; }
+  .web { border: 1px solid #3a2a44; background: #140d18; box-shadow: 0 30px 90px rgb(0 0 0 / 0.65); border-radius: 12px; overflow: hidden; }
+  .chrome { height: 40px; display: flex; align-items: center; gap: 14px; padding: 0 14px; background: #1f1526; border-bottom: 1px solid #33243d; }
+  .dots { display: flex; gap: 7px; } .dots i { width: 11px; height: 11px; border-radius: 50%; background: #3a2a44; } .dots i:first-child { background: var(--pink); } .dots i:nth-child(2) { background: var(--amber); }
+  .url { flex: 1; max-width: 520px; margin: 0 auto; height: 26px; display: flex; align-items: center; gap: 8px; padding: 0 12px; background: #140d18; border: 1px solid #33243d; border-radius: 999px; color: var(--muted); font-size: 12.5px; }
+  .url svg { width: 12px; height: 12px; color: var(--subtle); }
+  .viewport { position: relative; overflow: hidden; }
+  .viewport iframe { position: absolute; left: 0; top: 0; transform-origin: 0 0; }
+  @media (max-width: 900px) { .spec { display: none; } }
+  @media (max-width: 720px) { .seg kbd, .brand b { display: none; } .seg button { padding: 0 10px; } }
+  @media (max-width: 440px) { header { padding: 0 10px; gap: 8px; } .seg button { padding: 0 8px; gap: 6px; font-size: 12px; } .seg button svg { display: none; } }
+  @media (prefers-reduced-motion: reduce) { .device, .device.on, .seg .pill { transition: none; } }
+</style>
+<header>
+  <div class="brand">
+    <svg viewBox="0 0 40 40" aria-hidden="true"><defs><linearGradient id="sl" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FF8FB8"/><stop offset="1" stop-color="#FFAD36"/></linearGradient></defs><circle cx="20" cy="20" r="18.5" fill="#1a1220" stroke="url(#sl)" stroke-width="2"/><circle cx="20" cy="23" r="9" fill="url(#sl)"/><path d="M8 25h24M10 28h20M13 31h14" stroke="#1a1220" stroke-width="1.6"/></svg>
+    <b>Leonida <span>Companion</span></b>
+  </div>
+  <div class="seg" role="group" aria-label="Dispositivo">
+    <span class="pill" aria-hidden="true"></span>
+    <button data-d="movil" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="7" y="2.5" width="10" height="19" rx="2"/><path d="M11 18.5h2"/></svg>Móvil<kbd>1</kbd></button>
+    <button data-d="tablet" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="2.5" width="16" height="19" rx="2"/><path d="M11 18.5h2"/></svg>Tablet<kbd>2</kbd></button>
+    <button data-d="web" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2.5" y="4" width="19" height="13" rx="1.5"/><path d="M8 21h8M12 17v4"/></svg>Web<kbd>3</kbd></button>
+  </div>
+  <div class="lang" role="group" aria-label="Idioma">
+    <button data-l="es" aria-pressed="true" lang="es" title="Español">ES</button>
+    <button data-l="en" aria-pressed="false" lang="en" title="English">EN</button>
+  </div>
+  <div class="spec" aria-live="polite"></div>
+</header>
+<main>
+  <div class="device phone" data-d="movil"><iframe title="Leonida Companion en un teléfono" data-src="mobile.html?embed=movil" width="440" height="956"></iframe></div>
+  <div class="device tablet" data-d="tablet"><iframe title="Leonida Companion en una tablet" data-src="mobile.html?embed=tablet" width="820" height="1180"></iframe></div>
+  <div class="device web" data-d="web">
+    <div class="chrome"><span class="dots"><i></i><i></i><i></i></span><span class="url"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><rect x="5" y="11" width="14" height="10" rx="1"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>leonida-companion.app</span><span style="width:47px"></span></div>
+    <div class="viewport"><iframe title="Leonida Companion en la web" data-src="web.html"></iframe></div>
+  </div>
+</main>
+<script>
+  (function () {
+    // The switcher's own words in both languages; the apps translate themselves and follow along live.
+    var COPY = {
+      es: { movil: '<b>Teléfono</b> · 440 × 956 · la app Expo', tablet: '<b>Tablet</b> · 820 × 1180 · la misma app, en columnas', web: '<b>Web</b> · React, Tailwind y three.js',
+        names: { movil: 'Móvil', tablet: 'Tablet', web: 'Web' }, device: 'Dispositivo', lang: 'Idioma',
+        frames: { movil: 'Leonida Companion en un teléfono', tablet: 'Leonida Companion en una tablet', web: 'Leonida Companion en la web' } },
+      en: { movil: '<b>Phone</b> · 440 × 956 · the Expo app', tablet: '<b>Tablet</b> · 820 × 1180 · the same app, in columns', web: '<b>Web</b> · React, Tailwind and three.js',
+        names: { movil: 'Phone', tablet: 'Tablet', web: 'Web' }, device: 'Device', lang: 'Language',
+        frames: { movil: 'Leonida Companion on a phone', tablet: 'Leonida Companion on a tablet', web: 'Leonida Companion on the web' } }
+    };
+    var KEY = 'leonida-lang';
+    var lang = 'es';
+    try { if (localStorage.getItem(KEY) === 'en') lang = 'en'; } catch (e) {}
+    var ql = /[?&]lang=(es|en)/.exec(location.search);
+    if (ql) lang = ql[1];
+    var main = document.querySelector('main');
+    var devices = {};
+    document.querySelectorAll('.device').forEach(function (el) { devices[el.dataset.d] = el; });
+    var buttons = document.querySelectorAll('.seg button');
+    var pill = document.querySelector('.seg .pill');
+    var spec = document.querySelector('.spec');
+    var current = null;
+
+    function frameOf(k) { return devices[k].querySelector('iframe'); }
+    function srcOf(f) { return f.dataset.src + (f.dataset.src.indexOf('?') < 0 ? '?' : '&') + 'lang=' + lang; }
+    function load(el) { var f = el.querySelector('iframe'); if (!f.getAttribute('src')) f.src = srcOf(f); }
+    var langButtons = document.querySelectorAll('.lang button');
+    function applyLang() {
+      var c = COPY[lang];
+      document.documentElement.lang = lang;
+      langButtons.forEach(function (b) { b.setAttribute('aria-pressed', String(b.dataset.l === lang)); });
+      buttons.forEach(function (b) { b.childNodes[1].nodeValue = c.names[b.dataset.d]; });
+      document.querySelector('.seg').setAttribute('aria-label', c.device);
+      document.querySelector('.lang').setAttribute('aria-label', c.lang);
+      Object.keys(devices).forEach(function (k) { frameOf(k).title = c.frames[k]; });
+      if (current) { spec.innerHTML = c[current]; placePill(); }
+    }
+    function setLang(next, from) {
+      if (next === lang) return;
+      lang = next;
+      try { localStorage.setItem(KEY, next); } catch (e) {}
+      applyLang();
+      // Every app that is already open switches in place, without reloading.
+      Object.keys(devices).forEach(function (k) {
+        var f = frameOf(k);
+        if (f.getAttribute('src') && f.contentWindow !== from && f.contentWindow) f.contentWindow.postMessage({ type: 'leonida-lang', lang: next }, '*');
+      });
+    }
+    langButtons.forEach(function (b) { b.addEventListener('click', function () { setLang(b.dataset.l, null); }); });
+    // An app switched language from inside: follow it, and bring the other two along.
+    window.addEventListener('message', function (e) {
+      var ours = Object.keys(devices).some(function (k) { return frameOf(k).contentWindow === e.source; });
+      if (ours && e.data && e.data.type === 'leonida-lang' && (e.data.lang === 'es' || e.data.lang === 'en')) setLang(e.data.lang, e.source);
+    });
+    function layout() {
+      var W = main.clientWidth - 32, H = main.clientHeight - 48;
+      ['movil', 'tablet'].forEach(function (d) {
+        var el = devices[d];
+        var s = Math.min(1, W / el.offsetWidth, H / el.offsetHeight);
+        el.style.transform = 'translate(-50%, -50%) scale(' + s + ')' + (d === current ? '' : ' translateY(24px)');
+      });
+      var web = devices.web, vp = web.querySelector('.viewport'), f = vp.querySelector('iframe');
+      var w = Math.max(320, W), h = Math.max(300, H - 40);
+      var logical = Math.max(1440, w), s = w / logical;
+      web.style.width = w + 'px';
+      vp.style.height = h + 'px';
+      f.style.width = logical + 'px';
+      f.style.height = h / s + 'px';
+      f.style.transform = 'scale(' + s + ')';
+      web.style.transform = 'translate(-50%, -50%)' + (current === 'web' ? '' : ' translateY(24px)');
+    }
+    function placePill() {
+      var b = document.querySelector('.seg button[data-d="' + current + '"]');
+      if (b) { pill.style.width = b.offsetWidth + 'px'; pill.style.transform = 'translateX(' + b.offsetLeft + 'px)'; }
+    }
+    function pick(d, remember) {
+      if (!devices[d]) d = 'movil';
+      current = d;
+      load(devices[d]);
+      Object.keys(devices).forEach(function (k) { devices[k].classList.toggle('on', k === d); });
+      buttons.forEach(function (b) { b.setAttribute('aria-pressed', String(b.dataset.d === d)); });
+      placePill();
+      spec.innerHTML = COPY[lang][d];
+      layout();
+      if (remember) { try { localStorage.setItem('leonida-device', d); } catch (e) {} }
+    }
+    buttons.forEach(function (b) { b.addEventListener('click', function () { pick(b.dataset.d, true); }); });
+    window.addEventListener('keydown', function (e) {
+      if (e.target && /input|select|textarea/i.test(e.target.tagName)) return;
+      var d = { '1': 'movil', '2': 'tablet', '3': 'web' }[e.key];
+      if (d) pick(d, true);
+    });
+    window.addEventListener('resize', function () { layout(); placePill(); });
+    var saved = null;
+    try { saved = localStorage.getItem('leonida-device'); } catch (e) {}
+    var q = /[?&]device=(\w+)/.exec(location.search);
+    applyLang();
+    pick((q && q[1]) || saved || 'movil', false);
+    // Warm up the other two once the first one is showing, so switching is instant.
+    setTimeout(function () { Object.keys(devices).forEach(function (k) { load(devices[k]); }); }, 2500);
+  })();
+</script>

@@ -1,6 +1,6 @@
 // Language of the demo. Spanish is the source text; t() from @leonida/i18n gives English.
 // The web build reads ?lang= (kept by the portable boot script) and remembers the choice.
-import { createContext, useCallback, useContext, useMemo, useState, type ReactNode } from 'react';
+import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
 import { Platform } from 'react-native';
 import { t as translate } from '@leonida/i18n';
 
@@ -21,12 +21,27 @@ const Ctx = createContext<LangCtx>({ lang: 'es', setLang: () => {}, t: (s) => s 
 
 export function LangProvider({ children }: { children: ReactNode }) {
   const [lang, set] = useState<Lang>(initial);
-  const setLang = useCallback((l: Lang) => {
+  const apply = useCallback((l: Lang) => {
     set(l);
     if (Platform.OS === 'web') {
       try { window.localStorage.setItem(KEY, l); document.documentElement.lang = l; } catch {}
     }
   }, []);
+  // Inside the demo's device switcher, a change here tells the switcher, which brings the other devices
+  // along; a change there arrives as a message and is applied without echoing it back.
+  const embedded = Platform.OS === 'web' && typeof window !== 'undefined' && window.parent !== window;
+  const setLang = useCallback((l: Lang) => {
+    apply(l);
+    if (embedded) window.parent.postMessage({ type: 'leonida-lang', lang: l }, '*');
+  }, [apply, embedded]);
+  useEffect(() => {
+    if (!embedded) return;
+    const on = (e: MessageEvent) => {
+      if (e.source === window.parent && e.data?.type === 'leonida-lang' && (e.data.lang === 'es' || e.data.lang === 'en')) apply(e.data.lang);
+    };
+    window.addEventListener('message', on);
+    return () => window.removeEventListener('message', on);
+  }, [apply, embedded]);
   const t = useCallback<T>((s, vars) => translate(s, lang, vars), [lang]);
   const value = useMemo(() => ({ lang, setLang, t }), [lang, setLang, t]);
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;
