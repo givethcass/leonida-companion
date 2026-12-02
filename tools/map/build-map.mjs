@@ -157,8 +157,8 @@ function placeLines(ls) {
 
 // Invented: a bigger island at the far end of the Keys (the game's Keys end in one), drawn on the sheet.
 function mulberry(a) { return () => { a |= 0; a = (a + 0x6d2b79f5) | 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
-function isle([cx, cy], rx, ry, rot, seed, n = 220) {
-  const rnd = mulberry(seed), waves = Array.from({ length: 9 }, (_, i) => ({ f: 2 + i * 2 + Math.floor(rnd() * 3), a: 0.16 / (1 + i * 0.9), p: rnd() * 6.28 }));
+function isle([cx, cy], rx, ry, rot, seed, n = 320) {
+  const rnd = mulberry(seed), waves = Array.from({ length: 12 }, (_, i) => ({ f: 2 + i * 2 + Math.floor(rnd() * 3), a: 0.2 / (1 + i * 1.5), p: rnd() * 6.28 }));
   const ring = [];
   for (let i = 0; i < n; i++) {
     const t = (i / n) * Math.PI * 2;
@@ -169,10 +169,10 @@ function isle([cx, cy], rx, ry, rot, seed, n = 220) {
   ring.push(ring[0]);
   return [[ring]];
 }
-const KEYS_ISLES = union(...BEND.isles.map(([x, y, rx, ry, rot], i) => isle([x, y], rx, ry, rot, 41 + i)));
+const ISLES = BEND.isles.map(([x, y, rx, ry, rot, region], i) => ({ region, g: isle([x, y], rx, ry, rot, 41 + i) }));
 
-const landG = union(place(flLand), KEYS_ISLES);
-const regionsG = Object.fromEntries(ORDER.map((id) => [id, id === 'leonida-keys' ? union(place(regionsLL[id]), KEYS_ISLES) : place(regionsLL[id])]));
+const landG = union(place(flLand), ...ISLES.map((i) => i.g));
+const regionsG = Object.fromEntries(ORDER.map((id) => [id, union(place(regionsLL[id]), ...ISLES.filter((i) => i.region === id).map((i) => i.g))]));
 
 // ---- Sea floor: invented, from the distance to the island's coast, so the shelf follows the new shape.
 function shelves(landMP, levels) {

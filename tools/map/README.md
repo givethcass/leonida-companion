@@ -10,12 +10,12 @@ Sources (both public domain):
 The reshaping lives in `packages/seed/src/geo.mjs` (`BEND` and `layout()`), so the seed and the drawn map use the same function and always line up. Real Florida is cut in two at `arm.cut`:
 
 1. **Peninsula**: every latitude is stretched between its own coasts and laid between the island's coasts (`W` and `E`) at a new height (`row`), which shortens the north and gives the south more room.
-2. **Panhandle**: bent around the island's northwest as a band, Gulf coast out. Its east end becomes the north coast (Mount Kalaga) and the rest the west coast (Port Gellhorn). It covers the peninsula's straight state lines, and whatever of the peninsula falls under it is dropped, so nothing shows twice.
+2. **Panhandle**: bent around the island's northwest along an ellipse, Gulf coast out. Its east end becomes the north coast (Mount Kalaga) and the rest the west coast (Port Gellhorn). It covers the peninsula's straight state lines, and whatever of the peninsula falls under it is dropped, so nothing shows twice.
 3. **Lenses**: Vice City and the far Keys get more room.
 4. **Warp**: a smooth noise warp gives the coast its own outline.
 5. **Fit**: the result fills the app's 1000 x 1400 grid, with sea left on the east and south for the Vice City and Keys names.
 
-Invented on top: the island at the end of the Keys (`BEND.isles`), four small islands in Vice City's bay, the Mount Kalaga hills (Florida is flat) and the sea floor, which follows the distance to the new coast because the real one no longer fits.
+Invented on top: the island at the end of the Keys and a few small ones off the coasts (`BEND.isles`), four small islands in Vice City's bay, the Mount Kalaga hills (Florida is flat) and the sea floor, which follows the distance to the new coast because the real one no longer fits.
 
 ```sh
 cd tools/map

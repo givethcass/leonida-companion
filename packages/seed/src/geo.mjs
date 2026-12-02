@@ -41,16 +41,18 @@ const fbm = (x, y) => vnoise(x, y) * 0.62 + vnoise(x * 2.1 + 7.3, y * 2.1 + 3.1)
 // The Panhandle (west of arm.cut) is bent around the island's northwest as a band, Gulf coast out, so
 // it becomes the north and west coast (Port Gellhorn) and covers the peninsula's straight state lines.
 export const BEND = {
-  row: [[24.5, 458], [24.7, 447], [24.9, 430], [25.15, 402], [25.5, 335], [25.8, 268], [26.1, 232], [26.5, 202], [26.95, 174], [27.4, 154], [28.0, 134], [29.0, 110], [30.0, 88], [30.75, 72]],
-  west: [[24.5, -0.35], [24.7, -0.2], [24.9, -0.05], [25.15, 0.3], [25.5, 0.1], [25.8, -0.2], [26.1, -0.32], [26.5, -0.62], [26.95, -0.85], [27.4, -1.08], [28.0, -1.2], [28.6, -1.1], [29.0, -1.25], [29.3, -1.55], [29.7, -2.0], [30.1, -2.46], [30.75, -2.46]],
+  row: [[24.5, 474], [24.55, 472], [24.71, 462], [24.92, 442], [25.15, 425], [25.5, 340], [25.8, 265], [26.1, 222], [26.5, 182], [26.95, 150], [27.4, 136], [28.0, 122], [29.0, 103], [30.0, 82], [30.75, 60]],
+  west: [[24.5, -0.35], [24.7, -0.2], [24.9, -0.05], [25.15, 0.3], [25.25, 0.3], [25.4, 0.25], [25.6, 0.17], [25.8, 0.0], [25.95, -0.2], [26.1, -0.3], [26.5, -0.62], [26.95, -0.85], [27.4, -1.08], [28.0, -1.2], [28.6, -1.1], [29.0, -1.25], [29.3, -1.55], [29.7, -2.0], [30.1, -2.46], [30.75, -2.46]],
   east: [[24.5, 0.45], [24.7, 0.6], [24.9, 0.85], [25.15, 1.02], [25.5, 1.18], [25.8, 1.23], [26.1, 1.25], [26.5, 1.29], [26.95, 1.25], [27.4, 1.1], [28.0, 0.87], [29.0, 0.55], [30.0, 0.17], [30.75, 0.05]],
-  W: [[72, 185], [80, 194], [90, 171], [110, 145], [135, 126], [160, 115], [192, 111], [215, 113], [232, 106], [250, 104], [270, 104], [300, 106], [335, 114], [370, 132], [402, 150], [430, 158], [447, 128], [458, 100]],
-  E: [[72, 280], [86, 300], [110, 318], [134, 330], [154, 338], [174, 344], [202, 348], [232, 350], [268, 346], [300, 336], [335, 308], [370, 282], [402, 255], [430, 236], [447, 205], [458, 180]],
-  arm: { cut: -84.3, tip: -87.62, c: [228, 192], r: 132, from: -15, to: 105, across: 55, south: [[-87.62, 30.3], [-86.5, 30.32], [-85.3, 30.0], [-84.3, 30.02]] },
-  lens: [{ x: 322, y: 262, r: 90, gain: 0.7 }, { x: 120, y: 455, r: 55, gain: 0.6 }], // Vice City and the far Keys get more room
-  isles: [[112, 452, 22, 14, -0.25]], // invented: [x, y, rx, ry, turn] islands at the end of the Keys
+  W: [[60, 225], [66, 210], [70, 192], [80, 169], [100, 142], [125, 122], [150, 110], [180, 101], [207, 99], [230, 101], [242, 103], [255, 100], [306, 104], [340, 106], [380, 112], [413, 126], [428, 143], [443, 130], [466, 110], [472, 118]],
+  E: [[60, 290], [84, 310], [110, 325], [135, 334], [172, 343], [210, 346], [250, 342], [285, 341], [317, 345], [349, 334], [381, 314], [413, 284], [425, 270], [443, 251], [466, 226], [472, 235]],
+  arm: { cut: -84.3, tip: -87.62, c: [225, 207], r: [134, 150], from: -21, to: 103, across: 55, south: [[-87.62, 30.3], [-86.5, 30.32], [-85.3, 29.9], [-84.9, 29.85], [-84.3, 30.02]] },
+  lens: [{ x: 322, y: 262, r: 90, gain: 0.7 }, { x: 114, y: 466, r: 45, gain: 0.35 }], // Vice City and the far Keys get more room
+  // Invented islands, [x, y, rx, ry, turn, region]: a big one at the end of the Keys, a few off the coasts.
+  isles: [[114, 466, 24, 15, -0.15, 'leonida-keys'], [108, 116, 14, 4, -0.9, 'port-gellhorn'], [74, 168, 7, 4, 1.2, 'port-gellhorn'],
+    [68, 214, 9, 3.5, 1.4, 'port-gellhorn'], [150, 44, 10, 3, -0.3, 'mount-kalaga'], [306, 68, 8, 3, 0.8, 'mount-kalaga'], [86, 336, 6, 3, 1.3, 'grassrivers']],
   warp: { amp: 5, size: 32 },
-  fit: { s: 2.8033, x0: 79.1, y0: 40.4, ox: 77.6, oy: 110 }, // sheet to the 1000 x 1400 grid (MEASURE=1 in tools/map)
+  fit: { s: 2.7144, x0: 63.7, y0: 39.8, ox: 81, oy: 110 }, // sheet to the 1000 x 1400 grid (MEASURE=1 in tools/map)
 };
 
 const fns = {};
@@ -65,13 +67,13 @@ function rowMorph(lon, lat) {
   return [X0 + t * (X1 - X0), y];
 }
 
-/** A Panhandle point to the sheet: along the arm becomes an angle around c, inland from the Gulf a radius. */
+/** A Panhandle point to the sheet: along the arm becomes an angle around c, inland from the Gulf a step in from the ellipse. */
 function armMorph(lon, lat) {
-  const { cut, tip, c: [cx, cy], r, from, to, across } = BEND.arm;
+  const { cut, tip, c: [cx, cy], r: [rx, ry], from, to, across } = BEND.arm;
   const a = (cut - lon) / (cut - tip); // 0 at the joint, 1 at the far west end
   const phi = ((from + (to - from) * a) * Math.PI) / 180; // 0 points north, 90 west
-  const rad = r - (lat - fn('south')(lon)) * across;
-  return [cx - Math.sin(phi) * rad, cy - Math.cos(phi) * rad];
+  const d = (lat - fn('south')(lon)) * across; // inland from the Gulf coast, which lies on the ellipse rx, ry
+  return [cx - Math.sin(phi) * (rx - d), cy - Math.cos(phi) * (ry - d)];
 }
 
 /** Which piece a point belongs to. Lines and shapes that cross arm.cut must be split there first. */

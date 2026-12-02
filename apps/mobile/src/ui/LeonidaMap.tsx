@@ -210,7 +210,7 @@ export function LeonidaMap({ regions, places, layers = ALL, focus, selected, onR
 
         {!focus && (
           <G>
-            <SvgText x={770} y={1300} textAnchor="middle" fontFamily={font.blackItalic} fontWeight="900" fontStyle="italic" fontSize={px(30)} letterSpacing={px(6)} fill="#FFFFFF" opacity={0.09}>LEONIDA</SvgText>
+            <SvgText x={915} y={1358} textAnchor="end" fontFamily={font.blackItalic} fontWeight="900" fontStyle="italic" fontSize={px(30)} letterSpacing={px(6)} fill="#FFFFFF" opacity={0.09}>LEONIDA</SvgText>
             <G transform={`translate(${150} ${1090}) scale(${u})`}>
               <Circle r={20} fill="rgba(26,18,32,0.6)" stroke="rgba(255,255,255,0.3)" strokeWidth={1} />
               <Polygon points="0,-15 5,0 0,-3 -5,0" fill="#FFAD36" />
