@@ -7,6 +7,7 @@ import type { Place, Region, RegionDetail } from '@/api/types';
 import { useT } from '@/lib/lang';
 import { CountUp, Reveal, Ring } from '@/ui/fx';
 import { Body, Card, display, Hero, Overline, Progress, Row, Screen, SectionHead, Strong } from '@/ui/kit';
+import { useLayout } from '@/ui/layout';
 import { LeonidaMap } from '@/ui/LeonidaMap';
 import { REGION_SCENE } from '@/ui/Scene';
 import { color, font, PLACE_COLOR, REGION_COLOR } from '@/ui/theme';
@@ -16,6 +17,7 @@ const TYPE_LABEL: Record<string, string> = { shop: 'Tiendas', safehouse: 'Escond
 export default function RegionScreen() {
   const { region: id } = useLocalSearchParams<{ region: string }>();
   const t = useT();
+  const { wide } = useLayout();
   const d = api.find<RegionDetail>(`/map/regions/${id}`);
   if (!d) return <Screen back><Card><Body>{t('No encontramos esa región.')}</Body></Card></Screen>;
   const regions = api.get<Region[]>('/map/regions');
@@ -72,7 +74,7 @@ export default function RegionScreen() {
       <Reveal delay={420} style={{ gap: 10 }}>
         <SectionHead title={t('En el mapa')} />
         <View style={[st.map, { borderColor: `${tint}66` }]}>
-          <LeonidaMap regions={regions} places={places} focus={d.region.id} height={210} />
+          <LeonidaMap regions={regions} places={places} focus={d.region.id} height={wide ? 380 : 300} />
         </View>
       </Reveal>
 

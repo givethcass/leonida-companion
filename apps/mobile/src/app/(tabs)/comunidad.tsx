@@ -2,7 +2,7 @@
 // challenges, photos from other players, a head-to-head with a friend, creators and a sponsor.
 // Everything here is illustrative: invented gamertags and numbers, built on real activities.
 import { useState } from 'react';
-import { StyleSheet, Text, View } from 'react-native';
+import { Image, StyleSheet, Text, View } from 'react-native';
 import { api } from '@/api/client';
 import type { Community, Home, Player, RivalStat } from '@/api/types';
 import { useClock } from '@/lib/clock';
@@ -11,7 +11,7 @@ import { useLang } from '@/lib/lang';
 import { GradientTitle, Reveal } from '@/ui/fx';
 import { Icon } from '@/ui/Icon';
 import { Body, Button, Pill, Progress, Screen, SectionHead, Strip } from '@/ui/kit';
-import { REGION_SCENE, Scene } from '@/ui/Scene';
+import { PHOTO_ART, REGION_SCENE, Scene } from '@/ui/Scene';
 import { useLayout } from '@/ui/layout';
 import { SponsorAd } from '@/ui/Sponsor';
 import { color, font, REGION_COLOR } from '@/ui/theme';
@@ -97,8 +97,8 @@ export default function SocialScreen() {
             const on = liked.has(ph.id);
             return (
               <View key={ph.id} style={[st.photo, { width: wide ? '32%' : '48.5%' }]}>
-                <View style={{ height: 150 }}>
-                  <Scene name={REGION_SCENE[ph.region]} height={150} radius={0} />
+                <View style={{ height: wide ? 230 : 200 }}>
+                  <Image source={PHOTO_ART[ph.region]} resizeMode="cover" style={[StyleSheet.absoluteFill, { width: '100%', height: '100%' }]} accessibilityLabel={t(ph.caption)} />
                   <View style={st.photoTop}><Pill tone="glass">{regionName(ph.region)}</Pill></View>
                 </View>
                 <View style={{ padding: 10, gap: 6 }}>

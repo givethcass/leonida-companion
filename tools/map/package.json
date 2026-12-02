@@ -1,0 +1,17 @@
+{
+  "name": "leonida-map-build",
+  "private": true,
+  "type": "module",
+  "description": "Builds apps/mobile/src/ui/map/geo.ts and packages/seed/src/geo.mjs from public-domain geography.",
+  "scripts": {
+    "fetch": "sh fetch-data.sh",
+    "build": "node build-map.mjs data/ ../../apps/mobile/src/ui/map/geo.ts ../../packages/seed/src/geo.mjs data/preview.svg"
+  },
+  "dependencies": {
+    "d3-geo": "^3.1.2",
+    "polygon-clipping": "0.15.7",
+    "topojson-client": "^3.1.0",
+    "topojson-server": "3.0.1",
+    "topojson-simplify": "3.0.3"
+  }
+}

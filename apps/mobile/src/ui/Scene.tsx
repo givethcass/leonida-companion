@@ -1,14 +1,37 @@
-// Illustrated scenes drawn in code, one per region plus the sunset hero. All original: built from simple
-// shapes (gradients, a striped retro sun, skylines, palms, water) so nothing comes from the game's art.
-// Every scene is drawn on a 400 x 260 board anchored to the bottom, so it crops well at any card size.
+// Scenes, one per region plus the sunset hero and Online. Each is a painting rendered by code
+// (tools/art: light, reflections, bloom and grain on canvas), all original, so nothing comes from the
+// game's art. The vector drawings below are the fallback and the source of the small thumbnails' shapes.
+// Every vector scene is drawn on a 400 x 260 board anchored to the bottom, so it crops well at any size.
 import { useId, type ReactNode } from 'react';
-import { StyleSheet, View, type ViewStyle } from 'react-native';
+import { Image, StyleSheet, View, type ImageSourcePropType, type ViewStyle } from 'react-native';
 import Svg, { Circle, Defs, Ellipse, G, LinearGradient, Mask, Path, Polygon, RadialGradient, Rect, Stop } from 'react-native-svg';
 
 export type SceneName = 'sunset' | 'online' | 'vice-city' | 'leonida-keys' | 'grassrivers' | 'mount-kalaga' | 'ambrosia' | 'port-gellhorn';
 
 const W = 400;
 const H = 260;
+
+/** The painted version of each scene (1200 x 800). */
+export const SCENE_ART: Record<SceneName, ImageSourcePropType> = {
+  sunset: require('../../assets/art/sunset.jpg'),
+  online: require('../../assets/art/online.jpg'),
+  'vice-city': require('../../assets/art/vice-city.jpg'),
+  'leonida-keys': require('../../assets/art/leonida-keys.jpg'),
+  grassrivers: require('../../assets/art/grassrivers.jpg'),
+  'mount-kalaga': require('../../assets/art/mount-kalaga.jpg'),
+  ambrosia: require('../../assets/art/ambrosia.jpg'),
+  'port-gellhorn': require('../../assets/art/port-gellhorn.jpg'),
+};
+
+/** Community photos (800 x 1000), one per region, painted the same way. */
+export const PHOTO_ART: Record<string, ImageSourcePropType> = {
+  'leonida-keys': require('../../assets/art/photo-keys.jpg'),
+  grassrivers: require('../../assets/art/photo-gator.jpg'),
+  'vice-city': require('../../assets/art/photo-neon.jpg'),
+  'mount-kalaga': require('../../assets/art/photo-kalaga.jpg'),
+  ambrosia: require('../../assets/art/photo-ambrosia.jpg'),
+  'port-gellhorn': require('../../assets/art/photo-gellhorn.jpg'),
+};
 
 // Deterministic noise so windows and stars land in the same place every render.
 const rand = (seed: number) => () => { seed = (seed * 16807) % 2147483647; return seed / 2147483647; };
@@ -258,9 +281,13 @@ export function Scene({ name, height, style, fade = true, radius = 18 }: { name:
   const stops: [number, number][] = fade === 'hero' ? [[0, 0.5], [0.16, 0], [0.42, 0], [0.72, 0.62], [1, 1]] : [[0.35, 0], [1, 0.92]];
   return (
     <View style={[{ height, borderRadius: radius, overflow: 'hidden', backgroundColor: '#2A1C36' }, style]}>
-      <Svg width="100%" height="100%" viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="xMidYMax slice">
-        {drawScene(name, id)}
-      </Svg>
+      {SCENE_ART[name] ? (
+        <Image source={SCENE_ART[name]} resizeMode="cover" style={st.fill} accessibilityIgnoresInvertColors />
+      ) : (
+        <Svg width="100%" height="100%" viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="xMidYMax slice">
+          {drawScene(name, id)}
+        </Svg>
+      )}
       {fade && (
         // The fade is its own layer so it always spans the visible box, however the scene is cropped.
         <Svg style={StyleSheet.absoluteFill} viewBox="0 0 1 1" preserveAspectRatio="none">
@@ -275,6 +302,9 @@ export function Scene({ name, height, style, fade = true, radius = 18 }: { name:
     </View>
   );
 }
+
+// Explicit size: on web a bundled image otherwise takes its file's own pixel size.
+const st = StyleSheet.create({ fill: { position: 'absolute', top: 0, left: 0, width: '100%', height: '100%' } });
 
 export const REGION_SCENE: Record<string, SceneName> = {
   'vice-city': 'vice-city', 'leonida-keys': 'leonida-keys', grassrivers: 'grassrivers', 'mount-kalaga': 'mount-kalaga', ambrosia: 'ambrosia', 'port-gellhorn': 'port-gellhorn',
