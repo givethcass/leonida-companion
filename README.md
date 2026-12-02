@@ -18,12 +18,15 @@ GTA 6 salió el 19 nov 2026 solo con modo historia, así que la app gira en torn
 
 Plan completo: [docs/plan.md](docs/plan.md). Demo web: https://claude.ai/artifact/AxLJJNjsfE7Fk2BA7p9pYT
 
+Caso de estudio (ES/EN): [site/index.html](site/index.html), publicado en https://claude.ai/artifact/VVM8R3F2gNgqSBXJV8NfS7
+
 ## Estructura
 
 ```
 apps/mobile             App Expo (iOS, Android y web): Inicio, Noticias, Mapa, Historia, Comunidad
 apps/web                Sitio de escritorio (React, Tailwind y three.js) con el mismo backend simulado
 scripts/demo            Selector Móvil/Tablet/Web que junta las dos apps en una sola demo
+site                    Caso de estudio en español (index.html) e inglés (en/), con sus capturas en img/
 contract/openapi.yaml   Contrato del backend simulado (v0.3.0)
 packages/api            Backend simulado que corre dentro de la app
 packages/i18n           Español como fuente, catálogo en inglés

@@ -4,6 +4,7 @@ Documento vivo: https://claude.ai/artifact/L8mPxwQ59dxi3ouuG2RB1d
 Opciones visuales: https://claude.ai/artifact/Ep1qyJCNe6MUFY4c2aSCN4
 Pantallas clave: https://claude.ai/artifact/D3zn25RjieVAtxoHhtG3B3
 Demo web (semana 2): https://claude.ai/artifact/AxLJJNjsfE7Fk2BA7p9pYT
+Caso de estudio (semana 4): https://claude.ai/artifact/VVM8R3F2gNgqSBXJV8NfS7
 
 | Semana | Entrega |
 | --- | --- |

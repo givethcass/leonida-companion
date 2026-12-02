@@ -1,0 +1,489 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Caso de estudio Leonida Companion</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<meta name="description" content="Caso de estudio de Leonida Companion, una app companion no oficial para GTA 6: problema, decisiones de diseño, el mapa de Leonida, arte por código y resultado.">
+<meta property="og:title" content="Caso de estudio Leonida Companion">
+<meta property="og:image" content="img/hero.jpg">
+<link rel="alternate" hreflang="en" href="en/index.html">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter+Tight:ital,wght@0,400;0,500;0,600;0,700;0,800;1,800;1,900&display=swap">
+<style>
+  /* Layout: a long read at dusk. One narrow text column, media breaking out wide; the product's own Direction A tokens (dark only, like the app). */
+  :root {
+    color-scheme: dark;
+    --bg: #1A1220;
+    --surface: #2A1C36;
+    --raised: #3A2747;
+    --line: #4B2F54;
+    --dusk: #77466C;
+    --ink: #FFFFFF;
+    --muted: #DCCFE3;
+    --subtle: #B9A8C4;
+    --amber: #FFAD36;
+    --on-amber: #1A1208;
+    --pink: #FF8FB8;
+    --orange: #FF9A6B;
+    --sunset: linear-gradient(100deg, #FF8FB8 0%, #FF9A6B 48%, #FFAD36 100%);
+    --font: 'Inter Tight', 'Helvetica Neue', Arial, system-ui, sans-serif;
+    --mono: ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace;
+    --text: 680px;
+    --wide: 1180px;
+    --r: 16px;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--ink); font: 400 17px/1.6 var(--font); -webkit-font-smoothing: antialiased; }
+  .wrap { padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+  .col { max-width: var(--text); margin-inline: auto; }
+  .wide { max-width: var(--wide); margin-inline: auto; }
+  a { color: var(--amber); text-underline-offset: 3px; }
+  a:focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; border-radius: 4px; }
+  h1, h2, h3 { margin: 0; text-wrap: balance; }
+  h2 { font: italic 900 clamp(32px, 4.6vw, 48px)/1 var(--font); letter-spacing: -0.025em; }
+  h3 { font: 800 20px/1.15 var(--font); letter-spacing: -0.01em; }
+  p { margin: 0; }
+  .eyebrow { font: 700 12px/1.2 var(--font); text-transform: uppercase; letter-spacing: 0.14em; color: var(--pink); }
+  .eyebrow.grey { color: var(--subtle); }
+  .lede { font-size: 20px; line-height: 1.5; color: var(--muted); }
+  .note { font-size: 14px; color: var(--subtle); line-height: 1.5; }
+  .stack { display: flex; flex-direction: column; gap: 20px; }
+
+  /* Hero: the code-painted sunset behind the title, fading into the page. */
+  .hero { position: relative; overflow: hidden; background: var(--bg); }
+  .hero .art { position: absolute; inset: 0 0 0 auto; width: min(100%, 980px); background: url(img/hero.jpg) center / cover no-repeat; }
+  .hero .art::after { content: ''; position: absolute; inset: 0; background: linear-gradient(90deg, var(--bg) 0%, rgb(26 18 32 / 0.86) 30%, rgb(26 18 32 / 0.2) 70%, rgb(26 18 32 / 0.35) 100%), linear-gradient(180deg, transparent 55%, var(--bg) 100%); }
+  .hero .inner { position: relative; z-index: 1; padding-block: 76px 60px; display: flex; flex-direction: column; gap: 24px; }
+  .hero h1 { font: italic 900 clamp(60px, 11vw, 136px)/0.86 var(--font); letter-spacing: -0.04em; padding-right: 0.08em; }
+  .hero h1 span { display: block; background: var(--sunset); -webkit-background-clip: text; background-clip: text; color: transparent; padding-bottom: 0.06em; }
+  .hero .lede { color: rgb(255 255 255 / 0.88); max-width: 600px; }
+  .meta { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); border-top: 1px solid rgb(255 255 255 / 0.2); margin: 8px 0 0; }
+  .meta div { padding: 16px 18px 0 0; min-width: 0; }
+  .meta dt { font: 700 11px/1.2 var(--font); text-transform: uppercase; letter-spacing: 0.14em; color: rgb(255 255 255 / 0.66); }
+  .meta dd { margin: 6px 0 0; font-size: 15px; line-height: 1.4; }
+  .ctas { display: flex; flex-wrap: wrap; gap: 12px; }
+  .btn { display: inline-flex; align-items: center; gap: 10px; padding: 13px 22px; border-radius: 999px; font: 700 15px/1 var(--font); text-decoration: none; color: var(--ink); background: rgb(26 18 32 / 0.5); border: 1px solid rgb(255 255 255 / 0.35); transition: background 0.2s, color 0.2s; }
+  .btn:hover { background: var(--ink); color: var(--bg); }
+  .btn.solid { background: var(--amber); border-color: var(--amber); color: var(--on-amber); }
+  .btn.solid:hover { background: #FFC166; }
+  .btn svg { width: 16px; height: 16px; }
+  .disclaimer { font-size: 13px; color: rgb(255 255 255 / 0.66); max-width: 760px; }
+
+  section { padding-block: 72px; }
+  section + section { border-top: 1px solid var(--line); }
+  .head { display: flex; flex-direction: column; gap: 12px; margin-bottom: 28px; max-width: var(--text); }
+  .intro { max-width: var(--text); margin-bottom: 30px; }
+
+  /* Figures */
+  .figures { display: grid; gap: 18px; }
+  .figures.two { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .figures.four { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .figures.phones { grid-template-columns: repeat(3, minmax(0, 1fr)); max-width: 900px; margin-inline: auto; }
+  .figures.phones.pair { grid-template-columns: repeat(2, minmax(0, 1fr)); max-width: 600px; }
+  figure { margin: 0; display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+  figure img { display: block; width: 100%; max-width: 100%; height: auto; border-radius: 12px; border: 1px solid var(--line); background: var(--surface); }
+  .phones img, .devices .phone img { border-radius: 30px; border: 6px solid #0D0811; box-shadow: 0 0 0 1px var(--line); }
+  .devices .tablet img { border-radius: 22px; border: 8px solid #0D0811; box-shadow: 0 0 0 1px var(--line); }
+  figure.bare img { border: 0; border-radius: 14px; background: none; }
+  figcaption { font-size: 14px; color: var(--subtle); line-height: 1.45; }
+  figcaption b { color: var(--ink); font-weight: 700; }
+  /* Phone and tablet side by side at one height: columns in proportion to each screen's aspect ratio. */
+  .devices { display: grid; grid-template-columns: 46fr 69.5fr 69.5fr; gap: 18px; align-items: start; }
+
+  /* Big numbers in the problem section: they are the point there. */
+  .figs { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin-block: 8px 4px; }
+  .figs div { padding: 20px 20px 18px; border-radius: var(--r); background: var(--surface); min-width: 0; }
+  .figs b { display: block; font: italic 900 clamp(44px, 6vw, 60px)/0.9 var(--font); letter-spacing: -0.03em; font-variant-numeric: tabular-nums; }
+  .figs div:first-child b { background: var(--sunset); -webkit-background-clip: text; background-clip: text; color: transparent; padding-right: 0.06em; }
+  .figs span { display: block; margin-top: 10px; font-size: 15px; color: var(--muted); line-height: 1.4; }
+
+  .callout { border-radius: var(--r); background: linear-gradient(135deg, rgb(119 70 108 / 0.55), var(--surface) 70%); border: 1px solid var(--line); padding: 20px 22px; display: flex; flex-direction: column; gap: 6px; }
+  .callout p { font-size: 18px; line-height: 1.5; }
+
+  /* Gears to Leonida: one row per idea, the old one struck through in grey. */
+  .swap { border-top: 1px solid var(--line); margin-bottom: 34px; max-width: 900px; }
+  .swap div { display: grid; grid-template-columns: minmax(0, 1fr) 28px minmax(0, 1.25fr); gap: 14px; align-items: baseline; padding-block: 14px; border-bottom: 1px solid var(--line); }
+  .swap s { color: var(--subtle); text-decoration-color: rgb(185 168 196 / 0.6); }
+  .swap i { font-style: normal; color: var(--amber); font-weight: 700; text-align: center; }
+  .swap span { font-weight: 600; }
+
+  /* Tabs: the five sections, drawn like the app's floating tab bar with the map in the middle. */
+  .tabs { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 10px; }
+  .tab { padding: 18px 16px 20px; border-radius: var(--r); background: var(--surface); min-width: 0; display: flex; flex-direction: column; gap: 8px; }
+  .tab.mid { background: var(--amber); color: var(--on-amber); }
+  .tab.mid p { color: rgb(26 18 8 / 0.82); }
+  .tab p { font-size: 14px; color: var(--muted); line-height: 1.45; }
+
+  /* Directions A, B, C */
+  .dirs { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+  .dir { border-radius: var(--r); border: 1px solid var(--line); padding: 20px; display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+  .dir.pick { border-color: var(--amber); background: linear-gradient(180deg, rgb(119 70 108 / 0.6), transparent 75%); }
+  .dir .tag { font: 700 11px/1 var(--font); letter-spacing: 0.14em; text-transform: uppercase; color: var(--subtle); }
+  .dir.pick .tag { color: var(--amber); }
+  .dir p { font-size: 15px; color: var(--muted); }
+  .swatches { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 18px; }
+  .sw { display: flex; align-items: center; gap: 10px; padding-right: 14px; border-radius: 999px; background: var(--surface); }
+  .sw i { width: 40px; height: 40px; display: block; border-radius: 999px; box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.12); }
+  .sw span { font-size: 13px; color: var(--muted); line-height: 1.25; }
+  .sw code { font: 500 12px/1 var(--mono); color: var(--subtle); display: block; margin-top: 3px; }
+
+  .rules { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px 28px; margin-top: 28px; }
+  .rules div { display: flex; flex-direction: column; gap: 4px; border-top: 2px solid var(--line); padding-top: 12px; min-width: 0; }
+  .rules p { font-size: 15px; color: var(--muted); }
+
+  /* Real vs illustrative */
+  .ledger { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; margin-block: 6px 30px; }
+  .ledger > div { border-radius: var(--r); padding: 20px 22px; background: var(--surface); min-width: 0; display: flex; flex-direction: column; gap: 12px; }
+  .ledger > div:first-child { box-shadow: inset 0 3px 0 var(--amber); }
+  .ledger > div:last-child { box-shadow: inset 0 3px 0 var(--pink); }
+  .ledger ul { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 8px; }
+  .ledger li { font-size: 15px; color: var(--muted); padding-left: 18px; position: relative; }
+  .ledger li::before { content: ''; position: absolute; left: 0; top: 0.62em; width: 7px; height: 7px; border-radius: 50%; background: var(--amber); }
+  .ledger > div:last-child li::before { background: var(--pink); }
+  .ledger li b { color: var(--ink); font-weight: 700; font-variant-numeric: tabular-nums; }
+
+  /* Architecture flow */
+  .flow { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
+  .node { position: relative; border-radius: var(--r); background: var(--surface); padding: 18px; display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+  .node p { font-size: 14px; color: var(--muted); line-height: 1.45; }
+  .node code { font: 500 12.5px/1.4 var(--mono); color: var(--subtle); margin-top: auto; padding-top: 6px; overflow-wrap: anywhere; }
+  .node:not(:last-child)::after { content: ''; position: absolute; right: -11px; top: 50%; width: 12px; height: 12px; transform: translateY(-50%) rotate(45deg); background: var(--amber); border-radius: 2px; z-index: 1; }
+  .node.end { background: linear-gradient(180deg, rgb(119 70 108 / 0.75), var(--surface)); }
+  .facts { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; margin-top: 10px; }
+  .facts div { padding: 16px 18px; border-radius: var(--r); border: 1px solid var(--line); min-width: 0; }
+  .facts b { display: block; font: italic 900 36px/1 var(--font); letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
+  .facts span { display: block; font-size: 14px; color: var(--muted); margin-top: 6px; line-height: 1.4; }
+
+  /* Metrics table */
+  .table { overflow-x: auto; border-radius: var(--r); border: 1px solid var(--line); }
+  table { width: 100%; border-collapse: collapse; font-size: 15px; min-width: 560px; }
+  th, td { text-align: left; padding: 13px 16px; border-bottom: 1px solid var(--line); vertical-align: top; }
+  th { font: 700 11px/1.2 var(--font); text-transform: uppercase; letter-spacing: 0.14em; color: var(--subtle); background: var(--surface); }
+  tr:last-child td { border-bottom: 0; }
+  td:first-child { font-weight: 700; }
+  td:last-child { color: var(--muted); }
+  .pill { display: inline-block; font: 700 11px/1 var(--font); letter-spacing: 0.1em; text-transform: uppercase; padding: 6px 10px; border-radius: 999px; border: 1px solid var(--line); color: var(--muted); white-space: nowrap; }
+  .pill.main { border-color: var(--amber); background: var(--amber); color: var(--on-amber); }
+
+  .next { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; margin-top: 26px; }
+  .next div { border-radius: var(--r); background: var(--surface); padding: 18px; display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+  .next p { font-size: 15px; color: var(--muted); }
+
+  footer { border-top: 1px solid var(--line); padding-block: 40px 56px; }
+  footer .wide { display: flex; flex-wrap: wrap; gap: 14px 28px; justify-content: space-between; align-items: baseline; }
+  footer .brand { font: italic 900 24px/1 var(--font); letter-spacing: -0.02em; }
+  footer .brand span { background: var(--sunset); -webkit-background-clip: text; background-clip: text; color: transparent; padding-right: 0.06em; }
+  footer .note { max-width: 620px; }
+
+  @media (max-width: 900px) {
+    .meta { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .dirs, .next { grid-template-columns: minmax(0, 1fr); }
+    .figures.four { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .tabs { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .tab.mid { order: -1; grid-column: 1 / -1; }
+    .flow, .facts { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .node::after { display: none; }
+    .hero .art { width: 100%; }
+    .hero .art::after { background: linear-gradient(180deg, rgb(26 18 32 / 0.45) 0%, rgb(26 18 32 / 0.82) 45%, var(--bg) 100%); }
+  }
+  @media (max-width: 600px) {
+    body { font-size: 16px; }
+    section { padding-block: 52px; }
+    .hero .inner { padding-block: 56px 44px; }
+    .lede { font-size: 18px; }
+    .figs, .figures.two, .rules, .flow, .ledger { grid-template-columns: minmax(0, 1fr); }
+    .figures.phones { gap: 8px; }
+    .phones img, .devices .phone img { border-radius: 16px; border-width: 3px; }
+    .devices { grid-template-columns: 46fr 69.5fr; gap: 10px; }
+    .devices .tablet img { border-radius: 14px; border-width: 4px; }
+    .devices figure:last-child { grid-column: 1 / -1; max-width: 70%; justify-self: center; }
+    .swap div { grid-template-columns: minmax(0, 1fr); gap: 2px; }
+    .swap i { display: none; }
+  }
+  @media (prefers-reduced-motion: reduce) { .btn { transition: none; } }
+</style>
+</head>
+<body>
+<header class="hero">
+  <div class="art" role="presentation"></div>
+  <div class="wrap">
+    <div class="inner wide">
+      <div class="eyebrow" style="color: rgb(255 255 255 / 0.8)">Caso de estudio · Concepto no oficial</div>
+      <h1>Leonida<span>Companion</span></h1>
+      <p class="lede">La app companion que GTA 6 podría tener si fuera oficial: el mapa de Leonida con lo que te falta en cada región, la historia de Jason y Lucia sin spoilers, noticias y comunidad. En el teléfono, en tablet y en la web.</p>
+      <div class="ctas">
+        <a class="btn solid" href="demo/">Abrir la demo
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+        <a class="btn" href="https://github.com/givethcass/leonida-companion">Ver el código</a>
+        <a class="btn" href="en/index.html" lang="en" hreflang="en">Read in English</a>
+      </div>
+      <dl class="meta">
+        <div><dt>Tipo</dt><dd>Proyecto de portafolio: contenido real del juego, avance ilustrativo</dd></div>
+        <div><dt>Plataformas</dt><dd>iOS y Android (Expo), tablet y web</dd></div>
+        <div><dt>Alcance</dt><dd>Investigación, producto, UI, arte por código y desarrollo</dd></div>
+        <div><dt>Plan</dt><dd>4 semanas, con el método de <a href="https://givethcass.github.io/e-day-companion/">E-Day Companion</a></dd></div>
+      </dl>
+      <p class="disclaimer">No afiliado a Rockstar Games ni a Take-Two Interactive. Sin logos, fuentes, capturas ni arte del juego: las imágenes, el sello y las marcas son propios. La app funciona en español y en inglés; un botón cambia teléfono, tablet y web a la vez.</p>
+    </div>
+  </div>
+</header>
+
+<main>
+  <section class="wrap" aria-labelledby="problema">
+    <div class="col">
+      <div class="head">
+        <div class="eyebrow">El punto de partida</div>
+        <h2 id="problema">Un mundo enorme y nada para llevarlo en el bolsillo</h2>
+      </div>
+      <div class="stack">
+        <p>GTA 6 salió el 19 de noviembre de 2026 en PS5 y Xbox Series X|S. La versión de PC no tiene fecha y el modo Online tampoco: Take-Two lo presenta como un juego de un jugador, y los analistas apuntan a 2027 sin confirmación.</p>
+        <div class="figs">
+          <div><b>91</b><span>misiones principales en 5 capítulos, con dos protagonistas</span></div>
+          <div><b>35</b><span>requisitos para el 100%, de coleccionables a actividades</span></div>
+          <div><b>0</b><span>apps companion oficiales al 1 de diciembre</span></div>
+        </div>
+        <p class="note">Fuentes: <a href="https://rockstarreport.com/features/gta-6-release-date-tracker">Rockstar Report</a>, <a href="https://www.vice.com/en/article/how-long-will-gta-6-online-take-to-come-out/">Vice</a>, <a href="https://space4games.com/en/games-en/gta-6-online-release-what-we-know/">Space4Games</a> y <a href="https://www.analyticsinsight.net/gaming/gta-6-companion-app-leaks-rockstars-next-big-feature">Analytics Insight</a>. Misiones y 100% según guías que coinciden entre sí (GamesRadar, Red Bull, PowerPyx, Push Square).</p>
+        <p>Lo que piden los fans es concreto: un mapa que muestre lo que falta, un lugar para ver lo que hace la comunidad y una forma de revisar autos y propiedades lejos de la consola. De Rockstar solo se conoce una vacante para móvil en Rockstar North.</p>
+        <div class="callout">
+          <div class="eyebrow">Hipótesis</div>
+          <p>Si quien juega puede ver desde el teléfono qué le falta y dónde, vuelve a la consola con un plan. Y cuando llegue Online, la app ya está instalada.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="wrap" aria-labelledby="cambia">
+    <div class="wide">
+      <div class="head">
+        <div class="eyebrow">Lo que cambia respecto a Gears</div>
+        <h2 id="cambia">De «cómo jugué» a «qué tengo y qué me falta»</h2>
+      </div>
+      <div class="intro stack">
+        <p>E-Day Companion giraba alrededor de partidas competitivas: K/D, medallas, escuadras. En un mundo abierto de un jugador no hay partidas que comparar; hay un mapa enorme, dos protagonistas y una lista larga de cosas por hacer. Se reutilizó el método (contrato, backend simulado, selector de dispositivos) y cambió el centro de la app.</p>
+      </div>
+      <div class="swap" role="list">
+        <div role="listitem"><s>Historial y reporte de cada partida</s><i aria-hidden="true">→</i><span>Dónde te quedaste en la historia y qué sigue</span></div>
+        <div role="listitem"><s>K/D por modo de juego</s><i aria-hidden="true">→</i><span>Jason y Lucia lado a lado: dinero, distancia, estrellas</span></div>
+        <div role="listitem"><s>Mapas de Versus con callouts</s><i aria-hidden="true">→</i><span>Leonida con lo que te falta en cada región</span></div>
+        <div role="listitem"><s>74 series de medallas</s><i aria-hidden="true">→</i><span>55 trofeos y los 35 requisitos del 100%</span></div>
+        <div role="listitem"><s>Escuadras de Horde</s><i aria-hidden="true">→</i><span>Fotos, retos y Online «próximamente»</span></div>
+      </div>
+      <div class="tabs" role="list" aria-label="Las cinco pestañas">
+        <div class="tab" role="listitem"><h3>Inicio</h3><p>Dónde te quedaste, Jason y Lucia, qué te falta y lo último.</p></div>
+        <div class="tab" role="listitem"><h3>Noticias</h3><p>Lanzamiento, parche 1.003, guías de inicio y retos.</p></div>
+        <div class="tab mid" role="listitem"><h3>Mapa</h3><p>Seis regiones con sus condados, capas y lo pendiente en cada una.</p></div>
+        <div class="tab" role="listitem"><h3>Mi historia</h3><p>5 capítulos y 91 misiones con escudo anti-spoilers, 100%, trofeos y garaje.</p></div>
+        <div class="tab" role="listitem"><h3>Comunidad</h3><p>Fotos, reto semanal, Cara a cara, creadores y Online próximamente.</p></div>
+      </div>
+      <p class="note" style="margin-top: 14px">El mapa va al centro de la barra porque es lo que más piden los fans.</p>
+    </div>
+  </section>
+
+  <section class="wrap" aria-labelledby="look">
+    <div class="wide">
+      <div class="head">
+        <div class="eyebrow">Dirección visual</div>
+        <h2 id="look">El atardecer de la tienda oficial, con arte propio</h2>
+      </div>
+      <div class="dirs">
+        <div class="dir pick"><span class="tag">Dirección A · elegida</span><h3>Atardecer en Leonida</h3><p>Morado de crepúsculo, cielo rosa a naranja y ámbar para las acciones. Toma el lenguaje de la tienda oficial del juego sin usar nada de ella.</p></div>
+        <div class="dir"><span class="tag">Dirección B</span><h3>Postal de Leonida</h3><p>Un collage de recortes como el de la portada. Pedía fotos del juego que no se pueden usar.</p></div>
+        <div class="dir"><span class="tag">Dirección C</span><h3>Vice de noche</h3><p>Neón sobre negro. Se quedó como la escena de Online, que en la app es de noche.</p></div>
+      </div>
+      <div class="swatches" aria-label="Colores de la dirección A">
+        <div class="sw"><i style="background:#1A1220"></i><span>Fondo<code>#1A1220</code></span></div>
+        <div class="sw"><i style="background:#2A1C36"></i><span>Superficie<code>#2A1C36</code></span></div>
+        <div class="sw"><i style="background:#77466C"></i><span>Crepúsculo<code>#77466C</code></span></div>
+        <div class="sw"><i style="background:#FF8FB8"></i><span>Rosa<code>#FF8FB8</code></span></div>
+        <div class="sw"><i style="background:#FF9A6B"></i><span>Naranja<code>#FF9A6B</code></span></div>
+        <div class="sw"><i style="background:#FFAD36"></i><span>Ámbar<code>#FFAD36</code></span></div>
+      </div>
+      <p class="note" style="margin-top: 14px; max-width: var(--text)">Inter Tight, que es libre, sustituye a la grotesca de la tienda; los títulos van en negra itálica con el degradado del atardecer. Cada par de texto y fondo pasa AA en una prueba que corre en cada push, y un sello propio ocupa el lugar del logo.</p>
+    </div>
+  </section>
+
+  <section class="wrap" aria-labelledby="mapa">
+    <div class="wide">
+      <div class="head">
+        <div class="eyebrow">El mapa</div>
+        <h2 id="mapa">Leonida, sin calcar Leonida</h2>
+      </div>
+      <div class="intro stack">
+        <p>Rockstar no ha publicado un mapa, y los que circulan están hechos sobre capturas del juego. Como Leonida parodia a Florida, el mapa parte de la Florida real con datos de dominio público (límites del Censo de EE. UU. y Natural Earth): costa, cayos, lagos, autopistas, ciudades y profundidad del mar. Cada región se arma con condados reales.</p>
+        <p>La primera versión era Florida tal cual. Después se dobló a medio camino y, al final, se rehízo como isla con el acomodo del juego, usando un mapa de referencia solo como guía: el Panhandle envuelve el noroeste, el lago queda al noreste, Vice City al este y los cayos terminan en una isla al suroeste. Cada costa sigue siendo la real, transformada por código.</p>
+      </div>
+      <figure class="bare">
+        <img src="img/mapa-evolucion.jpg" alt="Tres versiones del mapa una al lado de otra: la Florida real con las regiones encima, una Florida doblada a medio camino y la isla final con el Panhandle envolviendo el noroeste y los cayos curvándose hacia una isla al suroeste" width="1860" height="507" loading="lazy">
+        <figcaption><b>Tres pasos.</b> Florida real, a medio camino y la isla final. Un solo script genera el dibujo; cambiar la curva y volver a correrlo da la siguiente versión.</figcaption>
+      </figure>
+      <div class="figures two" style="margin-top: 30px">
+        <figure><img src="img/es/w-mapa.jpg" alt="Mapa de Leonida en la web con capas de tiendas, escondites, lugares y servicios, y a la derecha la lista de seis regiones con lo que falta en cada una" width="2160" height="1350" loading="lazy"><figcaption><b>Mapa en la web.</b> Cada región dice cuántas cosas te faltan; tocarla en el mapa o en la lista abre su ficha.</figcaption></figure>
+        <figure><img src="img/es/w-region.jpg" alt="El mapa acercado a Vice City con sus lugares etiquetados, y a la derecha la ficha de la región con misiones, tiempo de juego y coleccionables" width="2160" height="1350" loading="lazy"><figcaption><b>Vice City.</b> El mapa se acerca a la región y las etiquetas se acomodan para no pisarse.</figcaption></figure>
+      </div>
+      <div class="figures phones pair" style="margin-top: 26px">
+        <figure><img src="img/es/m-mapa.jpg" alt="Mapa de Leonida en el teléfono con las regiones de colores, puntos de lugares y filtros de capas arriba" width="880" height="1912" loading="lazy"><figcaption><b>Mapa.</b> Tocar una región dice qué te falta ahí.</figcaption></figure>
+        <figure><img src="img/es/m-region.jpg" alt="Ficha de Vice City en el teléfono: 30% encontrado, 29 de 58 misiones, 23.9 horas y la lista de coleccionables" width="880" height="1912" loading="lazy"><figcaption><b>Región.</b> Misiones, tiempo y coleccionables pendientes.</figcaption></figure>
+      </div>
+    </div>
+  </section>
+
+  <section class="wrap" aria-labelledby="historia">
+    <div class="wide">
+      <div class="head">
+        <div class="eyebrow">Contenido</div>
+        <h2 id="historia">Lo real del juego y lo inventado, separados</h2>
+      </div>
+      <div class="intro stack">
+        <p>Con el juego ya publicado, la app usa lo que existe de verdad. Un dato entra solo si lo da Rockstar o si dos guías coinciden. Lo que es ilustrativo se dice en la pantalla.</p>
+      </div>
+      <div class="ledger">
+        <div>
+          <span class="eyebrow" style="color: var(--amber)">Del juego</span>
+          <ul>
+            <li>Prólogo, <b>5</b> capítulos y <b>91</b> misiones en orden, con quién juega cada una</li>
+            <li>Jason, Lucia y el elenco oficial</li>
+            <li><b>55</b> trofeos y los <b>35</b> requisitos del 100% con sus totales</li>
+            <li><b>7</b> tipos de coleccionables</li>
+            <li>Regiones, condados y lugares de Leonida</li>
+          </ul>
+        </div>
+        <div>
+          <span class="eyebrow">Ilustrativo</span>
+          <ul>
+            <li>El avance de Neon_Gator: <b>62</b> de 91 misiones, <b>68%</b> de la historia</li>
+            <li>Cómo se reparten los coleccionables por región</li>
+            <li>Dónde cae cada punto en el mapa</li>
+            <li>Fotos, retos y creadores de Comunidad</li>
+            <li>La fecha de Online</li>
+          </ul>
+        </div>
+      </div>
+      <div class="figures two">
+        <figure><img src="img/es/w-historia.jpg" alt="Mi historia en la web: anillos de avance, los cinco capítulos como tarjetas con su imagen y la lista de misiones del capítulo actual" width="2160" height="1350" loading="lazy"><figcaption><b>Mi historia.</b> Los cinco capítulos con su avance y las misiones del actual; lo que no has jugado queda tapado.</figcaption></figure>
+        <figure><img src="img/es/w-jason-lucia.jpg" alt="Jason y Lucia lado a lado en la web: atributos de salud, resistencia y focus, perfil criminal, dinero, distancia y estrellas máximas" width="2160" height="1350" loading="lazy"><figcaption><b>Jason y Lucia.</b> Atributos, perfil criminal, dinero, distancia y estrellas, lado a lado.</figcaption></figure>
+      </div>
+      <div class="callout" style="margin-block: 26px; max-width: var(--text)">
+        <div class="eyebrow">Escudo anti-spoilers</div>
+        <p>Las misiones que todavía no juegas y las descripciones de trofeos de historia quedan ocultas hasta que lo apagas. Viene encendido.</p>
+      </div>
+      <div class="figures phones">
+        <figure><img src="img/es/m-inicio.jpg" alt="Inicio en el teléfono: sigue donde te quedaste en la misión Lawyer Up, 68% de historia, dinero de Jason y Lucia y lo que te falta por encontrar" width="880" height="1912" loading="lazy"><figcaption><b>Inicio.</b> La misión donde te quedaste y lo que te falta.</figcaption></figure>
+        <figure><img src="img/es/m-historia.jpg" alt="Mi historia en el teléfono: anillo de 68%, misiones y trofeos, el escudo anti-spoilers y la línea de capítulos" width="880" height="1912" loading="lazy"><figcaption><b>Mi historia.</b> Capítulos en línea de tiempo.</figcaption></figure>
+        <figure><img src="img/es/m-trofeos.jpg" alt="Trofeos en el teléfono: 21 de 55, desglosados en platino, oro, plata y bronce, con filtros y la lista de historia" width="880" height="1912" loading="lazy"><figcaption><b>Trofeos.</b> 21 de 55, por rareza.</figcaption></figure>
+      </div>
+    </div>
+  </section>
+
+  <section class="wrap" aria-labelledby="arte">
+    <div class="wide">
+      <div class="head">
+        <div class="eyebrow">Arte</div>
+        <h2 id="arte">Pintado con código, no descargado</h2>
+      </div>
+      <div class="intro stack">
+        <p>Sin capturas ni ilustraciones del juego, cada imagen sale de código. Las seis escenas de región, la portada, Online y las fotos de Comunidad son pinturas en canvas, con nubes de ruido, reflejos, bloom y grano, exportadas a JPG: 14 en total.</p>
+        <p>En la web, la portada es una escena de three.js: un cielo hecho con shader, un sol con franjas, mar con destellos, skyline, palmeras y pelícanos, todo moviéndose con el cursor. Mientras carga, o si el equipo no tiene WebGL, queda la pintura debajo; con movimiento reducido se dibuja un solo cuadro.</p>
+      </div>
+      <div class="figures four">
+        <figure><img src="img/arte-vice-city.jpg" alt="Pintura de una calle de Vice City de noche con letreros de hoteles en neón y palmeras" width="720" height="480" loading="lazy"><figcaption><b>Vice City</b></figcaption></figure>
+        <figure><img src="img/arte-leonida-keys.jpg" alt="Pintura de una playa de los cayos al atardecer con palmeras y un velero" width="720" height="480" loading="lazy"><figcaption><b>Leonida Keys</b></figcaption></figure>
+        <figure><img src="img/arte-mount-kalaga.jpg" alt="Pintura de montañas y bosque bajo la luna en Mount Kalaga" width="720" height="480" loading="lazy"><figcaption><b>Mount Kalaga</b></figcaption></figure>
+        <figure><img src="img/arte-online.jpg" alt="Pintura synthwave de noche: un sol con franjas sobre una cuadrícula de neón" width="720" height="480" loading="lazy"><figcaption><b>Online</b>, de noche</figcaption></figure>
+      </div>
+      <figure style="margin-top: 26px">
+        <img src="img/es/w-inicio.jpg" alt="Portada de la web: escena de atardecer con sol de franjas, mar y palmera, el título Lawyer Up y el botón Continuar historia" width="2160" height="1350" loading="lazy">
+        <figcaption><b>Portada de la web.</b> La escena en three.js carga después del resto de la página, para no retrasarla.</figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <section class="wrap" aria-labelledby="dispositivos">
+    <div class="wide">
+      <div class="head">
+        <div class="eyebrow">Tres dispositivos</div>
+        <h2 id="dispositivos">El teléfono para revisar, la web para planear</h2>
+      </div>
+      <div class="intro stack">
+        <p>En el teléfono, la barra flotante deja el mapa en el centro y todo cabe en una mano. La tablet es la misma app Expo acomodada en columnas. La web es un sitio aparte en React, Tailwind y three.js que lee el mismo backend y los mismos textos.</p>
+        <p>La demo los junta en una sola página con un selector Móvil, Tablet y Web. Cambiar el idioma en cualquiera de los tres cambia los otros dos.</p>
+      </div>
+      <div class="devices">
+        <figure class="phone"><img src="img/es/m-comunidad.jpg" alt="Comunidad en el teléfono: Online Leonida próximamente con el botón Avísame cuando llegue, y el reto de la semana Cacería de flamencos" width="880" height="1912" loading="lazy"><figcaption><b>Comunidad.</b> Online espera su fecha con un aviso.</figcaption></figure>
+        <figure class="tablet"><img src="img/es/t-inicio.jpg" alt="Inicio en tablet: la portada de la misión actual a todo lo ancho y las tarjetas de Jason y Lucia en dos columnas" width="1230" height="1770" loading="lazy"><figcaption><b>Inicio en tablet.</b> Más aire, misma app.</figcaption></figure>
+        <figure class="tablet"><img src="img/es/t-mapa.jpg" alt="Mapa de Leonida en tablet ocupando todo el ancho, con las regiones debajo" width="1230" height="1770" loading="lazy"><figcaption><b>Mapa en tablet.</b> La isla completa de un vistazo.</figcaption></figure>
+      </div>
+      <div class="figures two" style="margin-top: 26px">
+        <figure><img src="img/es/w-noticias.jpg" alt="Noticias en la web: filtros por tipo y la nota destacada del parche 1.003 con su imagen" width="2160" height="1350" loading="lazy"><figcaption><b>Noticias.</b> Filtros por tipo y la nota destacada arriba.</figcaption></figure>
+        <figure><img src="img/es/w-comunidad.jpg" alt="Fotos de la comunidad en la web: pinturas de atardeceres, caimanes y neón con su autor y sus me gusta" width="2160" height="1350" loading="lazy"><figcaption><b>Comunidad.</b> Fotos con me gusta y la región donde se tomaron.</figcaption></figure>
+      </div>
+    </div>
+  </section>
+
+  <section class="wrap" aria-labelledby="como">
+    <div class="wide">
+      <div class="head">
+        <div class="eyebrow">Cómo está construido</div>
+        <h2 id="como">Primero el contrato, después las pantallas</h2>
+      </div>
+      <div class="intro stack">
+        <p>Sin acceso a los servidores del juego, todo parte de un contrato OpenAPI con la API que una app oficial necesitaría. Un backend simulado lo implementa dentro de la app, así la demo funciona sin servidor y el teléfono, la tablet y la web leen exactamente los mismos datos.</p>
+        <p>Un reloj de demo salta entre tres momentos: el día del lanzamiento, hoy (12 días después) y una llegada hipotética de Online en abril de 2027. Noticias, avance y Comunidad se recalculan con él.</p>
+      </div>
+      <div class="flow">
+        <div class="node"><span class="eyebrow grey">1</span><h3>Contrato OpenAPI</h3><p>19 rutas: jugador, historia, trofeos, coleccionables, mapa, garaje, propiedades, noticias, comunidad y reloj.</p><code>contract/openapi.yaml</code></div>
+        <div class="node"><span class="eyebrow grey">2</span><h3>Seed</h3><p>El contenido real del juego y datos de demo deterministas, en español y en inglés.</p><code>packages/seed</code></div>
+        <div class="node"><span class="eyebrow grey">3</span><h3>Backend simulado</h3><p>Implementa el contrato dentro de la app, sin red.</p><code>packages/api</code></div>
+        <div class="node end"><span class="eyebrow grey">4</span><h3>App y web</h3><p>Expo y Expo Router para teléfono y tablet; Vite, React, Tailwind y three.js para la web.</p><code>apps/mobile · apps/web</code></div>
+      </div>
+      <div class="facts">
+        <div><b>81</b><span>comprobaciones en cada push: contrato, seed, API, contraste e idioma</span></div>
+        <div><b>433</b><span>textos con su versión en inglés, revisados por una prueba</span></div>
+        <div><b>10</b><span>decisiones de arquitectura y diseño escritas (ADR)</span></div>
+        <div><b>14</b><span>imágenes pintadas por código, más el mapa generado</span></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="wrap" aria-labelledby="medir">
+    <div class="col">
+      <div class="head">
+        <div class="eyebrow">Qué mediría</div>
+        <h2 id="medir">Si fuera real, esto diría si funciona</h2>
+      </div>
+      <div class="stack">
+        <p>El avance y la comunidad de la demo son ilustrativos, así que no hay resultados que presumir. Esto es lo que se mediría con jugadores reales:</p>
+        <div class="table">
+          <table>
+            <thead><tr><th>Métrica</th><th>Tipo</th><th>Definición</th></tr></thead>
+            <tbody>
+              <tr><td>Regreso con un plan</td><td><span class="pill main">Principal</span></td><td>Jugadores que abren el mapa o una región y juegan en las 24 horas siguientes</td></tr>
+              <tr><td>Pendientes resueltos</td><td><span class="pill">Apoyo</span></td><td>Coleccionables o requisitos del 100% conseguidos la semana después de abrir su región</td></tr>
+              <tr><td>Lista de espera de Online</td><td><span class="pill">Apoyo</span></td><td>Personas que piden aviso de Online, como señal para su lanzamiento</td></tr>
+              <tr><td>Escudo apagado antes de tiempo</td><td><span class="pill">Control</span></td><td>Quienes apagan el escudo sin terminar la historia, para ajustar qué se oculta</td></tr>
+              <tr><td>Avisos desactivados</td><td><span class="pill">Control</span></td><td>Usuarios que apagan los avisos, para no pasarse de insistentes</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+    <div class="wide">
+      <div class="next">
+        <div><h3>Probar con personas</h3><p>Recorrer el mapa y la historia con jugadores que van a medias y con quienes buscan el 100%.</p></div>
+        <div><h3>Online de verdad</h3><p>Cuando Rockstar lo anuncie: crews, negocios y sesiones, sobre el mismo contrato.</p></div>
+        <div><h3>Datos en vivo</h3><p>Cambiar el backend simulado por la API real sin tocar las pantallas, porque ambos siguen el mismo contrato.</p></div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="wrap">
+  <div class="wide">
+    <span class="brand">Leonida <span>Companion</span></span>
+    <span class="note">Concepto no oficial con contenido real del juego y datos ilustrativos. No afiliado a Rockstar Games ni a Take-Two Interactive. Proyecto de portafolio · 2026.</span>
+  </div>
+</footer>
+</body>
+</html>
