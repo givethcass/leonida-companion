@@ -15,6 +15,8 @@ export const font = {
   bold: 'InterTight_700Bold',
   extrabold: 'InterTight_800ExtraBold',
   black: 'InterTight_900Black',
+  extraboldItalic: 'InterTight_800ExtraBold_Italic',
+  blackItalic: 'InterTight_900Black_Italic',
 };
 const byWeight = (w: number) => (w >= 900 ? font.black : w >= 800 ? font.extrabold : w >= 700 ? font.bold : w >= 600 ? font.semibold : w >= 500 ? font.medium : font.regular);
 
@@ -39,3 +41,8 @@ export const REGION_COLOR: Record<string, string> = {
   'mount-kalaga': '#5FD3A0', ambrosia: '#FFAD36', 'port-gellhorn': '#9EC7FF', grassrivers: '#7BCF8E', 'vice-city': '#FF8FB8', 'leonida-keys': '#6FE0E0',
 };
 export const PLACE_COLOR: Record<string, string> = { shop: '#FFAD36', safehouse: '#FF8FB8', landmark: '#FFFFFF', service: '#5FD3A0' };
+
+/** Brand colors for the invented sponsors, used by their ad banners. */
+export const SPONSOR_COLOR: Record<string, [string, string]> = {
+  'tropi-cola': ['#D81E5B', '#FFB547'], 'gator-energy': ['#14532D', '#7BEA5F'], 'palmera-bank': ['#134E6F', '#6FE0E0'],
+};

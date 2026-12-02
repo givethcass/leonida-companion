@@ -14,6 +14,10 @@ const shapes = {
   globe: [{ cx: 12, cy: 12, r: 8.5 }, 'M3.5 12h17', 'M12 3.5c2.5 2.6 3.5 5.4 3.5 8.5s-1 5.9-3.5 8.5c-2.5-2.6-3.5-5.4-3.5-8.5s1-5.9 3.5-8.5z'],
   star: ['M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8-5.2-2.7-5.2 2.7 1-5.8-4.3-4.1 5.9-.9z'],
   check: ['M5 12.5l4.5 4.5L19 7.5'],
+  trophy: ['M8 4h8v5a4 4 0 01-8 0z', 'M8 6H5a3 3 0 003 4M16 6h3a3 3 0 01-3 4', 'M12 13v4M8.5 20h7'],
+  camera: ['M4 8h3l1.5-2h7L17 8h3v11H4z', { cx: 12, cy: 13, r: 3.5 }],
+  pin: ['M12 21s-6-6.2-6-10.5a6 6 0 0112 0C18 14.8 12 21 12 21z', { cx: 12, cy: 10.5, r: 2 }],
+  bell: ['M6 16V11a6 6 0 0112 0v5l1.5 2h-15z', 'M10 20.5a2 2 0 004 0'],
 } satisfies Record<string, (string | { cx: number; cy: number; r: number })[]>;
 
 export type IconName = keyof typeof shapes;

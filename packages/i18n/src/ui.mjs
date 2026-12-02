@@ -30,4 +30,7 @@ export const ui = {
   'El juego acaba de salir. Pocas noticias y nada pendiente todavía.': 'The game just came out. Little news and nothing pending yet.',
   'Doce días después: historia al 68%, parches y la primera semana de comunidad.': 'Twelve days later: story at 68%, patches and the first week of community.',
   'Momento hipotético: Online ya está disponible y aparece en Inicio y Comunidad.': 'Hypothetical moment: Online is live and shows up on Home and Social.', 'Hace {a} días': '{a} days ago', 'Hoy': 'Today', 'Ayer': 'Yesterday',
+  'Misión {a} de {b}': 'Mission {a} of {b}', 'Continuar historia': 'Continue story', 'Te falta por encontrar': 'Still to find',
+  'Faltan {a}': '{a} left', 'Lo último': 'Latest', 'Más noticias': 'More news', '{a} regiones': '{a} regions', 'Regiones': 'Regions',
+  'Completa': 'Complete', 'Encontrado': 'Found', 'En el mapa': 'On the map', 'Jugado': 'Played',
 };
