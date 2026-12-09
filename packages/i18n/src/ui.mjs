@@ -76,4 +76,15 @@ export const ui = {
   'Arte, mapa y sello hechos con código.': 'Art, map and seal made with code.', 'Sin logos, capturas ni fuentes del juego.': "No logos, screenshots or fonts from the game.",
   'Me gusta': 'Like', 'Seguir': 'Follow', 'Siguiendo': 'Following', 'Toda Leonida': 'All of Leonida', 'Faltan': 'Left',
   'Elige una región en el mapa o en la lista para ver qué te falta ahí.': 'Pick a region on the map or in the list to see what you still have to find there.',
+  // Map with every kind of place (2026-12-09)
+  'Región': 'Region', 'Mostrar todo': 'Show all', 'Ocultar todo': 'Hide all', '{a} de {b} encontrados': '{a} of {b} found', '{a} visibles': '{a} shown',
+  'Las categorías y los conteos son los del juego. El mapa es la Florida real rehecha como isla, así que cada punto es una ubicación aproximada dentro de su región.':
+    "Categories and counts are the game's. The map is real Florida reshaped into an island, so each point is an approximate spot within its region.",
+  'Buscar en Leonida': 'Search Leonida', 'Borrar búsqueda': 'Clear search', 'Me falta': 'Still to find', 'Cerrar panel': 'Close panel', 'Abrir panel': 'Open panel',
+  'Ver mapa': 'See map', 'Categorías': 'Categories', 'Favoritos': 'Favorites', 'Te falta': 'Still to find', 'Cerca de {a}': 'Near {a}', 'Cerrar': 'Close',
+  'El escudo anti-spoilers oculta su nombre.': 'The spoiler shield hides its name.', 'Desmarcar': 'Unmark', 'Marcar encontrado': 'Mark found',
+  'Ver en Mi historia': 'See in My story', 'Guardado': 'Saved', 'Guardar': 'Save', 'Copiado': 'Copied', 'Copiar': 'Copy', 'Ver solo {a}': 'Show only {a}',
+  '{a} ocultas': '{a} hidden', 'Solo': 'Only', 'Mapa de Leonida': 'Map of Leonida', 'Acercar': 'Zoom in', 'Alejar': 'Zoom out', 'Ver toda Leonida': 'See all of Leonida', 'Solo favoritos': 'Favorites only',
+  'Copiar enlace': 'Copy link', 'Enlace copiado': 'Link copied', 'Sin resultados': 'No results', 'Ver solo esta categoría': 'Show only this category', 'Contando solo {a}': 'Counting {a} only',
+  'Arrastra para moverte, rueda para acercar. Cada punto es una ubicación aproximada dentro de su región.': 'Drag to move, scroll to zoom. Each point is an approximate spot within its region.',
 };

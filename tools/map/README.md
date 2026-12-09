@@ -26,3 +26,7 @@ MEASURE=1 node build-map.mjs data/ /dev/null   # after changing BEND: prints the
 ```
 
 Places in the seed are written as real coordinates with `at(lon, lat)`, which runs them through the same `layout()`.
+
+## Map points
+
+The map's 4,740 points (the game's 96 kinds of places, with the released game's counts) are not placed by hand. `build-spots.mjs` lays a 5-unit grid over the finished drawing and writes `packages/seed/src/spots.mjs`: per region, every land cell that is not a lake, tagged as city, near a highway or on the coast, plus the sea cells just off each region's shore. The seed (`packages/seed/src/pois.mjs`) spreads each category's count over the regions by how much fitting ground each has, then picks cells of the right kind (a marina on the coast, a bank in a city, a shipwreck at sea), so every point lands in a plausible spot of the right region. `npm run build` runs it after the map; `npm run spots` runs it alone.

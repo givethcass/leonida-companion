@@ -5,7 +5,8 @@
   "description": "Builds apps/mobile/src/ui/map/geo.ts from public-domain geography, bent by packages/seed/src/geo.mjs.",
   "scripts": {
     "fetch": "sh fetch-data.sh",
-    "build": "node build-map.mjs data/ ../../apps/mobile/src/ui/map/geo.ts data/preview.svg"
+    "build": "node build-map.mjs data/ ../../apps/mobile/src/ui/map/geo.ts data/preview.svg && node build-spots.mjs",
+    "spots": "node build-spots.mjs"
   },
   "dependencies": {
     "d3-contour": "4.0.2",

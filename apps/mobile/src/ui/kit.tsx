@@ -63,7 +63,7 @@ export function Hero({ scene, height, children }: { scene: SceneName; height: nu
   );
 }
 
-function DemoBar({ back }: { back?: boolean }) {
+export function DemoBar({ back }: { back?: boolean }) {
   const t = useT();
   const { lang, setLang } = useLang();
   const { moment } = useClock();

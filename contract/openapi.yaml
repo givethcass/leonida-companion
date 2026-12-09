@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: Leonida Companion API (simulated)
-  version: 0.3.0
+  version: 0.4.0
   description: >
     Contract for the simulated backend of Leonida Companion, a portfolio concept of an
     official-style companion app for GTA 6. Unofficial; not affiliated with Rockstar Games
@@ -82,6 +82,24 @@ paths:
       responses:
         '200': { description: OK, content: { application/json: { schema: { $ref: '#/components/schemas/RegionDetail' } } } }
         '404': { description: Not found }
+  /map/poi/groups:
+    get:
+      summary: What the map shows, by group and category, with the player's found counts (counts from the game)
+      responses:
+        '200': { description: OK, content: { application/json: { schema: { type: array, items: { $ref: '#/components/schemas/PoiGroup' } } } } }
+  /map/areas:
+    get:
+      summary: Named spots the map labels when zoomed in (towns, neighborhoods, landmarks)
+      responses:
+        '200': { description: OK, content: { application/json: { schema: { type: array, items: { $ref: '#/components/schemas/Area' } } } } }
+  /map/poi:
+    get:
+      summary: Every point on the map with the player's progress, filterable by region and category
+      parameters:
+        - { name: region, in: query, schema: { $ref: '#/components/schemas/RegionId' } }
+        - { name: cat, in: query, schema: { type: string } }
+      responses:
+        '200': { description: OK, content: { application/json: { schema: { type: array, items: { $ref: '#/components/schemas/Poi' } } } } }
   /map/places:
     get:
       summary: Places on the map, filterable by region and type
@@ -149,6 +167,51 @@ components:
         center: { $ref: '#/components/schemas/Point' }
         blurb: { type: string }
         left: { type: integer, minimum: 0, description: Collectibles still to find (list endpoint only) }
+    PoiGroup:
+      type: object
+      required: [id, name, color, categories]
+      properties:
+        id: { type: string }
+        name: { type: string }
+        color: { type: string, pattern: '^#[0-9A-F]{6}$' }
+        categories:
+          type: array
+          items:
+            type: object
+            required: [id, name, one, icon, total, found]
+            properties:
+              id: { type: string }
+              name: { type: string }
+              one: { type: string, description: Name of one point of this category }
+              icon: { type: string }
+              total: { type: integer, minimum: 1 }
+              found: { type: integer, minimum: 0 }
+              spoilers: { type: integer, minimum: 1, description: Points the spoiler shield hides }
+    Area:
+      type: object
+      required: [name, region, x, y]
+      properties:
+        name: { type: string }
+        region: { $ref: '#/components/schemas/RegionId' }
+        x: { type: integer, minimum: 0, maximum: 1000 }
+        y: { type: integer, minimum: 0, maximum: 1400 }
+    Poi:
+      type: object
+      required: [id, cat, region, x, y, n, area, found]
+      properties:
+        id: { type: string }
+        cat: { type: string }
+        region: { $ref: '#/components/schemas/RegionId' }
+        x: { type: number, minimum: 0, maximum: 1000, description: Position on the app's own map drawing }
+        y: { type: number, minimum: 0, maximum: 1400 }
+        n: { type: integer, minimum: 1, description: Number within its category, north to south }
+        area: { type: string, description: The named spot it is nearest to }
+        found: { type: boolean }
+        name: { type: string, description: Only for points with their own name (story missions, homes) }
+        status: { type: string, enum: [done, current, locked] }
+        chapter: { type: integer }
+        mission: { type: string }
+        spoiler: { type: boolean, description: True when the spoiler shield hides it }
     Place:
       type: object
       required: [id, region, name, type, x, y]

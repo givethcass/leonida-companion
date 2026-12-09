@@ -13,6 +13,7 @@
     "paths": {
       "@art/*": ["../mobile/assets/art/*"],
       "@geo": ["../mobile/src/ui/map/geo.ts"],
+      "@poi": ["../mobile/src/ui/map/poi.ts"],
       "@types-api": ["../mobile/src/api/types.ts"]
     }
   },

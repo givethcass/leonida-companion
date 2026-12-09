@@ -24,7 +24,7 @@ function Shell() {
       <Nav />
       <main id="main" key={route.join('/')} className="flex-1 animate-rise">
         {page === 'noticias' ? <Noticias id={route[1]} />
-          : page === 'mapa' ? <Mapa region={route[1]} />
+          : page === 'mapa' ? <Mapa region={route[1]} point={route[1] === 'punto' ? route[2] : undefined} />
           : page === 'historia' ? <Historia tab={route[1]} />
           : page === 'comunidad' ? <Comunidad />
           : <Inicio />}

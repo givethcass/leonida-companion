@@ -52,3 +52,11 @@ export interface RegionDetail {
   collectibles: { id: string; name: string; region: RegionId; total: number; found: number }[];
   missions: { done: number; total: number }; hours: number;
 }
+
+export interface PoiCategory { id: string; name: string; one: string; icon: string; total: number; found: number; spoilers?: number }
+export interface PoiGroup { id: string; name: string; color: string; categories: PoiCategory[] }
+export interface Poi {
+  id: string; cat: string; region: RegionId; x: number; y: number; n: number; area: string; found: boolean;
+  name?: string; status?: 'done' | 'current' | 'locked'; chapter?: number; mission?: string; spoiler?: boolean;
+}
+export interface MapArea { name: string; region: RegionId; x: number; y: number }

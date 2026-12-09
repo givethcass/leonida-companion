@@ -1,6 +1,6 @@
 // Shared look-ups: the painted art (the same files as the mobile app), colors per region and per place,
 // and the labels and covers for each kind of news.
-import type { NewsItem, NewsKind, PlaceType, Protagonist, RegionId, TrophyTier } from './api';
+import type { NewsItem, NewsKind, Protagonist, RegionId, TrophyTier } from './api';
 import ambrosia from '@art/ambrosia.jpg';
 import grassrivers from '@art/grassrivers.jpg';
 import keys from '@art/leonida-keys.jpg';
@@ -27,8 +27,6 @@ export const PHOTO: Record<RegionId, string> = {
 export const REGION_COLOR: Record<RegionId, string> = {
   'mount-kalaga': '#5FD3A0', ambrosia: '#FFAD36', 'port-gellhorn': '#9EC7FF', grassrivers: '#7BCF8E', 'vice-city': '#FF8FB8', 'leonida-keys': '#6FE0E0',
 };
-export const PLACE_COLOR: Record<PlaceType, string> = { shop: '#FFAD36', safehouse: '#FF8FB8', landmark: '#FFFFFF', service: '#5FD3A0' };
-export const PLACE_LABEL: Record<PlaceType, string> = { shop: 'Tiendas', safehouse: 'Escondites', landmark: 'Lugares', service: 'Servicios' };
 
 export const WHO_COLOR: Record<Protagonist, string> = { jason: '#FFAD36', lucia: '#FF8FB8', duo: '#FFFFFF' };
 export const WHO_NAME: Record<Protagonist, string> = { jason: 'Jason', lucia: 'Lucia', duo: 'Jason & Lucia' };

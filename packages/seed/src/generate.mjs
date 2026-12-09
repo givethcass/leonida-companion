@@ -8,6 +8,7 @@ import { CHAPTERS, MISSIONS, SIDE_LINES } from './story.mjs';
 import { COLLECTIBLE_KINDS, COMPLETION, TROPHIES } from './progress.mjs';
 import { NEWS } from './news.mjs';
 import { PHOTOS, CHALLENGES, CHALLENGE_ENDS, CREATORS, RIVAL } from './community.mjs';
+import { buildPois } from './pois.mjs';
 
 const HOUR = 3600e3;
 const slug = (s) => s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)/g, '');
@@ -169,9 +170,10 @@ export function generate({ seed = SEED } = {}) {
   };
 
   const characters = CHARACTERS.map((c) => ({ protagonist: false, ...c }));
-  const meta = { seed, launch: LAUNCH, now: DEMO_NOW, onlineDay: ONLINE_DAY, moments: DEMO_MOMENTS, counties: COUNTIES, contractVersion: '0.3.0' };
+  const poi = buildPois({ seed, missions, collectibles, completion, player });
+  const meta = { seed, launch: LAUNCH, now: DEMO_NOW, onlineDay: ONLINE_DAY, moments: DEMO_MOMENTS, counties: COUNTIES, contractVersion: '0.4.0' };
   return {
     meta, player, chapters, missions, characters, sideLines, regions, places, collectibles, completion, trophies,
-    vehicles, garage, properties, news, community, sponsors: SPONSORS,
+    vehicles, garage, properties, news, community, sponsors: SPONSORS, poi,
   };
 }

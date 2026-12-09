@@ -25,6 +25,8 @@ const strings = new Set([
   ...d.player.curiosities,
   ...d.sponsors.map((s) => s.line),
   ...d.meta.moments.map((m) => m.label),
+  ...d.poi.groups.flatMap((g) => [g.name, ...g.categories.flatMap((c) => [c.name, c.one])]),
+  ...d.poi.points.filter((p) => p.name && !p.mission).map((p) => p.name),
 ]);
 // A string may stay the same in English when the seed says so (tr) or when it is a proper name.
 const properName = (s) => /^[A-Z][\w'’ .&,-]*$/.test(s) && !/\s(de|del|la|el|en|y)\s/.test(s);
