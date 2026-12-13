@@ -46,6 +46,9 @@ npm run web         # la app en el navegador
 npm run export:web  # build web portable en apps/mobile/dist-portable
 npm run build:web   # sitio de escritorio en apps/web/dist
 npm run demo        # las dos apps detrás del selector de dispositivos, en dist-demo
+npm run app         # la app instalable para el teléfono, en apps/mobile/dist-app
 ```
+
+La app instalable está en https://givethcass.github.io/leonida-companion/app/ (rama `gh-pages`, ADR 0012).
 
 Requiere Node 22 o superior.

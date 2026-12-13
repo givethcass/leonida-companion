@@ -7,7 +7,8 @@
     "start": "expo start",
     "web": "expo start --web",
     "typecheck": "tsc --noEmit",
-    "export:web": "expo export -p web && node scripts/portable-web.mjs"
+    "export:web": "expo export -p web && node scripts/portable-web.mjs",
+    "export:app": "LEONIDA_BASE=/__LEONIDA_BASE__ expo export -p web --output-dir dist-app-raw && node scripts/app-web.mjs"
   },
   "dependencies": {
     "@expo-google-fonts/inter-tight": "^0.4.2",
@@ -32,6 +33,7 @@
   },
   "devDependencies": {
     "@types/react": "~19.3.0",
+    "qrcode-generator": "2.0.4",
     "typescript": "~6.0.3"
   }
 }

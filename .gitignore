@@ -12,3 +12,5 @@ _site/
 design/canvas/dist/
 tools/map/data
 tools/map/node_modules/
+dist-app/
+dist-app-raw/
