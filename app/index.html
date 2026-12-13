@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
+<title>Leonida Companion</title>
+<meta name="description" content="Concepto no oficial de app companion para GTA 6, con datos simulados.">
+<meta name="theme-color" content="#1A1220">
+<meta name="color-scheme" content="dark">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Leonida">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="format-detection" content="telephone=no">
+<script>
+  // Where the app lives: the folder of this page. A deep link reloaded on GitHub Pages arrives through 404.html
+  // at a path like /repo/app/mapa, so there the folder is the one named "app".
+  (function () {
+    var p = location.pathname, base;
+    if (/\/$|\.html$/.test(p)) base = p.replace(/\/[^/]*$/, '');
+    else { var i = p.indexOf('/app/'); base = i >= 0 ? p.slice(0, i + 4) : p.replace(/\/[^/]*$/, ''); }
+    window.__LEONIDA_BASE = base;
+    if (/\/index\.html$/.test(p)) { try { history.replaceState(null, '', base + '/' + location.search + location.hash); } catch (e) {} }
+    // First visit: the phone's language. After that, whatever the person chose in the app.
+    var saved = null; try { saved = localStorage.getItem('leonida-lang'); } catch (e) {}
+    if (!saved && !/[?&]lang=(es|en)/.test(location.search)) window.__LEONIDA_LANG = /^en/i.test(navigator.language || '') ? 'en' : 'es';
+    document.documentElement.lang = /[?&]lang=en/.test(location.search) ? 'en' : /[?&]lang=es/.test(location.search) ? 'es' : saved || window.__LEONIDA_LANG || 'es';
+    var head = document.head;
+    function link(rel, href, extra) { var l = document.createElement('link'); l.rel = rel; l.href = base + '/' + href; for (var k in extra || {}) l.setAttribute(k, extra[k]); head.appendChild(l); }
+    link('manifest', 'manifest.webmanifest');
+    link('icon', 'icons/favicon-64.png', { type: 'image/png', sizes: '64x64' });
+    link('apple-touch-icon', 'icons/apple-touch-icon.png');
+    var s = document.createElement('script'); s.src = base + '/app/static/js/web/entry-b28373363d9b83a847f131ffccaa4f28.js'; s.defer = true; head.appendChild(s);
+  })();
+</script>
+<style>
+  :root { color-scheme: dark; --bg: #1A1220; }
+  html, body { height: 100%; margin: 0; background: var(--bg); }
+  /* Like an app: the page itself never scrolls, bounces, zooms on double tap or refreshes on pull. */
+  html { overscroll-behavior: none; touch-action: manipulation; -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+  body { position: fixed; inset: 0; overflow: hidden; overscroll-behavior: none; -webkit-tap-highlight-color: transparent;
+    -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; }
+  input, textarea { -webkit-user-select: text; user-select: text; }
+  #root { display: flex; position: absolute; inset: 0; }
+  #desk { display: none; }
+
+  /* A computer with a mouse: the app in a phone (iPhone 17 Pro Max, 440 x 956), scaled down whole when the
+     window is short, next to a QR code for opening it on a phone. */
+  @media (hover: hover) and (pointer: fine) and (min-width: 900px) and (min-height: 620px) {
+    body { display: flex; align-items: center; justify-content: center; gap: 72px;
+      background: radial-gradient(120% 90% at 70% 10%, #3a2347 0%, #1f1427 45%, #120c17 100%); }
+    #root { position: relative; inset: auto; flex: none; width: 440px; height: 956px; overflow: hidden; background: var(--bg);
+      transform: scale(var(--s, 1)); transform-origin: center; margin: var(--pull, 0px) calc(var(--side, 0px)) ;
+      border: 10px solid #050505; border-radius: 56px; box-shadow: 0 0 0 1px #3a2a44, 0 30px 90px rgb(0 0 0 / 0.6), 0 0 140px rgb(255 143 184 / 0.12); }
+    #desk { display: block; width: 320px; color: #fff; font: 15px/1.5 "Inter Tight", system-ui, -apple-system, sans-serif; -webkit-user-select: text; user-select: text; }
+  }
+  #desk .seal { width: 56px; height: 56px; border-radius: 16px; }
+  #desk h1 { margin: 18px 0 6px; font-size: 34px; line-height: 1; font-weight: 900; font-style: italic; letter-spacing: -0.03em; }
+  #desk h1 span { background: linear-gradient(90deg, #ff8fb8, #ffad36); -webkit-background-clip: text; background-clip: text; color: transparent; }
+  #desk .tag { margin: 0; color: #b9a8c4; font-weight: 600; }
+  #desk .qr { margin-top: 26px; padding: 16px; width: 188px; height: 188px; border-radius: 22px; background: #fff; }
+  #desk .qr svg { display: block; width: 100%; height: 100%; }
+  #desk .lead { margin: 18px 0 0; font-weight: 700; font-size: 17px; }
+  #desk ol { margin: 10px 0 0; padding-left: 20px; color: #dccfe3; }
+  #desk li { margin: 4px 0; }
+  #desk .url { display: inline-block; margin-top: 14px; color: #ffad36; font-weight: 700; word-break: break-all; text-decoration: none; }
+  #desk .note { margin-top: 22px; color: #8f7f9b; font-size: 12px; }
+</style>
+</head>
+<body>
+<noscript>Necesitas JavaScript para usar Leonida Companion.</noscript>
+<div id="root"></div>
+<aside id="desk" aria-live="polite"></aside>
+<script>
+  (function () {
+    // No pinch zoom on the page (the map still pinches: it reads the touches itself).
+    document.addEventListener('gesturestart', function (e) { e.preventDefault(); });
+    document.addEventListener('touchmove', function (e) { if (e.touches.length > 1) e.preventDefault(); }, { passive: false });
+
+    var top = window.top === window;
+    if (top && 'serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
+      window.addEventListener('load', function () { navigator.serviceWorker.register(window.__LEONIDA_BASE + '/sw.js', { scope: window.__LEONIDA_BASE + '/' }).catch(function () {}); });
+    }
+
+    var desk = matchMedia('(hover: hover) and (pointer: fine) and (min-width: 900px) and (min-height: 620px)');
+    function fit() {
+      var s = desk.matches ? Math.min(1, (window.innerHeight - 40) / 976) : 1;
+      document.documentElement.style.setProperty('--s', String(s));
+      document.documentElement.style.setProperty('--pull', ((s - 1) * 976) / 2 + 'px');
+      document.documentElement.style.setProperty('--side', ((s - 1) * 460) / 2 + 'px');
+    }
+    window.addEventListener('resize', fit); fit();
+
+    var TEXT = {
+      es: { tag: 'Concepto no oficial · prototipo de app', lead: 'Ábrela en tu teléfono', scan: 'Escanea el código con la cámara.',
+        steps: ['En iPhone: Compartir → Añadir a pantalla de inicio.', 'En Android: menú ⋮ → Instalar app.', 'Ábrela desde su ícono: se ve a pantalla completa, sin el navegador.'],
+        here: 'Abre esta misma dirección en tu teléfono.', note: 'Datos simulados. No está afiliada a Rockstar Games ni a Take-Two Interactive.' },
+      en: { tag: 'Unofficial concept · app prototype', lead: 'Open it on your phone', scan: 'Scan the code with your camera.',
+        steps: ['On iPhone: Share → Add to Home Screen.', 'On Android: menu ⋮ → Install app.', 'Open it from its icon: full screen, no browser.'],
+        here: 'Open this same address on your phone.', note: 'Simulated data. Not affiliated with Rockstar Games or Take-Two Interactive.' },
+    };
+    var url = location.origin + window.__LEONIDA_BASE + '/';
+    var qr = null;
+    function render() {
+      if (!desk.matches) return;
+      var el = document.getElementById('desk'), t = TEXT[document.documentElement.lang === 'en' ? 'en' : 'es'];
+      el.innerHTML = '<img class="seal" src="' + window.__LEONIDA_BASE + '/icons/icon-192.png" alt="">' +
+        '<h1>Leonida <span>Companion</span></h1><p class="tag">' + t.tag + '</p>' +
+        (top ? '<div class="qr" role="img" aria-label="QR: ' + url + '">' + (qr || '') + '</div><p class="lead">' + t.lead + '</p><p class="tag">' + t.scan + '</p>'
+             : '<p class="lead">' + t.lead + '</p><p class="tag">' + t.here + '</p>') +
+        '<ol>' + t.steps.map(function (s) { return '<li>' + s + '</li>'; }).join('') + '</ol>' +
+        (top ? '<a class="url" href="' + url + '">' + url.replace(/^https?:\/\//, '') + '</a>' : '') +
+        '<p class="note">' + t.note + '</p>';
+    }
+    function loadQr() {
+      if (!top || qr || !desk.matches) return;
+      var s = document.createElement('script'); s.src = window.__LEONIDA_BASE + '/qr.js';
+      s.onload = function () { var q = window.qrcode(0, 'M'); q.addData(url); q.make(); qr = q.createSvgTag({ cellSize: 4, margin: 0, scalable: true }); render(); };
+      document.head.appendChild(s);
+    }
+    render(); loadQr();
+    desk.addEventListener('change', function () { fit(); render(); loadQr(); });
+    // The app sets <html lang> when the language changes; the side panel follows.
+    new MutationObserver(render).observe(document.documentElement, { attributes: true, attributeFilter: ['lang'] });
+  })();
+</script>
+</body>
+</html>
