@@ -320,12 +320,14 @@ export const MARKERS = ${JSON.stringify(rows.join('\n'))};
   console.log(`${rows.length} gta6map.io markers in ${cats.length} categories`);
 }
 
-// ---- Tiles: gtadb's 256-pixel tiles, four to a 512-pixel tile, sea where the day map has none.
+// ---- Tiles: gtadb's 256-pixel tiles, four to a 512-pixel tile, sea where the day map has none. Open-sea tiles are
+// left out and listed in apps/mobile/src/ui/map/sea.ts.
 if (!process.argv.includes('--no-tiles')) {
   const out = join(ROOT, 'apps/mobile/public/tiles');
   rmSync(out, { recursive: true, force: true });
   const SEA_RGB = [47, 144, 176]; // the day map's own open sea, so missing tiles join without a seam
   let n = 0;
+  const sea = {};
   for (const z of LEVELS) {
     mkdirSync(join(out, String(z)), { recursive: true });
     const have = new Set(readdirSync(join(DAY, String(z))));
@@ -339,9 +341,16 @@ if (!process.argv.includes('--no-tiles')) {
         const img = jpeg.decode(readFileSync(join(DAY, String(z), file)), { useTArray: true });
         for (let y = 0; y < 256; y++) img.data.subarray(y * 1024, y * 1024 + 1024).forEach((v, i) => { data[((((q >> 1) * 256 + y) * 512) + (q & 1) * 256) * 4 + i] = v; });
       }
+      // Nothing but open sea: no file, the map's sea color shows there (listed in sea.ts).
+      let plain = true;
+      for (let i = 0; plain && i < data.length; i += 4) plain = Math.abs(data[i] - SEA_RGB[0]) <= 3 && Math.abs(data[i + 1] - SEA_RGB[1]) <= 3 && Math.abs(data[i + 2] - SEA_RGB[2]) <= 3;
+      if (plain) { (sea[z] ??= []).push(`${X}_${Y}`); continue; }
       writeFileSync(join(out, String(z), `${X}_${Y}.jpg`), jpeg.encode({ data, width: 512, height: 512 }, 84).data);
       n++;
     }
   }
-  console.log(`${n} tiles in apps/mobile/public/tiles`);
+  writeFileSync(join(ROOT, 'apps/mobile/src/ui/map/sea.ts'), `${gen}/** Tiles of each level that are nothing but open sea ("x_y", space-separated): there are no files for them. */
+export const OPEN_SEA: Record<number, string> = ${JSON.stringify(Object.fromEntries(LEVELS.map((z) => [z, (sea[z] ?? []).join(' ')])))};
+`);
+  console.log(`${n} tiles in apps/mobile/public/tiles, ${Object.values(sea).flat().length} open-sea tiles left out`);
 }

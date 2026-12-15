@@ -19,7 +19,7 @@ npm run data    # everything but the tiles
 
 `build-gtadb.mjs` writes:
 
-- `apps/mobile/public/tiles/{z}/{x}_{y}.jpg`: zoom 0 to 5 (2,015 tiles, 38 MB; not committed, rebuilt by `npm run build`). The app and the website serve them from their own site.
+- `apps/mobile/public/tiles/{z}/{x}_{y}.jpg`: zoom 0 to 5 (1,182 tiles; not committed, rebuilt by `npm run build`). The app and the website serve them from their own site. Tiles that are nothing but open sea are left out and listed in `apps/mobile/src/ui/map/sea.ts`, so the map draws its sea color there instead.
 - `apps/mobile/src/ui/map/geo.ts`: the grid (1 unit = 16 game units, x east and y south from the top-left of gtadb's day map), the tile levels, and each region's outline and box.
 - `packages/seed/src/gta6map.mjs`: gta6map.io's markers on the grid, with the region each falls in.
 - `packages/seed/src/gtadb.mjs`: where each region's name goes, 50 towns and neighborhoods for "near X", and a helper to put a game position on the grid.
