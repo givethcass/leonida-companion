@@ -20,7 +20,7 @@ import { TrophiesTab } from '@/story/TrophiesTab';
 
 type Section = 'story' | 'people' | 'side' | 'completion' | 'trophies' | 'garage';
 const SECTIONS: { id: Section; label: string; icon: IconName }[] = [
-  { id: 'story', label: 'Historia', icon: 'news' }, { id: 'people', label: 'Jason y Lucia', icon: 'story' },
+  { id: 'story', label: 'Historia', icon: 'news' }, { id: 'people', label: 'Jason y Lucia', icon: 'person' },
   { id: 'side', label: 'Secundarias', icon: 'flag' }, { id: 'completion', label: '100%', icon: 'percent' },
   { id: 'trophies', label: 'Trofeos', icon: 'trophy' }, { id: 'garage', label: 'Garaje', icon: 'car' },
 ];

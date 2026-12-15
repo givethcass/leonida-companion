@@ -35,12 +35,21 @@ export type NewsKind = 'launch' | 'patch' | 'guide' | 'known-issue' | 'event' | 
 export interface NewsItem { id: string; publishedAt: string; kind: NewsKind; title: string; summary: string; body: string[] }
 export interface DemoMoment { id: 'launch' | 'today' | 'online'; at: string; label: string }
 export interface Sponsor { id: string; name: string; line: string }
-export interface Photo { id: string; author: string; region: RegionId; caption: string; likes: number; takenAt: string }
+export type PhotoArt = 'photo-storm' | 'photo-neon' | 'photo-ferris' | 'photo-keys' | 'photo-lighthouse' | 'photo-gator' | 'photo-airboat' | 'photo-kalaga'
+  | 'photo-gellhorn' | 'photo-ambrosia' | 'vice-city' | 'leonida-keys' | 'grassrivers' | 'mount-kalaga' | 'ambrosia' | 'port-gellhorn';
+/** A map point (its id works with /map/poi and the map's links). */
+export interface PhotoPlace { id: string; name: string }
+export interface Photo {
+  id: string; author: string; region: RegionId; art: PhotoArt; place: PhotoPlace; caption: string; likes: number; comments: number; takenAt: string;
+  mode: { time: string; weather: string; filter: string; lens: string }; replies: { author: string; text: string }[]; followed: boolean;
+}
+export interface MyPhoto { id: string; art: PhotoArt; region: RegionId; place: PhotoPlace; caption: string; time: string }
 export interface Challenge { id: string; title: string; goal: number; unit: string; done: number; players: number; endsAt: string; community?: { goal: number; done: number } }
 export interface Creator { id: string; name: string; focus: string; followers: number; featured: string; scene: RegionId }
 export type RivalStat = 'story' | 'trophies' | 'completion' | 'playtime' | 'flamingos' | 'wainK' | 'stunts' | 'races';
 export interface Community {
-  photos: Photo[]; challenges: Challenge[]; creators: Creator[];
+  photos: Photo[]; featured: string; contest: { theme: string; brief: string; entries: number; endsAt: string; top: string[] }; mine: MyPhoto[];
+  challenges: Challenge[]; creators: Creator[];
   rival: { gamertag: string; platform: string; rows: { id: RivalStat; unit: 'percent' | 'count' | 'hours'; me: number; them: number }[] };
 }
 export interface Home {

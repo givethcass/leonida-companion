@@ -4,6 +4,7 @@
 // Every vector scene is drawn on a 400 x 260 board anchored to the bottom, so it crops well at any size.
 import { useId, type ReactNode } from 'react';
 import { Image, StyleSheet, View, type ImageSourcePropType, type ViewStyle } from 'react-native';
+import type { PhotoArt, RegionId } from '@/api/types';
 import Svg, { Circle, Defs, Ellipse, G, LinearGradient, Mask, Path, Polygon, RadialGradient, Rect, Stop } from 'react-native-svg';
 
 export type SceneName = 'sunset' | 'online' | 'vice-city' | 'leonida-keys' | 'grassrivers' | 'mount-kalaga' | 'ambrosia' | 'port-gellhorn';
@@ -23,15 +24,22 @@ export const SCENE_ART: Record<SceneName, ImageSourcePropType> = {
   'port-gellhorn': require('../../assets/art/port-gellhorn.jpg'),
 };
 
-/** Community photos (800 x 1000), one per region, painted the same way. */
-export const PHOTO_ART: Record<string, ImageSourcePropType> = {
-  'leonida-keys': require('../../assets/art/photo-keys.jpg'),
-  grassrivers: require('../../assets/art/photo-gator.jpg'),
-  'vice-city': require('../../assets/art/photo-neon.jpg'),
-  'mount-kalaga': require('../../assets/art/photo-kalaga.jpg'),
-  ambrosia: require('../../assets/art/photo-ambrosia.jpg'),
-  'port-gellhorn': require('../../assets/art/photo-gellhorn.jpg'),
+/** Community photos, painted the same way: the photo-* paintings are 800 x 1000, the scenes 1200 x 800. */
+export const PHOTO_ART: Record<PhotoArt, ImageSourcePropType> = {
+  'photo-storm': require('../../assets/art/photo-storm.jpg'),
+  'photo-neon': require('../../assets/art/photo-neon.jpg'),
+  'photo-ferris': require('../../assets/art/photo-ferris.jpg'),
+  'photo-keys': require('../../assets/art/photo-keys.jpg'),
+  'photo-lighthouse': require('../../assets/art/photo-lighthouse.jpg'),
+  'photo-gator': require('../../assets/art/photo-gator.jpg'),
+  'photo-airboat': require('../../assets/art/photo-airboat.jpg'),
+  'photo-kalaga': require('../../assets/art/photo-kalaga.jpg'),
+  'photo-gellhorn': require('../../assets/art/photo-gellhorn.jpg'),
+  'photo-ambrosia': require('../../assets/art/photo-ambrosia.jpg'),
+  ...(SCENE_ART as Record<RegionId, ImageSourcePropType>),
 };
+/** Width over height of a photo's painting. */
+export const photoRatio = (art: PhotoArt) => (art.startsWith('photo-') ? 0.8 : 1.5);
 
 // Deterministic noise so windows and stars land in the same place every render.
 const rand = (seed: number) => () => { seed = (seed * 16807) % 2147483647; return seed / 2147483647; };

@@ -470,5 +470,150 @@
     finish(ctx, W, H, { bloom: 0.6, bloomR: 20, vig: 0.5, grain: 0.06 });
   }];
 
+  // ---------- Photo: Catalan Key lighthouse at blue hour, the beam just switched on.
+  S['photo-lighthouse'] = [800, 1000, (ctx, W, H) => {
+    const hy = H * 0.64;
+    ctx.fillStyle = A.vgrad(ctx, 0, hy, [[0, '#0A1030'], [0.45, '#2A2A66'], [0.75, '#8A4A86'], [0.92, '#F2867A'], [1, '#FFC07A']]); ctx.fillRect(0, 0, W, hy);
+    A.stars(ctx, W, H * 0.4, 140, 11, 0.7);
+    A.clouds(ctx, W, H, { seed: 41, y0: H * 0.3, y1: hy - 10, scaleX: 3, scaleY: 9, cover: 0.6, soft: 0.2, lit: '#FF9E8A', dark: '#3A2A5E', sunX: W * 0.8, sunY: hy, alpha: 0.85 });
+    streaks(ctx, W, hy - 30, hy - 3, '#FFB48A', 6, 4, 0.4);
+    // the far key: a low line of palms
+    ctx.fillStyle = '#2A1A3A'; ctx.fillRect(W * 0.55, hy - 4, W * 0.5, 5);
+    for (let i = 0; i < 7; i++) A.palm(ctx, W * (0.6 + i * 0.06), hy - 2, 18 + (i % 3) * 6, { seed: 80 + i, color: '#2A1A3A', fronds: 8, coconuts: false });
+    // water: mirror, then the rocks and the tower in front
+    A.reflect(ctx, W, H, hy, { amp: 3, tint: '#0A1030', tintA: 0.3, fadeTo: 0.55 });
+    A.glints(ctx, W, H, hy, { x: W * 0.8, spread: 20, grow: 6, color: '#FFC6A0', n: 700, alpha: 0.6, maxLen: 26 });
+    A.waves(ctx, W, H, hy, { color: '#C8D0FF', alpha: 0.07, n: 500, seed: 6 });
+    // beam first, so the tower sits on top of it
+    const lx = W * 0.32, ly = H * 0.2;
+    A.blurred(ctx, W, H, 6, (c) => {
+      c.globalCompositeOperation = 'lighter';
+      for (const [a, len, w, al] of [[-0.16, W * 1.1, 0.07, 0.5], [Math.PI + 0.22, W * 0.5, 0.05, 0.22]]) {
+        const g = c.createLinearGradient(lx, ly, lx + Math.cos(a) * len, ly + Math.sin(a) * len); g.addColorStop(0, `rgba(255,244,210,${al})`); g.addColorStop(1, 'rgba(255,244,210,0)');
+        c.fillStyle = g; c.beginPath(); c.moveTo(lx, ly); c.lineTo(lx + Math.cos(a - w) * len, ly + Math.sin(a - w) * len); c.lineTo(lx + Math.cos(a + w) * len, ly + Math.sin(a + w) * len); c.fill();
+      }
+    });
+    // rocky key
+    ctx.fillStyle = '#0E0A16'; ctx.beginPath(); ctx.moveTo(-10, H); ctx.lineTo(-10, hy + 30);
+    const rnd = A.rng(5); for (let x = 0; x <= W * 0.62; x += 18) ctx.lineTo(x, hy + 34 - Math.sin((x / (W * 0.62)) * Math.PI) * 60 - rnd() * 16);
+    ctx.lineTo(W * 0.68, hy + 70); ctx.lineTo(W * 0.62, H); ctx.fill();
+    // the tower: tapered, banded, lit on its right side
+    const base = hy + 6, top = ly + 34, bw = 46, tw = 30;
+    const side = (t, s) => lx + s * (bw + (tw - bw) * t);
+    for (let i = 0; i < 8; i++) {
+      const t0 = i / 8, t1 = (i + 1) / 8, y0 = base - (base - top) * t0, y1 = base - (base - top) * t1;
+      ctx.fillStyle = i % 2 ? '#3A1A2A' : '#C9B8C8';
+      ctx.beginPath(); ctx.moveTo(side(t0, -1), y0); ctx.lineTo(side(t1, -1), y1); ctx.lineTo(side(t1, 1), y1); ctx.lineTo(side(t0, 1), y0); ctx.fill();
+    }
+    const shade = ctx.createLinearGradient(lx - bw, 0, lx + bw, 0); shade.addColorStop(0, 'rgba(8,6,20,0.75)'); shade.addColorStop(0.55, 'rgba(8,6,20,0.25)'); shade.addColorStop(1, 'rgba(255,150,120,0.15)');
+    ctx.fillStyle = shade; ctx.beginPath(); ctx.moveTo(side(0, -1), base); ctx.lineTo(side(1, -1), top); ctx.lineTo(side(1, 1), top); ctx.lineTo(side(0, 1), base); ctx.fill();
+    // gallery, lantern and cap
+    ctx.fillStyle = '#120C18'; ctx.fillRect(lx - tw - 10, top - 6, (tw + 10) * 2, 7);
+    ctx.fillStyle = '#FFF1C8'; ctx.fillRect(lx - 18, top - 34, 36, 28);
+    ctx.fillStyle = '#120C18'; for (let x = -18; x <= 18; x += 12) ctx.fillRect(lx + x - 1.5, top - 34, 3, 28);
+    ctx.beginPath(); ctx.moveTo(lx - 24, top - 34); ctx.lineTo(lx, top - 58); ctx.lineTo(lx + 24, top - 34); ctx.fill(); ctx.fillRect(lx - 1.5, top - 70, 3, 14);
+    A.glow(ctx, lx, ly + 14, 140, '#FFE0A0', 0.55); A.glow(ctx, lx, ly + 14, 40, '#FFFFFF', 0.9);
+    // keeper's house and palms at the foot
+    ctx.fillStyle = '#0E0A16'; ctx.fillRect(lx + 40, base - 40, 90, 40); ctx.beginPath(); ctx.moveTo(lx + 32, base - 40); ctx.lineTo(lx + 85, base - 68); ctx.lineTo(lx + 138, base - 40); ctx.fill();
+    ctx.fillStyle = '#FFC878'; ctx.fillRect(lx + 60, base - 30, 12, 12); ctx.fillRect(lx + 98, base - 30, 12, 12); A.glow(ctx, lx + 85, base - 24, 50, '#FFB060', 0.4);
+    A.palm(ctx, lx - 80, base + 20, H * 0.26, { seed: 91, lean: -0.15, color: '#08060E' });
+    A.palm(ctx, lx + 170, base + 26, H * 0.3, { seed: 92, lean: 0.2, color: '#08060E' });
+    A.palm(ctx, W * 1.02, H * 1.01, H * 0.62, { seed: 93, lean: -0.3, color: '#05040A', droop: 1.1 });
+    finish(ctx, W, H, { grade: ['#7A6CFF', '#1A2050'], gradeA: 0.2, bloom: 0.55, vig: 0.5 });
+  }];
+
+  // ---------- Photo: the Ferris wheel over the bay at night.
+  S['photo-ferris'] = [800, 1000, (ctx, W, H) => {
+    const hy = H * 0.66;
+    ctx.fillStyle = A.vgrad(ctx, 0, hy, [[0, '#060718'], [0.55, '#20124A'], [0.85, '#5A1F6A'], [1, '#B0407A']]); ctx.fillRect(0, 0, W, hy);
+    A.stars(ctx, W, H * 0.35, 80, 21, 0.45);
+    A.clouds(ctx, W, H, { seed: 52, y0: H * 0.18, y1: H * 0.5, scaleX: 2.5, scaleY: 7, cover: 0.62, soft: 0.2, lit: '#FF6AB0', dark: '#1A1040', sunX: W * 0.6, sunY: hy, alpha: 0.6 });
+    // downtown behind the pier
+    A.skyline(ctx, { seed: 31, x0: -10, x1: W * 0.34, base: hy - 8, minH: 40, maxH: 220, minW: 20, maxW: 46, color: '#120A26', lit: 0.4, towers: 0.3, win: ['#FFD08A', '#9EE8FF', '#FF9AD0'] });
+    A.skyline(ctx, { seed: 32, x0: W * 0.78, x1: W + 10, base: hy - 8, minH: 50, maxH: 260, minW: 22, maxW: 50, color: '#120A26', lit: 0.4, towers: 0.3, win: ['#FFD08A', '#9EE8FF', '#FF9AD0'] });
+    // the pier deck
+    ctx.fillStyle = '#0B0716'; ctx.fillRect(0, hy - 10, W, 12);
+    for (let x = 6; x < W; x += 26) ctx.fillRect(x, hy - 10, 4, 14);
+    const cx = W * 0.56, r = W * 0.3, cy = hy - 12 - r * 1.25;
+    A.glow(ctx, cx, cy, r * 1.5, '#FF3FB0', 0.25);
+    wheel(ctx, cx, cy, r, '#1A0E2E', { lights: ['#FF3FB0', '#30E6FF', '#FFD070', '#B57CFF'], spokes: 28, cars: 16 });
+    // spoke lights: a ring of colored tubes
+    for (let i = 0; i < 28; i++) { const a = (i / 28) * Math.PI * 2; A.tube(ctx, [[cx + Math.cos(a) * r * 0.1, cy + Math.sin(a) * r * 0.1], [cx + Math.cos(a) * r * 0.92, cy + Math.sin(a) * r * 0.92]], i % 2 ? '#30E6FF' : '#FF3FB0', 0.8, 0.35); }
+    A.tube(ctx, Array.from({ length: 61 }, (_, i) => [cx + Math.cos((i / 60) * Math.PI * 2) * r, cy + Math.sin((i / 60) * Math.PI * 2) * r]), '#FF6AD0', 1.4, 0.8);
+    A.neon(ctx, 'PIER 7', W * 0.2, hy - 40, 30, '#30E6FF');
+    // the bay: mirror, smeared down like wet glass
+    A.reflect(ctx, W, H, hy, { amp: 3, freq: 0.15, tint: '#05040E', tintA: 0.35, fadeTo: 0.55 });
+    const smear = A.canvas(W, H); smear.getContext('2d').drawImage(ctx.canvas, 0, 0);
+    ctx.save(); ctx.globalAlpha = 0.1; for (let i = 1; i <= 8; i++) ctx.drawImage(smear, 0, hy, W, H - hy, 0, hy + i * 7, W, H - hy); ctx.restore();
+    A.glints(ctx, W, H, hy, { x: cx, spread: 60, grow: 3, color: '#FF7AD0', n: 900, alpha: 0.55, maxLen: 30, seed: 14 });
+    A.glints(ctx, W, H, hy, { x: cx + 40, spread: 50, grow: 3, color: '#7AF0FF', n: 500, alpha: 0.45, maxLen: 24, seed: 15 });
+    // railing in the foreground
+    ctx.fillStyle = '#05030A'; ctx.fillRect(0, H * 0.9, W, 8); ctx.fillRect(0, H * 0.96, W, 6);
+    for (let x = 20; x < W; x += 90) ctx.fillRect(x, H * 0.9, 8, H * 0.1);
+    ctx.fillStyle = 'rgba(255,120,210,0.35)'; ctx.fillRect(0, H * 0.9, W, 1.5);
+    finish(ctx, W, H, { grade: ['#FF4FA0', '#1E2A80'], gradeA: 0.18, bloom: 0.7, bloomR: 16, vig: 0.55 });
+  }];
+
+  // ---------- Photo: an airboat across Grassrivers at sunrise.
+  S['photo-airboat'] = [800, 1000, (ctx, W, H) => {
+    const hy = H * 0.5, sx = W * 0.3, sy = hy - H * 0.05;
+    ctx.fillStyle = A.vgrad(ctx, 0, hy, [[0, '#3E6A78'], [0.5, '#A9B494'], [0.85, '#F4D08A'], [1, '#FFE8B4']]); ctx.fillRect(0, 0, W, hy);
+    sun(ctx, W, sx, sy, W * 0.045, '#FFF8E0', '#FFC060');
+    A.clouds(ctx, W, H, { seed: 63, y0: H * 0.05, y1: hy * 0.7, scaleX: 3, scaleY: 8, cover: 0.62, soft: 0.25, lit: '#FFE0A8', dark: '#6A8088', sunX: sx, sunY: sy, alpha: 0.6 });
+    A.birds(ctx, 7, [W * 0.45, H * 0.12, W * 0.4, H * 0.14], 'rgba(40,46,40,0.8)', 17, 9);
+    // tree islands on the horizon
+    A.blurred(ctx, W, H, 1.2, (c) => { for (let i = 0; i < 16; i++) A.cypress(c, W * (i / 15) + (i % 3) * 14 - 14, hy + 2, H * (0.05 + (i % 5) * 0.018), { color: '#7E8A70', seed: 140 + i, spread: 0.7 }); });
+    A.mist(ctx, W, H, hy - H * 0.06, hy + H * 0.03, '#FFF0C8', 0.75, 8, 0.3);
+    A.reflect(ctx, W, H, hy, { amp: 1.4, freq: 0.05, tint: '#2A3A38', tintA: 0.2, fadeTo: 0.5 });
+    A.glints(ctx, W, H, hy, { x: sx, spread: 16, grow: 7, color: '#FFE2A8', n: 900, alpha: 0.75, maxLen: 34 });
+    // sawgrass bands
+    for (let k = 0; k < 3; k++) { const y = hy + H * (0.03 + k * 0.025), r = A.rng(200 + k); ctx.strokeStyle = A.rgba(k === 2 ? '#3A3A22' : '#6E6A44', 0.85); ctx.lineCap = 'round'; for (let i = 0; i < 160; i++) { const x = r() * W, h = 6 + r() * 22 * (1 + k * 0.4); ctx.lineWidth = 1 + r() * 0.8; ctx.beginPath(); ctx.moveTo(x, y); ctx.quadraticCurveTo(x + (r() - 0.5) * 6, y - h * 0.6, x + (r() - 0.5) * 16, y - h); ctx.stroke(); } }
+    // the airboat, heading left, a long wake behind it
+    const bx = W * 0.5, by = H * 0.73, k = 1.7;
+    for (let i = 0; i < 4; i++) { ctx.strokeStyle = A.rgba('#FFF0D0', 0.4 - i * 0.08); ctx.lineWidth = 3 - i * 0.5; ctx.beginPath(); ctx.moveTo(bx + 80 * k, by + 6 + i * 4); ctx.quadraticCurveTo(bx + 260 * k, by + 20 + i * 14, W + 40, by + 40 + i * 30); ctx.stroke(); ctx.beginPath(); ctx.moveTo(bx + 80 * k, by + 2 - i * 2); ctx.quadraticCurveTo(bx + 240 * k, by - 6 - i * 6, W + 40, by - 10 - i * 10); ctx.stroke(); }
+    A.plume(ctx, bx + 120 * k, by - 4, 30, 50, '#FFF4DC', { seed: 4, drift: 1.4, alpha: 0.6, n: 40 });
+    ctx.fillStyle = '#121410';
+    ctx.beginPath(); ctx.moveTo(bx - 90 * k, by - 6); ctx.lineTo(bx + 90 * k, by - 10); ctx.lineTo(bx + 84 * k, by + 8); ctx.lineTo(bx - 70 * k, by + 8); ctx.quadraticCurveTo(bx - 92 * k, by + 4, bx - 90 * k, by - 6); ctx.fill();
+    ctx.fillRect(bx + 10 * k, by - 46 * k, 6 * k, 38 * k); ctx.fillRect(bx - 4 * k, by - 48 * k, 34 * k, 5 * k);
+    // the driver, high on the seat
+    ctx.beginPath(); ctx.arc(bx + 14 * k, by - 66 * k, 7 * k, 0, Math.PI * 2); ctx.fill(); ctx.fillRect(bx + 7 * k, by - 60 * k, 14 * k, 14 * k);
+    // the fan cage and propeller
+    const fx = bx + 64 * k, fy = by - 42 * k, fr = 36 * k;
+    ctx.strokeStyle = '#121410'; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(fx, fy, fr, 0, Math.PI * 2); ctx.stroke();
+    ctx.lineWidth = 1; for (let i = 0; i < 8; i++) { const a = (i / 8) * Math.PI; ctx.beginPath(); ctx.moveTo(fx + Math.cos(a) * fr, fy + Math.sin(a) * fr); ctx.lineTo(fx - Math.cos(a) * fr, fy - Math.sin(a) * fr); ctx.stroke(); }
+    ctx.fillStyle = 'rgba(18,20,16,0.35)'; ctx.beginPath(); ctx.arc(fx, fy, fr * 0.92, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = '#121410'; ctx.fillRect(fx - 3, fy, 6, by - fy - 6);
+    ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.strokeStyle = 'rgba(255,214,150,0.7)'; ctx.lineWidth = 1.6; ctx.beginPath(); ctx.arc(fx, fy, fr, -Math.PI * 0.95, -Math.PI * 0.4); ctx.stroke(); ctx.beginPath(); ctx.moveTo(bx - 88 * k, by - 7); ctx.lineTo(bx + 20 * k, by - 9); ctx.stroke(); ctx.restore();
+    // sawgrass close to the lens, bottom left
+    { const r = A.rng(230); ctx.strokeStyle = '#141610'; ctx.lineCap = 'round'; for (let i = 0; i < 120; i++) { const x = r() * W * 0.42 - 20, h = H * (0.08 + r() * 0.22) * (1 - x / (W * 0.5)), y = H + 4; ctx.lineWidth = 2 + r() * 2.5; ctx.beginPath(); ctx.moveTo(x, y); ctx.quadraticCurveTo(x + (r() - 0.3) * 30, y - h * 0.6, x + (r() - 0.2) * 70, y - h); ctx.stroke(); } }
+    finish(ctx, W, H, { grade: ['#FFC870', '#2A4A50'], gradeA: 0.2, bloom: 0.5 });
+  }];
+
+  // ---------- Photo: a storm over Lake Leonida, lightning on the far shore.
+  S['photo-storm'] = [800, 1000, (ctx, W, H) => {
+    const hy = H * 0.6;
+    ctx.fillStyle = A.vgrad(ctx, 0, hy, [[0, '#14161E'], [0.55, '#2E3240'], [0.85, '#6A5450'], [1, '#E08A50']]); ctx.fillRect(0, 0, W, hy);
+    A.clouds(ctx, W, H, { seed: 74, y0: 0, y1: hy * 0.82, scaleX: 2.2, scaleY: 4, cover: 0.38, soft: 0.3, lit: '#8A8698', dark: '#16161E', sunX: W * 0.7, sunY: hy, alpha: 0.95, warp: 0.6, fade: false });
+    // the lightning bolt, branching down to the far shore
+    const bolt = [[W * 0.58, H * 0.16]]; const r = A.rng(9); while (bolt[bolt.length - 1][1] < hy - 6) { const [x, y] = bolt[bolt.length - 1]; bolt.push([x + (r() - 0.5) * 46, y + 18 + r() * 26]); }
+    A.glow(ctx, W * 0.6, hy - 60, W * 0.6, '#9A8CFF', 0.35);
+    A.tube(ctx, bolt, '#C8C0FF', 2.4, 1);
+    for (let b = 0; b < 3; b++) { const s = bolt[3 + b * 3]; if (!s) continue; const br = [s]; for (let i = 0; i < 5; i++) { const [x, y] = br[br.length - 1]; br.push([x + (b % 2 ? 1 : -1) * (8 + r() * 20), y + 10 + r() * 18]); } A.tube(ctx, br, '#B8B0FF', 1.1, 0.7); }
+    // rain curtain under the cloud
+    ctx.save(); ctx.strokeStyle = 'rgba(170,176,200,0.13)'; ctx.lineWidth = 1; for (let i = 0; i < 500; i++) { const x = r() * W * 1.2 - W * 0.1, y = H * 0.2 + r() * (hy - H * 0.2), l = 18 + r() * 40; ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x - l * 0.25, y + l); ctx.stroke(); } ctx.restore();
+    // far shore with pines and a few house lights
+    A.pines(ctx, { seed: 75, x0: -10, x1: W + 10, base: hy + 1, minH: 18, maxH: 46, color: '#1A1A20', density: 0.9 });
+    for (let i = 0; i < 9; i++) { const x = W * (0.08 + i * 0.1) + r() * 20; A.glow(ctx, x, hy - 4, 10, '#FFC070', 0.8); }
+    A.reflect(ctx, W, H, hy, { amp: 5, freq: 0.2, tint: '#0E1016', tintA: 0.35, fadeTo: 0.6 });
+    A.glints(ctx, W, H, hy, { x: W * 0.6, spread: 30, grow: 4, color: '#C8C0FF', n: 500, alpha: 0.5, maxLen: 30 });
+    A.waves(ctx, W, H, hy, { color: '#D0D4E8', alpha: 0.12, n: 900, seed: 8 });
+    // the pier and its lamp, close
+    ctx.fillStyle = '#08080C'; const py = H * 0.8; ctx.beginPath(); ctx.moveTo(-10, H); ctx.lineTo(-10, py); ctx.lineTo(W * 0.42, py + 12); ctx.lineTo(W * 0.46, py + 24); ctx.lineTo(W * 0.1, H); ctx.fill();
+    for (let i = 0; i < 6; i++) { const x = W * 0.04 + i * W * 0.07, y = py + i * 2; ctx.fillRect(x, y, 6, H - y); }
+    ctx.fillRect(W * 0.36, py - 150, 5, 162); ctx.fillRect(W * 0.34, py - 154, 26, 6);
+    A.glow(ctx, W * 0.36 + 18, py - 146, 90, '#FFC070', 0.6); A.glow(ctx, W * 0.36 + 18, py - 146, 16, '#FFF0C8', 1);
+    finish(ctx, W, H, { grade: ['#8A80FF', '#101830'], gradeA: 0.18, bloom: 0.45, vig: 0.55 });
+  }];
+
   window.SCENES = S;
 })();

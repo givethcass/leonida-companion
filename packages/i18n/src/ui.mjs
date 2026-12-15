@@ -89,4 +89,15 @@ export const ui = {
   'Mapa: {a} ({b})': 'Map: {a} ({b})', 'Ubicaciones: {a}': 'Locations: {a}', 'Ver en {a}': 'See on {a}',
   'Arte y sello hechos con código. Mapa: gtadb.org (CC BY 4.0). Ubicaciones: gta6map.io.': 'Art and seal made with code. Map: gtadb.org (CC BY 4.0). Locations: gta6map.io.',
   'Sin logos, capturas, fuentes ni íconos del juego.': 'No logos, screenshots, fonts or icons from the game.',
+  // Community led by photo mode (2026-12-15)
+  'Destacadas': 'Top', 'Recientes': 'Recent', 'Abrir la foto de @{a}': 'Open @{a}\'s photo', 'Foto de la semana': 'Photo of the week',
+  'Nadie a quien sigues ha subido fotos aquí. Toca Seguir en una foto para verla en esta lista.': 'Nobody you follow has posted photos here. Tap Follow on a photo to see it in this list.',
+  'Todavía no hay fotos de esta región.': 'No photos from this region yet.', 'Ver menos': 'Show less', 'Ver {a} fotos más': 'See {a} more photos',
+  'Concurso de fotos': 'Photo contest', 'Cierra hoy': 'Closes today', '{a} fotos participando': '{a} photos entered', 'Van ganando': 'In the lead',
+  'Lugar {a}: foto de @{b}': 'Place {a}: photo by @{b}', 'Tu foto está participando': 'Your photo is in the contest', 'Cambiar': 'Change',
+  'Elige una de tus fotos': 'Pick one of your photos', 'Cancelar': 'Cancel', 'Enviar foto': 'Submit photo', 'Participar con una foto': 'Enter with a photo',
+  '{a} comentarios': '{a} comments', 'Hora del juego': 'In-game time', 'Clima': 'Weather', 'Filtro': 'Filter', 'Lente': 'Lens',
+  'Tomada en': 'Taken at', 'Modo foto': 'Photo mode', 'Los comentarios son de ejemplo, como el resto de la comunidad.': 'The comments are examples, like the rest of the community.',
+  'Cada foto está ligada al lugar exacto del mapa donde se tomó.': 'Every photo is tied to the exact place on the map where it was taken.',
+  'Foto anterior': 'Previous photo', 'Foto siguiente': 'Next photo', 'Todas las regiones': 'All regions',
 };

@@ -1,6 +1,6 @@
 // Shared look-ups: the painted art (the same files as the mobile app), colors per region and per place,
 // and the labels and covers for each kind of news.
-import type { NewsItem, NewsKind, Protagonist, RegionId, TrophyTier } from './api';
+import type { NewsItem, NewsKind, PhotoArt, Protagonist, RegionId, TrophyTier } from './api';
 import ambrosia from '@art/ambrosia.jpg';
 import grassrivers from '@art/grassrivers.jpg';
 import keys from '@art/leonida-keys.jpg';
@@ -9,20 +9,28 @@ import online from '@art/online.jpg';
 import gellhorn from '@art/port-gellhorn.jpg';
 import sunset from '@art/sunset.jpg';
 import vice from '@art/vice-city.jpg';
+import photoAirboat from '@art/photo-airboat.jpg';
 import photoAmbrosia from '@art/photo-ambrosia.jpg';
+import photoFerris from '@art/photo-ferris.jpg';
 import photoGator from '@art/photo-gator.jpg';
 import photoGellhorn from '@art/photo-gellhorn.jpg';
 import photoKalaga from '@art/photo-kalaga.jpg';
 import photoKeys from '@art/photo-keys.jpg';
+import photoLighthouse from '@art/photo-lighthouse.jpg';
 import photoNeon from '@art/photo-neon.jpg';
+import photoStorm from '@art/photo-storm.jpg';
 
 export type SceneName = 'sunset' | 'online' | RegionId;
 export const ART: Record<SceneName, string> = {
   sunset, online, 'vice-city': vice, 'leonida-keys': keys, grassrivers, 'mount-kalaga': kalaga, ambrosia, 'port-gellhorn': gellhorn,
 };
-export const PHOTO: Record<RegionId, string> = {
-  'leonida-keys': photoKeys, grassrivers: photoGator, 'vice-city': photoNeon, 'mount-kalaga': photoKalaga, ambrosia: photoAmbrosia, 'port-gellhorn': photoGellhorn,
+/** Community photos: the photo-mode paintings (portrait) and the region scenes (landscape). */
+export const PHOTO: Record<PhotoArt, string> = {
+  'photo-storm': photoStorm, 'photo-neon': photoNeon, 'photo-ferris': photoFerris, 'photo-keys': photoKeys, 'photo-lighthouse': photoLighthouse,
+  'photo-gator': photoGator, 'photo-airboat': photoAirboat, 'photo-kalaga': photoKalaga, 'photo-gellhorn': photoGellhorn, 'photo-ambrosia': photoAmbrosia,
+  'vice-city': vice, 'leonida-keys': keys, grassrivers, 'mount-kalaga': kalaga, ambrosia, 'port-gellhorn': gellhorn,
 };
+export const photoRatio = (art: PhotoArt) => (art.startsWith('photo-') ? 0.8 : 1.5);
 
 export const REGION_COLOR: Record<RegionId, string> = {
   'mount-kalaga': '#5FD3A0', ambrosia: '#FFAD36', 'port-gellhorn': '#9EC7FF', grassrivers: '#7BCF8E', 'vice-city': '#FF8FB8', 'leonida-keys': '#6FE0E0',

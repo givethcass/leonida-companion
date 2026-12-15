@@ -7,7 +7,8 @@ import { REGIONS, COUNTIES, PLACES, CHARACTERS, VEHICLES, COLORS, MODS, PROPERTI
 import { CHAPTERS, MISSIONS, SIDE_LINES } from './story.mjs';
 import { COLLECTIBLE_KINDS, COMPLETION, TROPHIES } from './progress.mjs';
 import { NEWS } from './news.mjs';
-import { PHOTOS, CHALLENGES, CHALLENGE_ENDS, CREATORS, RIVAL } from './community.mjs';
+import { PHOTOS, FEATURED_PHOTO, CONTEST, MY_PHOTOS, CHALLENGES, CHALLENGE_ENDS, CREATORS, RIVAL } from './community.mjs';
+import { MARKERS } from './gta6map.mjs';
 import { buildPois } from './pois.mjs';
 
 const HOUR = 3600e3;
@@ -148,10 +149,18 @@ export function generate({ seed = SEED } = {}) {
 
   const news = NEWS.map(([at, kind, title, summary, body]) => ({ id: slug(title), publishedAt: iso(Date.parse(at)), kind, title, summary, body }));
 
-  // Community (illustrative)
+  // Community (illustrative). Photos are tagged with the gta6map.io marker where they were taken.
+  const markerName = new Map(MARKERS.split('\n').map((line) => { const f = line.split('\t'); return [f[0], f[5]]; }));
+  const placeOf = (ref) => { const name = markerName.get(ref); if (!name) throw new Error(`No map marker ${ref}`); return { id: ref, name }; };
   const flamingos = foundOf('flamingos');
   const community = {
-    photos: PHOTOS.map(([author, region, caption, likes, hoursAgo], i) => ({ id: `ph${i + 1}`, author, region, caption, likes, takenAt: iso(now - hoursAgo * HOUR) })),
+    photos: PHOTOS.map(([author, region, art, place, caption, likes, comments, hoursAgo, [time, weather, filter, lens], replies, followed], i) => ({
+      id: `ph${i + 1}`, author, region, art, place: placeOf(place), caption, likes, comments, takenAt: iso(now - hoursAgo * HOUR),
+      mode: { time, weather, filter, lens }, replies: replies.map(([by, text]) => ({ author: by, text })), followed,
+    })),
+    featured: FEATURED_PHOTO,
+    contest: { theme: CONTEST.theme, brief: CONTEST.brief, entries: CONTEST.entries, endsAt: iso(Date.parse(CHALLENGE_ENDS)), top: CONTEST.top.map((i) => `ph${i + 1}`) },
+    mine: MY_PHOTOS.map(([art, region, place, caption, time], i) => ({ id: `my${i + 1}`, art, region, place: placeOf(place), caption, time })),
     challenges: CHALLENGES.map((c) => ({ ...c, endsAt: iso(Date.parse(CHALLENGE_ENDS)) })),
     creators: CREATORS.map((c) => ({ ...c })),
     rival: {
@@ -171,7 +180,7 @@ export function generate({ seed = SEED } = {}) {
 
   const characters = CHARACTERS.map((c) => ({ protagonist: false, ...c }));
   const poi = buildPois({ seed, missions, collectibles, completion, player });
-  const meta = { seed, launch: LAUNCH, now: DEMO_NOW, onlineDay: ONLINE_DAY, moments: DEMO_MOMENTS, counties: COUNTIES, contractVersion: '0.5.0' };
+  const meta = { seed, launch: LAUNCH, now: DEMO_NOW, onlineDay: ONLINE_DAY, moments: DEMO_MOMENTS, counties: COUNTIES, contractVersion: '0.6.0' };
   return {
     meta, player, chapters, missions, characters, sideLines, regions, places, collectibles, completion, trophies,
     vehicles, garage, properties, news, community, sponsors: SPONSORS, poi,

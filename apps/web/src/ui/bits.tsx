@@ -115,6 +115,8 @@ const ICONS = {
   bolt: 'M13 2 4 14h7l-1 8 9-12h-7l1-8Z', car: 'M3 16v-3l2-5h14l2 5v3M3 16h18M3 16v2h3v-2m12 0v2h3v-2M7 13h.01M17 13h.01', flag: 'M5 21V4m0 0h12l-2 4 2 4H5',
   back: 'M19 12H5m6-6-6 6 6 6', bell: 'M6 16V11a6 6 0 1 1 12 0v5l2 2H4l2-2ZM10 20a2 2 0 0 0 4 0', users: 'M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8Zm-7 10a7 7 0 0 1 14 0m1-10a3.5 3.5 0 0 0 0-7m2 17a6 6 0 0 0-3-5.2',
   shield: 'M12 3 4.5 6v6c0 4.5 3.2 7.8 7.5 9 4.3-1.2 7.5-4.5 7.5-9V6L12 3Z', home: 'M4 11 12 4l8 7v9h-5v-6H9v6H4z',
+  chat: 'M5 5.5h14a1 1 0 0 1 1 1V15a1 1 0 0 1-1 1h-8.5L6 19.5V16H5a1 1 0 0 1-1-1V6.5a1 1 0 0 1 1-1Z', camera: 'M4 8h3l1.5-2h7L17 8h3v11H4zm8 8.5a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7Z',
+  close: 'M6 6l12 12M18 6 6 18', plus: 'M12 5v14M5 12h14',
 } as const;
 export type IconName = keyof typeof ICONS;
 export function Icon({ name, className = 'size-5', fill }: { name: IconName; className?: string; fill?: boolean }) {

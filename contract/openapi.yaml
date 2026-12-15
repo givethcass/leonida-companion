@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: Leonida Companion API (simulated)
-  version: 0.5.0
+  version: 0.6.0
   description: >
     Contract for the simulated backend of Leonida Companion, a portfolio concept of an
     official-style companion app for GTA 6. Unofficial; not affiliated with Rockstar Games
@@ -445,16 +445,59 @@ components:
         id: { type: string }
         name: { type: string, description: Invented brand }
         line: { type: string }
+    PhotoArt:
+      type: string
+      description: A painting of the app (apps/mobile/assets/art). photo-* are 4:5 portraits; the rest are 3:2.
+      enum: [photo-storm, photo-neon, photo-ferris, photo-keys, photo-lighthouse, photo-gator, photo-airboat, photo-kalaga, photo-gellhorn, photo-ambrosia, vice-city, leonida-keys, grassrivers, mount-kalaga, ambrosia, port-gellhorn]
+    PhotoPlace:
+      type: object
+      description: Where the photo was taken, a point of the map (its gta6map.io marker id, as in /map/poi).
+      required: [id, name]
+      properties:
+        id: { type: string }
+        name: { type: string }
     Photo:
       type: object
-      required: [id, author, region, caption, likes, takenAt]
+      required: [id, author, region, art, place, caption, likes, comments, takenAt, mode, replies, followed]
       properties:
         id: { type: string }
         author: { type: string }
         region: { $ref: '#/components/schemas/RegionId' }
+        art: { $ref: '#/components/schemas/PhotoArt' }
+        place: { $ref: '#/components/schemas/PhotoPlace' }
         caption: { type: string }
         likes: { type: integer, minimum: 0 }
+        comments: { type: integer, minimum: 0 }
         takenAt: { type: string, format: date-time }
+        mode:
+          type: object
+          description: The game's photo mode settings it was taken with.
+          required: [time, weather, filter, lens]
+          properties:
+            time: { type: string, description: 'Game clock, HH:MM' }
+            weather: { type: string }
+            filter: { type: string }
+            lens: { type: string }
+        replies:
+          type: array
+          items:
+            type: object
+            required: [author, text]
+            properties:
+              author: { type: string }
+              text: { type: string }
+        followed: { type: boolean, description: 'The player follows its author' }
+    MyPhoto:
+      type: object
+      description: One of the player's own photos, which can enter the photo contest.
+      required: [id, art, region, place, caption, time]
+      properties:
+        id: { type: string }
+        art: { $ref: '#/components/schemas/PhotoArt' }
+        region: { $ref: '#/components/schemas/RegionId' }
+        place: { $ref: '#/components/schemas/PhotoPlace' }
+        caption: { type: string }
+        time: { type: string }
     Challenge:
       type: object
       required: [id, title, goal, unit, done, players, endsAt]
@@ -484,9 +527,21 @@ components:
         scene: { $ref: '#/components/schemas/RegionId' }
     Community:
       type: object
-      required: [photos, challenges, creators, rival]
+      required: [photos, featured, contest, mine, challenges, creators, rival]
       properties:
         photos: { type: array, items: { $ref: '#/components/schemas/Photo' } }
+        featured: { type: string, description: 'Id of the photo of the week' }
+        contest:
+          type: object
+          description: The weekly photo contest.
+          required: [theme, brief, entries, endsAt, top]
+          properties:
+            theme: { type: string }
+            brief: { type: string }
+            entries: { type: integer, minimum: 0 }
+            endsAt: { type: string, format: date-time }
+            top: { type: array, items: { type: string }, description: 'Ids of the leading photos, first place first' }
+        mine: { type: array, items: { $ref: '#/components/schemas/MyPhoto' } }
         challenges: { type: array, items: { $ref: '#/components/schemas/Challenge' } }
         creators: { type: array, items: { $ref: '#/components/schemas/Creator' } }
         rival:
