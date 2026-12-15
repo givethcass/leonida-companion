@@ -34,6 +34,13 @@ export function LangProvider({ children }: { children: ReactNode }) {
     apply(l);
     if (embedded) window.parent.postMessage({ type: 'leonida-lang', lang: l }, '*');
   }, [apply, embedded]);
+  // The installable app's page has its own ES | EN switch beside the phone (scripts/app-web.mjs).
+  useEffect(() => {
+    if (Platform.OS !== 'web' || typeof window === 'undefined') return;
+    const on = (e: Event) => { const l = (e as CustomEvent).detail; if (l === 'es' || l === 'en') setLang(l); };
+    window.addEventListener('leonida-setlang', on);
+    return () => window.removeEventListener('leonida-setlang', on);
+  }, [setLang]);
   useEffect(() => {
     if (!embedded) return;
     const on = (e: MessageEvent) => {

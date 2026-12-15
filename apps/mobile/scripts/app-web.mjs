@@ -138,6 +138,11 @@ const html = `<!doctype html>
   #desk li { margin: 4px 0; }
   #desk .url { display: inline-block; margin-top: 14px; color: #ffad36; font-weight: 700; word-break: break-all; text-decoration: none; }
   #desk .note { margin-top: 22px; color: #8f7f9b; font-size: 12px; }
+  #desk .head { display: flex; align-items: center; justify-content: space-between; }
+  #desk .lang { display: inline-flex; padding: 3px; border-radius: 999px; background: rgb(255 255 255 / 0.08); border: 1px solid rgb(255 255 255 / 0.14); }
+  #desk .lang button { all: unset; cursor: pointer; padding: 6px 14px; border-radius: 999px; font-weight: 800; font-size: 13px; letter-spacing: 0.04em; color: #b9a8c4; }
+  #desk .lang button[aria-pressed="true"] { background: #ffad36; color: #1a1220; }
+  #desk .lang button:focus-visible { outline: 2px solid #ffad36; outline-offset: 2px; }
 </style>
 </head>
 <body>
@@ -174,10 +179,19 @@ const html = `<!doctype html>
     };
     var url = location.origin + window.__LEONIDA_BASE + '/';
     var qr = null;
+    // The switch at the top changes the language of the panel and of the app (lib/lang.tsx listens for the event).
+    function setLang(l) {
+      try { localStorage.setItem('leonida-lang', l); } catch (e) {}
+      document.documentElement.lang = l;
+      window.dispatchEvent(new CustomEvent('leonida-setlang', { detail: l }));
+    }
     function render() {
       if (!desk.matches) return;
-      var el = document.getElementById('desk'), t = TEXT[document.documentElement.lang === 'en' ? 'en' : 'es'];
-      el.innerHTML = '<img class="seal" src="' + window.__LEONIDA_BASE + '/icons/icon-192.png" alt="">' +
+      var lang = document.documentElement.lang === 'en' ? 'en' : 'es';
+      var el = document.getElementById('desk'), t = TEXT[lang];
+      var sw = '<div class="lang" role="group" aria-label="Idioma / Language">' +
+        ['es', 'en'].map(function (l) { return '<button type="button" data-lang="' + l + '" aria-pressed="' + (l === lang) + '" lang="' + l + '">' + (l === 'es' ? 'ES' : 'EN') + '</button>'; }).join('') + '</div>';
+      el.innerHTML = '<div class="head"><img class="seal" src="' + window.__LEONIDA_BASE + '/icons/icon-192.png" alt="">' + sw + '</div>' +
         '<h1>Leonida <span>Companion</span></h1><p class="tag">' + t.tag + '</p>' +
         (top ? '<div class="qr" role="img" aria-label="QR: ' + url + '">' + (qr || '') + '</div><p class="lead">' + t.lead + '</p><p class="tag">' + t.scan + '</p>'
              : '<p class="lead">' + t.lead + '</p><p class="tag">' + t.here + '</p>') +
@@ -191,6 +205,10 @@ const html = `<!doctype html>
       s.onload = function () { var q = window.qrcode(0, 'M'); q.addData(url); q.make(); qr = q.createSvgTag({ cellSize: 4, margin: 0, scalable: true }); render(); };
       document.head.appendChild(s);
     }
+    document.getElementById('desk').addEventListener('click', function (e) {
+      var b = e.target.closest && e.target.closest('button[data-lang]');
+      if (b) setLang(b.getAttribute('data-lang'));
+    });
     render(); loadQr();
     desk.addEventListener('change', function () { fit(); render(); loadQr(); });
     // The app sets <html lang> when the language changes; the side panel follows.
