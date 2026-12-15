@@ -1,10 +1,10 @@
 <!doctype html>
-<html lang="es">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
 <title>Leonida Companion</title>
-<meta name="description" content="Concepto no oficial de app companion para GTA 6, con datos simulados.">
+<meta name="description" content="Unofficial GTA 6 companion app concept, with simulated data. Concepto no oficial de app companion para GTA 6.">
 <meta name="theme-color" content="#1A1220">
 <meta name="color-scheme" content="dark">
 <meta name="mobile-web-app-capable" content="yes">
@@ -21,10 +21,10 @@
     else { var i = p.indexOf('/app/'); base = i >= 0 ? p.slice(0, i + 4) : p.replace(/\/[^/]*$/, ''); }
     window.__LEONIDA_BASE = base;
     if (/\/index\.html$/.test(p)) { try { history.replaceState(null, '', base + '/' + location.search + location.hash); } catch (e) {} }
-    // First visit: the phone's language. After that, whatever the person chose in the app.
+    // First visit: English (Giveth, 2026-12-15). After that, whatever the person chose in the app or with the switch.
     var saved = null; try { saved = localStorage.getItem('leonida-lang'); } catch (e) {}
-    if (!saved && !/[?&]lang=(es|en)/.test(location.search)) window.__LEONIDA_LANG = /^en/i.test(navigator.language || '') ? 'en' : 'es';
-    document.documentElement.lang = /[?&]lang=en/.test(location.search) ? 'en' : /[?&]lang=es/.test(location.search) ? 'es' : saved || window.__LEONIDA_LANG || 'es';
+    if (!saved && !/[?&]lang=(es|en)/.test(location.search)) window.__LEONIDA_LANG = 'en';
+    document.documentElement.lang = /[?&]lang=en/.test(location.search) ? 'en' : /[?&]lang=es/.test(location.search) ? 'es' : saved || window.__LEONIDA_LANG || 'en';
     var head = document.head;
     function link(rel, href, extra) { var l = document.createElement('link'); l.rel = rel; l.href = base + '/' + href; for (var k in extra || {}) l.setAttribute(k, extra[k]); head.appendChild(l); }
     link('manifest', 'manifest.webmanifest');
@@ -73,7 +73,7 @@
 </style>
 </head>
 <body>
-<noscript>Necesitas JavaScript para usar Leonida Companion.</noscript>
+<noscript>Leonida Companion needs JavaScript. / Necesitas JavaScript para usar Leonida Companion.</noscript>
 <div id="root"></div>
 <aside id="desk" aria-live="polite"></aside>
 <script>

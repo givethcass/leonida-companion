@@ -1,8 +1,8 @@
 {
   "name": "Leonida Companion",
   "short_name": "Leonida",
-  "description": "Concepto no oficial de app companion para GTA 6, con datos simulados.",
-  "lang": "es",
+  "description": "Unofficial GTA 6 companion app concept, with simulated data.",
+  "lang": "en",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
