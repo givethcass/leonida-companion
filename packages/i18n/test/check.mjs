@@ -26,7 +26,8 @@ const strings = new Set([
   ...d.sponsors.map((s) => s.line),
   ...d.meta.moments.map((m) => m.label),
   ...d.poi.groups.flatMap((g) => [g.name, ...g.categories.flatMap((c) => [c.name, c.one])]),
-  ...d.poi.points.filter((p) => p.name && !p.mission).map((p) => p.name),
+  // The game's own place names (exact points, from gta6map.io) are shown as they are, in both languages.
+  ...d.poi.points.filter((p) => p.name && !p.mission && !p.exact).map((p) => p.name),
 ]);
 // A string may stay the same in English when the seed says so (tr) or when it is a proper name.
 const properName = (s) => /^[A-Z][\w'’ .&,-]*$/.test(s) && !/\s(de|del|la|el|en|y)\s/.test(s);

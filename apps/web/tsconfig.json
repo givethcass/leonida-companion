@@ -14,6 +14,7 @@
       "@art/*": ["../mobile/assets/art/*"],
       "@geo": ["../mobile/src/ui/map/geo.ts"],
       "@poi": ["../mobile/src/ui/map/poi.ts"],
+      "@tiles": ["../mobile/src/ui/map/tiles.ts"],
       "@types-api": ["../mobile/src/api/types.ts"]
     }
   },

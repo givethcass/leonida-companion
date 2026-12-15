@@ -1,11 +1,11 @@
-// Mapa: all of Leonida with the game's 96 kinds of places (counts from the released game) and the player's
-// progress on each, like the app's map. A sidebar on the left holds the progress, search, the "still to find",
+// Mapa: the game's map (gtadb.org's reconstruction) with the game's own places, 111 kinds from gta6map.io (used
+// with permission), and the player's progress on each, like the app's map. A sidebar on the left holds the progress, search, the "still to find",
 // favorites and spoiler filters, and every group and category to show, hide or show alone; the map fills the
 // rest. A region (#/mapa/<region>) lights that region and counts only what is in it; a point
 // (#/mapa/punto/<id>) opens on its card, so a place can be shared as a link.
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { boxOf, fold } from '@poi';
-import { api, type MapArea, type Poi, type PoiCategory, type PoiGroup, type Region, type RegionDetail, type RegionId } from '../lib/api';
+import { api, type MapArea, type MapSource, type Poi, type PoiCategory, type PoiGroup, type Region, type RegionDetail, type RegionId } from '../lib/api';
 import { useApp } from '../lib/app';
 import { ART, REGION_COLOR } from '../lib/content';
 import { useMarks } from '../lib/marks';
@@ -22,12 +22,13 @@ type Filters = { hidden: Set<string> | null; missing: boolean; favOnly: boolean;
 const saved: Filters = { hidden: null, missing: false, favOnly: false, shield: true };
 
 export function Mapa({ region, point }: { region?: string; point?: string }) {
-  const { go, t } = useApp();
+  const { go, t, lang } = useApp();
   // Read once: the points do not change with the demo clock, and a new array each render would re-run every effect.
   const regions = useMemo(() => api.get<Region[]>('/map/regions'), []);
   const groups = useMemo(() => api.get<PoiGroup[]>('/map/poi/groups'), []);
   const all = useMemo(() => api.get<Poi[]>('/map/poi'), []);
   const areas = useMemo(() => api.get<MapArea[]>('/map/areas'), []);
+  const source = useMemo(() => api.get<MapSource>('/map/source'), []);
   const marks = useMarks();
   const map = useRef<PoiMapHandle>(null);
   const focus = regions.some((r) => r.id === region) ? (region as RegionId) : undefined;
@@ -46,7 +47,8 @@ export function Mapa({ region, point }: { region?: string; point?: string }) {
 
   const labelOf = useCallback((p: Poi) => {
     if (p.spoiler && shield) return t('Misión oculta');
-    return p.name ? t(p.name) : `${t(cats.get(p.cat)!.cat.one)} ${p.n}`;
+    // The game's own names stay as they are; story titles are the app's and translate.
+    return p.name ? (p.exact ? p.name : t(p.name)) : `${t(cats.get(p.cat)!.cat.one)} ${p.n}`;
   }, [cats, shield, t]);
   const styleOf = useCallback((p: Poi) => { const k = cats.get(p.cat)!; return { color: k.group.color, icon: k.cat.icon }; }, [cats]);
   const stateOf = useCallback((p: Poi) => ({ found: marks.isFound(p), fav: marks.isFav(p.id) }), [marks]);
@@ -108,9 +110,9 @@ export function Mapa({ region, point }: { region?: string; point?: string }) {
     for (const { cat, group } of cats.values()) {
       if (fold(t(cat.name)).includes(q) || fold(t(cat.one)).includes(q)) out.push({ key: cat.id, label: t(cat.name), sub: `${t(group.name)} · ${fmt(cat.total)}`, icon: cat.icon, tint: group.color, run: () => only([cat.id]) });
     }
-    for (const p of points) if (p.name && !(p.spoiler && shield) && fold(t(p.name)).includes(q)) {
+    for (const p of points) if (p.name && !(p.spoiler && shield) && fold(labelOf(p)).includes(q)) {
       const k = cats.get(p.cat)!;
-      out.push({ key: p.id, label: t(p.name), sub: `${t(k.cat.one)} · ${p.area}`, icon: k.cat.icon, tint: k.group.color, run: () => show(p) });
+      out.push({ key: p.id, label: labelOf(p), sub: `${t(k.cat.one)} · ${p.area}`, icon: k.cat.icon, tint: k.group.color, run: () => show(p) });
     }
     return out.slice(0, 8);
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -207,17 +209,18 @@ export function Mapa({ region, point }: { region?: string; point?: string }) {
               ))}
             </div>
           </section>
-          <p className="text-subtle text-xs leading-relaxed pb-2">{t('Las categorías y los conteos son los del juego. El mapa es la Florida real rehecha como isla, así que cada punto es una ubicación aproximada dentro de su región.')}</p>
+          <p className="text-subtle text-xs leading-relaxed pb-2">{t('El mapa es el del juego, reconstruido por la comunidad de gtadb.org (CC BY 4.0). Las ubicaciones, sus nombres y categorías son las de gta6map.io, con su permiso. Solo las misiones de la historia van en un punto aproximado de su región.')}</p>
         </div>
       </aside>
 
       <div className="relative flex-1 min-w-0">
         <PoiMap ref={map} regions={regions} areas={areas} points={visible} styleOf={styleOf} stateOf={stateOf} labelOf={labelOf}
-          focus={focus} selected={selected} onSelect={(p) => setSelected(p?.id)} pad={sel ? { right: 400 } : {}}
-          hint={t('Arrastra para moverte, rueda para acercar. Cada punto es una ubicación aproximada dentro de su región.')} />
+          focus={focus} selected={selected} onSelect={(p) => setSelected(p?.id)} pad={sel ? { right: 400 } : {}} source={source}
+          hint={t('Arrastra para moverte, rueda para acercar. Cada punto está donde lo pone el juego.')} />
         {sel && (
           <PlaceCard key={sel.id} p={sel} label={labelOf(sel)} k={cats.get(sel.cat)!} region={regions.find((r) => r.id === sel.region)!}
             found={marks.isFound(sel)} fav={marks.isFav(sel.id)} hiddenMission={!!sel.spoiler && shield} copied={copied}
+            link={sel.exact ? `${lang === 'en' ? source.link : source.linkEs}${encodeURIComponent(sel.id)}` : undefined} linkName={source.name}
             onFound={() => marks.toggleFound(sel)} onFav={() => marks.toggleFav(sel.id)} onCopy={() => copy(sel)} onOnly={() => only([sel.cat])} onClose={() => setSelected(undefined)} />
         )}
       </div>
@@ -279,8 +282,9 @@ function RegionCard({ id }: { id: RegionId }) {
   );
 }
 
-function PlaceCard({ p, label, k, region, found, fav, hiddenMission, copied, onFound, onFav, onCopy, onOnly, onClose }: {
+function PlaceCard({ p, label, k, region, found, fav, hiddenMission, copied, link, linkName, onFound, onFav, onCopy, onOnly, onClose }: {
   p: Poi; label: string; k: { cat: PoiCategory; group: PoiGroup }; region: Region; found: boolean; fav: boolean; hiddenMission: boolean; copied: boolean;
+  /** The place's page on gta6map.io, for the game's own places. */ link?: string; linkName: string;
   onFound: () => void; onFav: () => void; onCopy: () => void; onOnly: () => void; onClose: () => void;
 }) {
   const { t } = useApp();
@@ -313,6 +317,11 @@ function PlaceCard({ p, label, k, region, found, fav, hiddenMission, copied, onF
         <button onClick={onOnly} className="text-sm font-bold text-amber hover:underline">{t('Ver solo esta categoría')} →</button>
         <button onClick={onCopy} className="text-sm font-bold text-subtle hover:text-white inline-flex items-center gap-1.5"><Icon name="pin" className="size-4" />{copied ? t('Enlace copiado') : t('Copiar enlace')}</button>
       </div>
+      {link && (
+        <a href={link} target="_blank" rel="noopener noreferrer" className="mt-3 pt-3 border-t border-white/10 flex items-center justify-between text-sm font-bold text-subtle hover:text-white">
+          {t('Ver en {a}', { a: linkName })}<span aria-hidden>↗</span>
+        </a>
+      )}
     </div>
   );
 }

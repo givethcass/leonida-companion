@@ -57,6 +57,8 @@ const boot = `<script>
     var lang = /[?&]lang=(es|en)/.exec(location.search);
     if (lang) window.__LEONIDA_LANG = lang[1];
     window.__LEONIDA_HOME = location.href.replace(/#.*$/, '');
+    // The map's tiles sit next to this page (public/tiles).
+    window.__LEONIDA_TILES = base.href + 'tiles';
     try { history.replaceState(null, '', '/'); } catch (e) {}
   })();
 </script>`;

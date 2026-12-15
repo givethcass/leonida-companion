@@ -1,16 +1,16 @@
-// Mapa: all of Leonida, edge to edge, with the game's 96 kinds of places (counts from the released game) and
-// the player's progress on each. Search and quick filters sit on top; a panel slides up from the bottom on a
+// Mapa: the game's map edge to edge (gtadb.org's reconstruction) with the game's own places, 111 kinds from
+// gta6map.io (used with permission), and the player's progress on each. Search and quick filters sit on top; a panel slides up from the bottom on a
 // phone (on a tablet it stays open at the side) with the progress, every group and category to show, hide or
 // show alone, the spoiler shield and the regions. Tapping a pin opens its card: mark it found, save it, copy
-// where it is, or show only its kind.
+// where it is, show only its kind, or open its page on gta6map.io.
 import { router, useLocalSearchParams } from 'expo-router';
 import { useCallback, useEffect, useId, useMemo, useRef, useState } from 'react';
-import { Animated, PanResponder, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
+import { Animated, Linking, PanResponder, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Svg, { Defs, LinearGradient, Rect, Stop } from 'react-native-svg';
 import { api } from '@/api/client';
-import type { MapArea, Poi, PoiCategory, PoiGroup, Region, RegionId } from '@/api/types';
-import { useT } from '@/lib/lang';
+import type { MapArea, MapSource, Poi, PoiCategory, PoiGroup, Region, RegionId } from '@/api/types';
+import { useLang, useT } from '@/lib/lang';
 import { useMarks } from '@/lib/marks';
 import { ShieldToggle } from '@/story/bits';
 import { Icon } from '@/ui/Icon';
@@ -39,6 +39,7 @@ export default function MapScreen() {
   const groups = useMemo(() => api.get<PoiGroup[]>('/map/poi/groups'), []);
   const points = useMemo(() => api.get<Poi[]>('/map/poi'), []);
   const areas = useMemo(() => api.get<MapArea[]>('/map/areas'), []);
+  const source = useMemo(() => api.get<MapSource>('/map/source'), []);
   const marks = useMarks();
   const map = useRef<PoiMapHandle>(null);
 
@@ -58,7 +59,8 @@ export default function MapScreen() {
 
   const labelOf = useCallback((p: Poi) => {
     if (p.spoiler && shield) return t('Misión oculta');
-    return p.name ? t(p.name) : `${t(cats.get(p.cat)!.cat.one)} ${p.n}`;
+    // The game's own names stay as they are; story titles are the app's and translate.
+    return p.name ? (p.exact ? p.name : t(p.name)) : `${t(cats.get(p.cat)!.cat.one)} ${p.n}`;
   }, [cats, shield, t]);
   const styleOf = useCallback((p: Poi) => { const k = cats.get(p.cat)!; return { color: k.group.color, icon: k.cat.icon }; }, [cats]);
   const stateOf = useCallback((p: Poi) => ({ found: marks.isFound(p), fav: marks.isFav(p.id) }), [marks]);
@@ -109,12 +111,12 @@ export default function MapScreen() {
     for (const { cat, group } of cats.values()) {
       if (fold(t(cat.name)).includes(q) || fold(t(cat.one)).includes(q)) out.push({ key: cat.id, label: t(cat.name), sub: `${t(group.name)} · ${fmt(cat.total)}`, icon: cat.icon, tint: group.color, run: () => only([cat.id]) });
     }
-    for (const p of points) if (p.name && !(p.spoiler && shield) && fold(t(p.name)).includes(q)) {
+    for (const p of points) if (p.name && !(p.spoiler && shield) && fold(labelOf(p)).includes(q)) {
       const k = cats.get(p.cat)!;
-      out.push({ key: p.id, label: t(p.name), sub: `${t(k.cat.one)} · ${p.area}`, icon: k.cat.icon, tint: k.group.color, run: () => { setHidden((h) => { if (!h.has(p.cat)) return h; const n = new Set(h); n.delete(p.cat); return n; }); setSelected(p.id); map.current?.focus(p); } });
+      out.push({ key: p.id, label: labelOf(p), sub: `${t(k.cat.one)} · ${p.area}`, icon: k.cat.icon, tint: k.group.color, run: () => { setHidden((h) => { if (!h.has(p.cat)) return h; const n = new Set(h); n.delete(p.cat); return n; }); setSelected(p.id); map.current?.focus(p); } });
     }
     return out.slice(0, 8);
-  }, [query, cats, regions, areas, points, shield, t]);
+  }, [query, cats, regions, areas, points, shield, t, labelOf]);
 
   // The panel: on a phone it peeks above the tab bar and slides up; on a tablet it stays open at the side.
   // Its height follows the screen it sits in (in the web demo that is the phone frame, not the window).
@@ -131,7 +133,7 @@ export default function MapScreen() {
 
   const head = sel ? (
     <PlaceCard p={sel} label={labelOf(sel)} k={cats.get(sel.cat)!} region={regions.find((r) => r.id === sel.region)!} found={marks.isFound(sel)} fav={marks.isFav(sel.id)}
-      hiddenMission={!!sel.spoiler && shield} copied={copied}
+      hiddenMission={!!sel.spoiler && shield} copied={copied} source={source}
       onFound={() => marks.toggleFound(sel)} onFav={() => marks.toggleFav(sel.id)} onCopy={() => copy(sel)} onOnly={() => only([sel.cat])} onClose={() => setSelected(undefined)} />
   ) : (
     <Summary found={totalFound} total={points.length} favs={marks.favCount} favOnly={favOnly} open={open} wide={wide}
@@ -179,14 +181,14 @@ export default function MapScreen() {
           <Icon name="chev" size={14} color={color.textSubtle} />
         </Pressable>
       ))}
-      <Text style={st.note}>{t('Las categorías y los conteos son los del juego. El mapa es la Florida real rehecha como isla, así que cada punto es una ubicación aproximada dentro de su región.')}</Text>
+      <Text style={st.note}>{t('El mapa es el del juego, reconstruido por la comunidad de gtadb.org (CC BY 4.0). Las ubicaciones, sus nombres y categorías son las de gta6map.io, con su permiso. Solo las misiones de la historia van en un punto aproximado de su región.')}</Text>
     </View>
   );
 
   return (
     <View style={{ flex: 1, backgroundColor: '#12304B' }} onLayout={(e) => setBoxH(Math.round(e.nativeEvent.layout.height))}>
       <PoiMap ref={map} regions={regions} areas={areas} points={visible} styleOf={styleOf} stateOf={stateOf} labelOf={labelOf} selected={selected}
-        onSelect={select} onRegion={(id: RegionId) => router.push(`/mapa/${id}`)}
+        onSelect={select} onRegion={(id: RegionId) => router.push(`/mapa/${id}`)} source={source}
         pad={wide ? { top: topH, bottom: TAB_ROOM, right: 400 } : { top: topH, bottom: peek }} />
 
       {/* Top: the demo bar, search and quick filters, over a fade so they read on any part of the map. */}
@@ -278,11 +280,12 @@ function Summary({ found, total, favs, favOnly, open, wide, onFavOnly, onOpen }:
   );
 }
 
-function PlaceCard({ p, label, k, region, found, fav, hiddenMission, copied, onFound, onFav, onCopy, onOnly, onClose }: {
-  p: Poi; label: string; k: { cat: PoiCategory; group: PoiGroup }; region: Region; found: boolean; fav: boolean; hiddenMission: boolean; copied: boolean;
+function PlaceCard({ p, label, k, region, found, fav, hiddenMission, copied, source, onFound, onFav, onCopy, onOnly, onClose }: {
+  p: Poi; label: string; k: { cat: PoiCategory; group: PoiGroup }; region: Region; found: boolean; fav: boolean; hiddenMission: boolean; copied: boolean; source: MapSource;
   onFound: () => void; onFav: () => void; onCopy: () => void; onOnly: () => void; onClose: () => void;
 }) {
   const t = useT();
+  const { lang } = useLang();
   const story = p.cat === 'story';
   const status = story ? (p.status === 'done' ? t('Completada') : p.status === 'current' ? t('Ahora') : t('Bloqueada')) : found ? t('Encontrado') : t('Te falta');
   return (
@@ -308,7 +311,14 @@ function PlaceCard({ p, label, k, region, found, fav, hiddenMission, copied, onF
         <Act label={fav ? t('Guardado') : t('Guardar')} icon="star" on={fav} onPress={onFav} />
         <Act label={copied ? t('Copiado') : t('Copiar')} icon="pin" onPress={onCopy} />
       </View>
-      <Pressable onPress={onOnly} accessibilityRole="button"><Text style={st.link}>{t('Ver solo esta categoría')} →</Text></Pressable>
+      <View style={{ flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between', gap: 10 }}>
+        <Pressable onPress={onOnly} accessibilityRole="button"><Text style={st.link}>{t('Ver solo esta categoría')} →</Text></Pressable>
+        {p.exact && (
+          <Pressable onPress={() => Linking.openURL(`${lang === 'en' ? source.link : source.linkEs}${encodeURIComponent(p.id)}`)} accessibilityRole="link">
+            <Text style={st.link}>{t('Ver en {a}', { a: source.name })} ↗</Text>
+          </Pressable>
+        )}
+      </View>
     </View>
   );
 }

@@ -119,7 +119,7 @@ function Footer() {
           <div className="display text-white text-xl mb-2">Leonida <span className="sunset-text">Companion</span></div>
           <p>{t('Concepto no oficial')}. {t('No está afiliado con Rockstar Games ni con Take-Two Interactive. Los datos del juego vienen de Rockstar y de guías públicas; tu partida, la comunidad y Online son de demo.')}</p>
         </div>
-        <p className="shrink-0 text-right">{t('Arte, mapa y sello hechos con código.')}<br />{t('Sin logos, capturas ni fuentes del juego.')}</p>
+        <p className="shrink-0 text-right">{t('Arte y sello hechos con código. Mapa: gtadb.org (CC BY 4.0). Ubicaciones: gta6map.io.')}<br />{t('Sin logos, capturas, fuentes ni íconos del juego.')}</p>
       </div>
     </footer>
   );

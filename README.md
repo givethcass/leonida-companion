@@ -12,7 +12,7 @@ GTA 6 salió el 19 nov 2026 solo con modo historia, así que la app gira en torn
 | --- | --- |
 | Inicio | Misión actual, Jason y Lucia, trofeos, qué falta por región, noticias y guías de inicio |
 | Noticias | Lanzamiento, parche 1.003, guías, retos de la comunidad, avance de Online (hipotético) |
-| Mapa | 6 regiones con sus condados y lugares reales, capas y coleccionables por región |
+| Mapa | El mapa del juego (reconstrucción de gtadb.org) con sus 5,712 ubicaciones reales de gta6map.io en 111 categorías, para marcar lo encontrado; 6 regiones con sus condados |
 | Mi historia | 5 capítulos y 91 misiones con escudo anti-spoilers, Jason vs Lucia, secundarias, 100%, 55 trofeos, garaje y propiedades |
 | Comunidad | Online "próximamente", reto semanal, fotos, Cara a cara, creadores y patrocinio |
 
@@ -27,12 +27,13 @@ apps/mobile             App Expo (iOS, Android y web): Inicio, Noticias, Mapa, H
 apps/web                Sitio de escritorio (React, Tailwind y three.js) con el mismo backend simulado
 scripts/demo            Selector Móvil/Tablet/Web que junta las dos apps en una sola demo
 site                    Caso de estudio en español (index.html) e inglés (en/), con sus capturas en img/
-contract/openapi.yaml   Contrato del backend simulado (v0.3.0)
+contract/openapi.yaml   Contrato del backend simulado (v0.5.0)
 packages/api            Backend simulado que corre dentro de la app
 packages/i18n           Español como fuente, catálogo en inglés
 packages/tokens         Tokens de diseño, dirección A "Atardecer en Leonida"
 packages/seed           Contenido real del juego y datos de demo deterministas (jugador Neon_Gator)
 design/canvas           Lienzo de pantallas clave
+tools/map               Arma el mapa: mosaicos y regiones de gtadb.org, ubicaciones de gta6map.io
 docs/adr                Decisiones de arquitectura y diseño
 ```
 
@@ -50,5 +51,12 @@ npm run app         # la app instalable para el teléfono, en apps/mobile/dist-a
 ```
 
 La app instalable está en https://givethcass.github.io/leonida-companion/app/ (rama `gh-pages`, ADR 0012).
+
+Los mosaicos del mapa no están en git: `cd tools/map && npm install && npm run fetch && npm run build` los genera en `apps/mobile/public/tiles` antes de armar la app o la demo (ADR 0013).
+
+## Créditos del mapa
+
+- Mapa: [gtadb.org](https://gtadb.org) y sus colaboradores, CC BY 4.0. Los mosaicos se unieron de 2 en 2 y se recomprimieron.
+- Ubicaciones: [gta6map.io](https://gta6map.io), usadas con su permiso (posiciones, nombres del juego y categorías).
 
 Requiere Node 22 o superior.

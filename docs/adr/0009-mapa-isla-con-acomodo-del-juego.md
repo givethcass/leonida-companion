@@ -1,6 +1,6 @@
 # 0009. Mapa como isla, con el acomodo del juego
 
-Fecha: 2026-12-02 · Estado: aceptada · Reemplaza [0008](0008-mapa-a-medio-camino.md)
+Fecha: 2026-12-02 · Estado: reemplazada por [0013](0013-mapa-del-juego-y-ubicaciones-reales.md) · Reemplazaba [0008](0008-mapa-a-medio-camino.md)
 
 ## Contexto
 

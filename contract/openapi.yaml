@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: Leonida Companion API (simulated)
-  version: 0.4.0
+  version: 0.5.0
   description: >
     Contract for the simulated backend of Leonida Companion, a portfolio concept of an
     official-style companion app for GTA 6. Unofficial; not affiliated with Rockstar Games
@@ -92,6 +92,11 @@ paths:
       summary: Named spots the map labels when zoomed in (towns, neighborhoods, landmarks)
       responses:
         '200': { description: OK, content: { application/json: { schema: { type: array, items: { $ref: '#/components/schemas/Area' } } } } }
+  /map/source:
+    get:
+      summary: Where exact map points come from, for credit and a link to each place's page there
+      responses:
+        '200': { description: OK, content: { application/json: { schema: { $ref: '#/components/schemas/MapSource' } } } }
   /map/poi:
     get:
       summary: Every point on the map with the player's progress, filterable by region and category
@@ -154,8 +159,8 @@ components:
       type: object
       required: [x, y]
       properties:
-        x: { type: integer, minimum: 0, maximum: 1000 }
-        y: { type: integer, minimum: 0, maximum: 1400 }
+        x: { type: integer, minimum: 0, maximum: 1072 }
+        y: { type: integer, minimum: 0, maximum: 1392 }
     Region:
       type: object
       required: [id, name, county, kind, center, blurb]
@@ -193,8 +198,8 @@ components:
       properties:
         name: { type: string }
         region: { $ref: '#/components/schemas/RegionId' }
-        x: { type: integer, minimum: 0, maximum: 1000 }
-        y: { type: integer, minimum: 0, maximum: 1400 }
+        x: { type: integer, minimum: 0, maximum: 1072 }
+        y: { type: integer, minimum: 0, maximum: 1392 }
     Poi:
       type: object
       required: [id, cat, region, x, y, n, area, found]
@@ -202,16 +207,25 @@ components:
         id: { type: string }
         cat: { type: string }
         region: { $ref: '#/components/schemas/RegionId' }
-        x: { type: number, minimum: 0, maximum: 1000, description: Position on the app's own map drawing }
-        y: { type: number, minimum: 0, maximum: 1400 }
+        x: { type: number, minimum: 0, maximum: 1072, description: Position on the map grid (16 game units a unit) }
+        y: { type: number, minimum: 0, maximum: 1392 }
         n: { type: integer, minimum: 1, description: Number within its category, north to south }
         area: { type: string, description: The named spot it is nearest to }
         found: { type: boolean }
-        name: { type: string, description: Only for points with their own name (story missions, homes) }
+        name: { type: string, description: The place's in-game name (from gta6map.io), or the mission's title }
+        exact: { type: boolean, description: True when the position and name are the game's own, from gta6map.io; the id is then the place's id there (see /map/source). Story missions are not exact }
         status: { type: string, enum: [done, current, locked] }
         chapter: { type: integer }
         mission: { type: string }
         spoiler: { type: boolean, description: True when the spoiler shield hides it }
+    MapSource:
+      type: object
+      required: [name, url, link, linkEs]
+      properties:
+        name: { type: string, description: 'Shown as "Locations: <name>" on every map' }
+        url: { type: string }
+        link: { type: string, description: A place's page is this plus its id }
+        linkEs: { type: string, description: The same in Spanish }
     Place:
       type: object
       required: [id, region, name, type, x, y]
@@ -220,8 +234,8 @@ components:
         region: { $ref: '#/components/schemas/RegionId' }
         name: { type: string }
         type: { $ref: '#/components/schemas/PlaceType' }
-        x: { type: integer, minimum: 0, maximum: 1000, description: Position on the app's own map drawing }
-        y: { type: integer, minimum: 0, maximum: 1400 }
+        x: { type: integer, minimum: 0, maximum: 1072, description: Position on the map grid (16 game units a unit) }
+        y: { type: integer, minimum: 0, maximum: 1392 }
     Chapter:
       type: object
       required: [n, title, region, focus, summary, trophy, missions]

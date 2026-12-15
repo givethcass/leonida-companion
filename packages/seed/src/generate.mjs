@@ -37,7 +37,7 @@ const COMPLETION_DONE = {
 const EARNED = new Set(['in-the-beginning', 'baited-my-tackle', 'spin-on-this', 'on-the-spot', 'dont-touch-my-deck', 'hot-together', 'retail-therapy',
   'sneakthief', 'a-classic-blitz-play', 'stick-fiddler', 'lets-go-bowling', 'capital-offense', 'gunslinger', 'master-of-none', 'treat-yo-self']);
 const SIDE_DONE = { 'dr-merle': 1, freddie: 1, kirk: 3, kyle: 2, alvan: 2, yago: 2, 'papa-audacity': 3, 'pilot-pete': 0, kenton: 1, billy: 2, andy: 1, randy: 3, tyrone: 2 };
-const OWNED_PROPERTIES = new Set(['casa-de-jason-en-key-lento', 'refugio-en-ocean-beach', 'garaje-1', 'garaje-4', 'garaje-5']);
+const OWNED_PROPERTIES = new Set(['casa-de-jason-en-key-lento', 'piso-franco-en-bayside', 'garaje-1', 'garaje-4', 'garaje-5']);
 
 export function generate({ seed = SEED } = {}) {
   const rng = createRng(seed);
@@ -46,8 +46,8 @@ export function generate({ seed = SEED } = {}) {
   const startedAt = t0 + 20 * HOUR;
 
   // Regions and places
-  const regions = REGIONS.map((r) => ({ ...r, center: { x: r.center[0], y: r.center[1] } }));
-  const places = PLACES.map(([region, name, type, [x, y]]) => ({ id: slug(name), region, name, type, x, y }));
+  const regions = REGIONS.map((r) => ({ ...r, center: { x: Math.round(r.center.x), y: Math.round(r.center.y) } }));
+  const places = PLACES.map(([region, name, type, { x, y }]) => ({ id: slug(name), region, name, type, x: Math.round(x), y: Math.round(y) }));
 
   // Story
   const missions = [];
@@ -140,7 +140,7 @@ export function generate({ seed = SEED } = {}) {
     owner: ['jason', 'lucia', 'duo', 'jason'][i],
     color: COLORS[i],
     mods: rng.sample(MODS, rng.int(1, 4)).sort(),
-    storedAt: i % 2 ? 'refugio-en-ocean-beach' : 'casa-de-jason-en-key-lento',
+    storedAt: i % 2 ? 'piso-franco-en-bayside' : 'casa-de-jason-en-key-lento',
     acquiredAt: iso(startedAt + rng.int(6, (now - startedAt) / HOUR - 4) * HOUR),
     favorite: i === 0,
   }));
@@ -171,7 +171,7 @@ export function generate({ seed = SEED } = {}) {
 
   const characters = CHARACTERS.map((c) => ({ protagonist: false, ...c }));
   const poi = buildPois({ seed, missions, collectibles, completion, player });
-  const meta = { seed, launch: LAUNCH, now: DEMO_NOW, onlineDay: ONLINE_DAY, moments: DEMO_MOMENTS, counties: COUNTIES, contractVersion: '0.4.0' };
+  const meta = { seed, launch: LAUNCH, now: DEMO_NOW, onlineDay: ONLINE_DAY, moments: DEMO_MOMENTS, counties: COUNTIES, contractVersion: '0.5.0' };
   return {
     meta, player, chapters, missions, characters, sideLines, regions, places, collectibles, completion, trophies,
     vehicles, garage, properties, news, community, sponsors: SPONSORS, poi,

@@ -1,6 +1,6 @@
 # 0011. Mapa con todos los lugares del juego
 
-Fecha: 2026-12-09 · Estado: aceptada
+Fecha: 2026-12-09 · Estado: aceptada; las ubicaciones aproximadas las reemplaza [0013](0013-mapa-del-juego-y-ubicaciones-reales.md)
 
 ## Contexto
 

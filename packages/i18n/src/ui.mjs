@@ -67,8 +67,6 @@ export const ui = {
   'Esta sección es la capa social de la app: jugadores, fotos y cifras son de ejemplo.': "This section is the app's social layer: players, photos and numbers are examples.",
   'Guías para empezar': 'Starter guides', 'Condado de {a}': '{a} County',
   'Los totales son los del juego; el reparto por región es una estimación de la app.': "Totals are the game's; the split by region is the app's estimate.",
-  'Leonida tiene cinco condados: Mariana, Vice-Dale, Kelly, Leonard y Lummox. El mapa es la Florida real rehecha como isla, con el acomodo del juego: el Panhandle envuelve el noroeste como costa de Port Gellhorn, el lago queda al noreste, Vice City al este y los Cayos terminan en una isla al suroeste. Las ubicaciones son aproximadas.':
-    "Leonida has five counties: Mariana, Vice-Dale, Kelly, Leonard and Lummox. The map is real Florida reshaped into an island laid out like the game's: the Panhandle wraps the northwest as Port Gellhorn's coast, the lake sits in the northeast, Vice City in the east and the Keys end in an island to the southwest. Locations are approximate.",
   // Week 4: the desktop website
   'Saltar al contenido': 'Skip to content', 'Secciones': 'Sections', 'Idioma': 'Language', 'Filtrar': 'Filter', '{a} historias': '{a} stories',
   'No está afiliado con Rockstar Games ni con Take-Two Interactive. Los datos del juego vienen de Rockstar y de guías públicas; tu partida, la comunidad y Online son de demo.':
@@ -78,13 +76,17 @@ export const ui = {
   'Elige una región en el mapa o en la lista para ver qué te falta ahí.': 'Pick a region on the map or in the list to see what you still have to find there.',
   // Map with every kind of place (2026-12-09)
   'Región': 'Region', 'Mostrar todo': 'Show all', 'Ocultar todo': 'Hide all', '{a} de {b} encontrados': '{a} of {b} found', '{a} visibles': '{a} shown',
-  'Las categorías y los conteos son los del juego. El mapa es la Florida real rehecha como isla, así que cada punto es una ubicación aproximada dentro de su región.':
-    "Categories and counts are the game's. The map is real Florida reshaped into an island, so each point is an approximate spot within its region.",
+  'El mapa es el del juego, reconstruido por la comunidad de gtadb.org (CC BY 4.0). Las ubicaciones, sus nombres y categorías son las de gta6map.io, con su permiso. Solo las misiones de la historia van en un punto aproximado de su región.':
+    "The map is the game's, as the gtadb.org community rebuilt it (CC BY 4.0). Places, their names and categories are gta6map.io's, used with permission. Only story missions sit on an approximate spot in their region.",
   'Buscar en Leonida': 'Search Leonida', 'Borrar búsqueda': 'Clear search', 'Me falta': 'Still to find', 'Cerrar panel': 'Close panel', 'Abrir panel': 'Open panel',
   'Ver mapa': 'See map', 'Categorías': 'Categories', 'Favoritos': 'Favorites', 'Te falta': 'Still to find', 'Cerca de {a}': 'Near {a}', 'Cerrar': 'Close',
   'El escudo anti-spoilers oculta su nombre.': 'The spoiler shield hides its name.', 'Desmarcar': 'Unmark', 'Marcar encontrado': 'Mark found',
   'Ver en Mi historia': 'See in My story', 'Guardado': 'Saved', 'Guardar': 'Save', 'Copiado': 'Copied', 'Copiar': 'Copy', 'Ver solo {a}': 'Show only {a}',
   '{a} ocultas': '{a} hidden', 'Solo': 'Only', 'Mapa de Leonida': 'Map of Leonida', 'Acercar': 'Zoom in', 'Alejar': 'Zoom out', 'Ver toda Leonida': 'See all of Leonida', 'Solo favoritos': 'Favorites only',
   'Copiar enlace': 'Copy link', 'Enlace copiado': 'Link copied', 'Sin resultados': 'No results', 'Ver solo esta categoría': 'Show only this category', 'Contando solo {a}': 'Counting {a} only',
-  'Arrastra para moverte, rueda para acercar. Cada punto es una ubicación aproximada dentro de su región.': 'Drag to move, scroll to zoom. Each point is an approximate spot within its region.',
+  'Arrastra para moverte, rueda para acercar. Cada punto está donde lo pone el juego.': 'Drag to move, scroll to zoom. Every point is where the game puts it.',
+  // The game's map and places (2026-12-15)
+  'Mapa: {a} ({b})': 'Map: {a} ({b})', 'Ubicaciones: {a}': 'Locations: {a}', 'Ver en {a}': 'See on {a}',
+  'Arte y sello hechos con código. Mapa: gtadb.org (CC BY 4.0). Ubicaciones: gta6map.io.': 'Art and seal made with code. Map: gtadb.org (CC BY 4.0). Locations: gta6map.io.',
+  'Sin logos, capturas, fuentes ni íconos del juego.': 'No logos, screenshots, fonts or icons from the game.',
 };

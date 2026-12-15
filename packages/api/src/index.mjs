@@ -54,6 +54,7 @@ export function createApi(seed) {
     }],
     ['GET', /^\/map\/poi\/groups$/, () => d.poi.groups],
     ['GET', /^\/map\/areas$/, () => d.poi.areas],
+    ['GET', /^\/map\/source$/, () => d.poi.source],
     ['GET', /^\/map\/poi$/, (_, q) => d.poi.points.filter((p) => (!q.region || p.region === q.region) && (!q.cat || p.cat === q.cat))],
     ['GET', /^\/map\/places$/, (_, q) => d.places.filter((p) => (!q.region || p.region === q.region) && (!q.type || p.type === q.type))],
     ['GET', /^\/me\/collectibles$/, () => d.collectibles],

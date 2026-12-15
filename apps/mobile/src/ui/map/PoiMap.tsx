@@ -1,17 +1,18 @@
-// The big map: Leonida with every point the panel lets through. Drag to move, pinch or scroll to zoom, or
+// The big map: the game's map (gtadb.org's reconstruction, in tiles) with every point the panel lets through. Drag to move, pinch or scroll to zoom, or
 // use the buttons. Zoomed out, nearby points gather into numbered bubbles (tap one to zoom into it); zoomed in,
 // each point is a pin with its own icon, a check once found and a star when saved. Region names show from
 // afar and the names of towns and neighborhoods up close.
 import { forwardRef, memo, useCallback, useEffect, useImperativeHandle, useMemo, useRef, useState } from 'react';
-import { PanResponder, Platform, Pressable, StyleSheet, Text, View } from 'react-native';
+import { Linking, PanResponder, Platform, Pressable, StyleSheet, Text, View } from 'react-native';
 import Svg, { Circle, G, Path, Rect, Text as SvgText } from 'react-native-svg';
-import type { MapArea, Poi, Region, RegionId } from '@/api/types';
+import type { MapArea, MapSource, Poi, Region, RegionId } from '@/api/types';
 import { useT } from '@/lib/lang';
 import { Icon } from '../Icon';
 import { color, font } from '../theme';
-import { MapBase } from './Base';
+import { MapRegions, MapTiles, tilesOf } from './Base';
 import * as GEO from './geo';
 import { bubbles, GLYPHS, type Glyph } from './poi';
+import { MAP_CREDIT, SEA } from './tiles';
 
 export interface PinStyle { color: string; icon: string }
 export interface PinState { found: boolean; fav: boolean }
@@ -36,14 +37,15 @@ interface Props {
   selected?: string;
   onSelect: (p: Poi | null) => void;
   onRegion?: (id: RegionId) => void;
+  /** Where the points come from, credited on the map. */
+  source?: MapSource;
   /** Room the overlays take, in points: the map still fills the frame but fits content inside the rest. */
   pad?: { top: number; bottom: number; left?: number; right?: number };
 }
 
 const MIN_U = 0.09;
 /** All of Leonida with a little sea around it. */
-const HOME: Box = [GEO.STATE_BOX[0] - 30, GEO.STATE_BOX[1] - 20, GEO.STATE_BOX[2] + 30, GEO.STATE_BOX[3] + 30];
-const LABEL_ROTATE: Partial<Record<RegionId, number>> = { 'vice-city': -90, 'port-gellhorn': -65 };
+const HOME: Box = [GEO.STATE_BOX[0] - 30, GEO.STATE_BOX[1] - 20, GEO.STATE_BOX[2] + 30, GEO.STATE_BOX[3] + 50];
 const ease = (t: number) => 1 - Math.pow(1 - t, 3);
 
 function GlyphPaths({ glyph, x, y, size, stroke, width }: { glyph: Glyph; x: number; y: number; size: number; stroke: string; width: number }) {
@@ -55,7 +57,7 @@ function GlyphPaths({ glyph, x, y, size, stroke, width }: { glyph: Glyph; x: num
   );
 }
 
-export const PoiMap = forwardRef<PoiMapHandle, Props>(function PoiMap({ regions, areas, points, styleOf, stateOf, labelOf, selected, onSelect, onRegion, pad = { top: 0, bottom: 0 } }, ref) {
+export const PoiMap = forwardRef<PoiMapHandle, Props>(function PoiMap({ regions, areas, points, styleOf, stateOf, labelOf, selected, onSelect, onRegion, source, pad = { top: 0, bottom: 0 } }, ref) {
   const t = useT();
   const [size, setSize] = useState({ w: 0, h: 0 });
   const [view, setView] = useState<View3 | null>(null);
@@ -162,7 +164,12 @@ export const PoiMap = forwardRef<PoiMapHandle, Props>(function PoiMap({ regions,
   const u = view?.u ?? 1;
   const step = Math.exp(Math.round(Math.log(u) * 8) / 8);
   const detail = step < 0.7;
-  const base = useMemo(() => <MapBase id="poimap" u={step} regions={regions} detail={detail} onRegion={onRegion} />, [step, regions, onRegion, detail]);
+  const base = useMemo(() => <MapRegions u={step} regions={regions} detail={detail} onRegion={onRegion} />, [step, regions, onRegion, detail]);
+  // The map's tiles redraw only when the set of tiles changes.
+  const tiles = view && size.w ? tilesOf([view.cx - (size.w * u) / 2, view.cy - (size.h * u) / 2, view.cx + (size.w * u) / 2, view.cy + (size.h * u) / 2], u) : [];
+  const tileKey = tiles.map((k) => k.key).join();
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  const tileLayer = useMemo(() => <MapTiles tiles={tiles} over={step * 0.6} />, [tileKey, step]);
   // The chosen point never hides in a bubble.
   const groups = useMemo(() => {
     const rest = selected ? points.filter((p) => p.id !== selected) : points;
@@ -185,7 +192,8 @@ export const PoiMap = forwardRef<PoiMapHandle, Props>(function PoiMap({ regions,
     <View ref={host as never} style={[StyleSheet.absoluteFill, Platform.OS === 'web' && ({ touchAction: 'none', cursor: 'grab' } as object)]}
       onLayout={(e) => setSize({ w: e.nativeEvent.layout.width, h: e.nativeEvent.layout.height })} {...responder.panHandlers}>
       <Svg width="100%" height="100%" viewBox={`${vx} ${vy} ${vw} ${vh}`} accessibilityLabel={t('Mapa de Leonida')}>
-        <Rect x={vx} y={vy} width={vw} height={vh} fill="#1D4E6B" onPress={() => onSelect(null)} />
+        <Rect x={vx} y={vy} width={vw} height={vh} fill={SEA} onPress={() => onSelect(null)} />
+        {tileLayer}
         {base}
 
         {/* Towns and neighborhoods up close; region names from afar. */}
@@ -256,8 +264,8 @@ export const PoiMap = forwardRef<PoiMapHandle, Props>(function PoiMap({ regions,
         )}
 
         {far && regions.map((r) => {
-          const rot = LABEL_ROTATE[r.id] ?? 0, fs = px(15);
-          const props = { x: r.center.x, y: r.center.y + fs * 0.35, textAnchor: 'middle' as const, fontFamily: font.blackItalic, fontWeight: '900' as const, fontStyle: 'italic' as const, fontSize: fs, transform: rot ? `rotate(${rot} ${r.center.x} ${r.center.y})` : undefined };
+          const fs = px(15);
+          const props = { x: r.center.x, y: r.center.y + fs * 0.35, textAnchor: 'middle' as const, fontFamily: font.blackItalic, fontWeight: '900' as const, fontStyle: 'italic' as const, fontSize: fs };
           return (
             <G key={r.id} onPress={onRegion ? () => onRegion(r.id) : undefined} opacity={0.92}>
               <SvgText {...props} fill="#1A1220" stroke="#1A1220" strokeWidth={px(4)} strokeLinejoin="round">{r.name}</SvgText>
@@ -266,6 +274,12 @@ export const PoiMap = forwardRef<PoiMapHandle, Props>(function PoiMap({ regions,
           );
         })}
       </Svg>
+
+      {/* Credits: the map is gtadb.org's (CC BY 4.0), the places gta6map.io's. */}
+      <View pointerEvents="box-none" style={[st.credit, { bottom: pad.bottom + 6, left: padL + 8 }]}>
+        <Text style={st.creditText} onPress={() => Linking.openURL(MAP_CREDIT.url)} accessibilityRole="link">{t('Mapa: {a} ({b})', { a: MAP_CREDIT.name, b: MAP_CREDIT.license })}</Text>
+        {source && <Text style={st.creditText} onPress={() => Linking.openURL(source.url)} accessibilityRole="link">{t('Ubicaciones: {a}', { a: source.name })}</Text>}
+      </View>
 
       <View pointerEvents="box-none" style={[st.controls, { top: pad.top + 8, right: padR + 12 }]}>
         <Ctl label={t('Acercar')} onPress={() => zoomAt(1 / 1.8)}><Text style={st.sign}>+</Text></Ctl>
@@ -286,6 +300,8 @@ const Ctl = memo(function Ctl({ label, onPress, children }: { label: string; onP
 
 const st = StyleSheet.create({
   controls: { position: 'absolute', gap: 8 },
+  credit: { position: 'absolute', flexDirection: 'row', flexWrap: 'wrap', gap: 4, maxWidth: 300 },
+  creditText: { fontFamily: font.bold, fontSize: 10, color: 'rgba(255,255,255,0.85)', backgroundColor: 'rgba(26,18,32,0.62)', paddingHorizontal: 6, paddingVertical: 2, borderRadius: 6, overflow: 'hidden' },
   ctl: { width: 40, height: 40, borderRadius: 20, alignItems: 'center', justifyContent: 'center', backgroundColor: 'rgba(26,18,32,0.78)', borderWidth: 1, borderColor: 'rgba(255,255,255,0.16)' },
   sign: { fontFamily: font.black, fontSize: 22, lineHeight: 24, color: color.text, marginTop: -2 },
 });

@@ -1,5 +1,5 @@
 // Garage and properties: the player's cars (only names Rockstar has confirmed), the Ultimate-only
-// Cheetah '95, Jason's house, the Ocean Beach safehouse and the 8 garages of the Little Boxes trophy.
+// Cheetah '95, Jason's house, the Bayside safehouse and the 8 garages of the Little Boxes trophy.
 import { StyleSheet, Text, View } from 'react-native';
 import Svg, { Circle, Path } from 'react-native-svg';
 import type { GarageEntry, Place, Property, Region, Trophy, Vehicle } from '@/api/types';

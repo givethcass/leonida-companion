@@ -1,22 +1,18 @@
-// The map of Leonida. Leonida is the game's parody of Florida, so the map starts from real Florida
-// drawn from public-domain data (US Census boundaries and Natural Earth, see ui/map/geo.ts) and reshapes
-// it into an island laid out like the game's: the Panhandle wraps the northwest, Vice City and the Keys
-// get more room, the sea floor is invented, and so are a few islands and the mountains. Each region covers
-// the area it is based on. Regions are tappable areas, places are pins filtered by layer; nearby pins
-// group into one with a count, and the focused view zooms to a region and names its places.
-import { useId, useState } from 'react';
+// The small map of Leonida on the region pages: the game's map (gtadb.org's reconstruction, see map/tiles.ts)
+// with region tints. Regions are tappable areas, places are pins filtered by layer; nearby pins group into one
+// with a count, and the focused view zooms to a region and names its places.
+import { useState } from 'react';
 import { View } from 'react-native';
-import Svg, { Circle, G, Polygon, Rect, Text as SvgText } from 'react-native-svg';
+import Svg, { Circle, G, Polygon, Text as SvgText } from 'react-native-svg';
 import type { Place, PlaceType, Region, RegionId } from '@/api/types';
 import { useT } from '@/lib/lang';
 import { useLayout } from './layout';
 import { MapBase } from './map/Base';
+import { MAP_CREDIT } from './map/tiles';
 import * as GEO from './map/geo';
 import { font, PLACE_COLOR } from './theme';
 
 const ALL: PlaceType[] = ['shop', 'safehouse', 'landmark', 'service'];
-// Vice City is a thin strip along the coast, so its name runs up the shore, out at sea.
-const LABEL_ROTATE: Partial<Record<RegionId, number>> = { 'vice-city': -90, 'port-gellhorn': -65 };
 
 interface Props {
   regions: Region[];
@@ -62,7 +58,6 @@ const overlaps = (a: Box, b: Box) => a.x < b.x + b.w && b.x < a.x + a.w && a.y <
 
 export function LeonidaMap({ regions, places, layers = ALL, focus, selected, onRegion, height = 460 }: Props) {
   const t = useT();
-  const id = `map${useId().replace(/[^a-zA-Z0-9]/g, '')}`;
   const { width: rootWidth, gutter } = useLayout();
   const [measured, setMeasured] = useState(0);
   const width = measured || Math.min(rootWidth - gutter * 2, 600);
@@ -104,9 +99,7 @@ export function LeonidaMap({ regions, places, layers = ALL, focus, selected, onR
   return (
     <View style={{ height }} onLayout={(e) => setMeasured(Math.round(e.nativeEvent.layout.width))}>
       <Svg width="100%" height={height} viewBox={`${vx} ${vy} ${vw} ${vh}`} preserveAspectRatio="xMidYMid slice" accessibilityLabel="Leonida">
-        <MapBase id={id} u={u} regions={regions} focus={focus} dim={dim} lit={!!selected} onRegion={onRegion} />
-
-        <Rect x={vx} y={vy} width={vw} height={vh} fill={`url(#${id}dusk)`} pointerEvents="none" />
+        <MapBase u={u} box={[vx, vy, vx + vw, vy + vh]} regions={regions} focus={focus} dim={dim} lit={!!selected} onRegion={onRegion} />
 
         {pins.map((c) => {
           const one = c.items.length === 1;
@@ -132,11 +125,10 @@ export function LeonidaMap({ regions, places, layers = ALL, focus, selected, onR
         ))}
 
         {!focus && regions.map((r) => {
-          const rot = LABEL_ROTATE[r.id] ?? 0;
           const fs = px(15);
           const props = {
             x: r.center.x, y: r.center.y + fs * 0.35, textAnchor: 'middle' as const, fontFamily: font.blackItalic, fontWeight: '900' as const,
-            fontStyle: 'italic' as const, fontSize: fs, transform: rot ? `rotate(${rot} ${r.center.x} ${r.center.y})` : undefined,
+            fontStyle: 'italic' as const, fontSize: fs,
           };
           return (
             <G key={r.id} onPress={onRegion ? () => onRegion(r.id) : undefined} opacity={dim(r.id) ? 0.5 : 1}>
@@ -149,8 +141,7 @@ export function LeonidaMap({ regions, places, layers = ALL, focus, selected, onR
 
         {!focus && (
           <G>
-            <SvgText x={915} y={1358} textAnchor="end" fontFamily={font.blackItalic} fontWeight="900" fontStyle="italic" fontSize={px(30)} letterSpacing={px(6)} fill="#FFFFFF" opacity={0.09}>LEONIDA</SvgText>
-            <G transform={`translate(${150} ${1090}) scale(${u})`}>
+            <G transform={`translate(${vx + px(34)} ${vy + vh - px(34)}) scale(${u})`}>
               <Circle r={20} fill="rgba(26,18,32,0.6)" stroke="rgba(255,255,255,0.3)" strokeWidth={1} />
               <Polygon points="0,-15 5,0 0,-3 -5,0" fill="#FFAD36" />
               <Polygon points="0,15 5,0 0,3 -5,0" fill="rgba(255,255,255,0.45)" />
@@ -158,6 +149,10 @@ export function LeonidaMap({ regions, places, layers = ALL, focus, selected, onR
             </G>
           </G>
         )}
+        {/* The map is gtadb.org's (CC BY 4.0). */}
+        <SvgText x={vx + vw - px(8)} y={vy + vh - px(8)} textAnchor="end" fontFamily={font.bold} fontWeight="700" fontSize={px(9)} fill="#FFFFFF" fillOpacity={0.85}
+          stroke="#1A1220" strokeOpacity={0.6} strokeWidth={px(2.5)} strokeLinejoin="round" pointerEvents="none">{t('Mapa: {a} ({b})', { a: MAP_CREDIT.name, b: MAP_CREDIT.license })}</SvgText>
+        <SvgText x={vx + vw - px(8)} y={vy + vh - px(8)} textAnchor="end" fontFamily={font.bold} fontWeight="700" fontSize={px(9)} fill="#FFFFFF" fillOpacity={0.85} pointerEvents="none">{t('Mapa: {a} ({b})', { a: MAP_CREDIT.name, b: MAP_CREDIT.license })}</SvgText>
       </Svg>
     </View>
   );

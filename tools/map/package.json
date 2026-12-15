@@ -2,17 +2,14 @@
   "name": "leonida-map-build",
   "private": true,
   "type": "module",
-  "description": "Builds apps/mobile/src/ui/map/geo.ts from public-domain geography, bent by packages/seed/src/geo.mjs.",
+  "description": "Builds Leonida's map (tiles, regions, map data for the seed) from gtadb.org's GTA VI map and gta6map.io's locations.",
   "scripts": {
-    "fetch": "sh fetch-data.sh",
-    "build": "node build-map.mjs data/ ../../apps/mobile/src/ui/map/geo.ts data/preview.svg && node build-spots.mjs",
-    "spots": "node build-spots.mjs"
+    "fetch": "sh fetch-gtadb.sh",
+    "build": "node build-gtadb.mjs",
+    "data": "node build-gtadb.mjs --no-tiles"
   },
   "dependencies": {
     "d3-contour": "4.0.2",
-    "polygon-clipping": "0.15.7",
-    "topojson-client": "^3.1.0",
-    "topojson-server": "3.0.1",
-    "topojson-simplify": "3.0.3"
+    "jpeg-js": "0.4.4"
   }
 }

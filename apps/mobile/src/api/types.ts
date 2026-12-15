@@ -58,5 +58,9 @@ export interface PoiGroup { id: string; name: string; color: string; categories:
 export interface Poi {
   id: string; cat: string; region: RegionId; x: number; y: number; n: number; area: string; found: boolean;
   name?: string; status?: 'done' | 'current' | 'locked'; chapter?: number; mission?: string; spoiler?: boolean;
+  /** The game's own place and name, from gta6map.io; the id is then its id there. */
+  exact?: boolean;
 }
 export interface MapArea { name: string; region: RegionId; x: number; y: number }
+/** Where exact points come from: credit and a link to each place's page (link + id). */
+export interface MapSource { name: string; url: string; link: string; linkEs: string }
