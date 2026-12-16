@@ -5,7 +5,7 @@
 // where it is, show only its kind, or open its page on gta6map.io.
 import { router, useLocalSearchParams } from 'expo-router';
 import { useCallback, useEffect, useId, useMemo, useRef, useState } from 'react';
-import { Animated, Linking, PanResponder, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
+import { Animated, Linking, PanResponder, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View, type ScrollViewInstance } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Svg, { Defs, LinearGradient, Rect, Stop } from 'react-native-svg';
 import { api } from '@/api/client';
@@ -17,7 +17,7 @@ import { Icon } from '@/ui/Icon';
 import { DemoBar, Progress } from '@/ui/kit';
 import { useLayout } from '@/ui/layout';
 import * as GEO from '@/ui/map/geo';
-import { boxOf, fold } from '@/ui/map/poi';
+import { boxOf, fold, GROUP_GLYPH } from '@/ui/map/poi';
 import { PoiIcon } from '@/ui/map/PoiIcon';
 import { PoiMap, type PoiMapHandle } from '@/ui/map/PoiMap';
 import { color, font, radius, REGION_COLOR } from '@/ui/theme';
@@ -51,7 +51,9 @@ export default function MapScreen() {
   const [selected, setSelected] = useState<string | undefined>(linked);
   const [query, setQuery] = useState('');
   const [open, setOpen] = useState(false);
-  const [openGroups, setOpenGroups] = useState<Set<string>>(new Set(['missions']));
+  const [openGroups, setOpenGroups] = useState<Set<string>>(new Set(['important', 'missions', 'crime']));
+  const scroller = useRef<ScrollViewInstance>(null);
+  const groupY = useRef<Record<string, number>>({});
   const [topH, setTopH] = useState(150);
   const [headH, setHeadH] = useState(120);
   const [boxH, setBoxH] = useState(0);
@@ -94,6 +96,13 @@ export default function MapScreen() {
     for (const c of g.categories) if (on) n.add(c.id); else n.delete(c.id);
     return n;
   });
+  const toggleOpen = (id: string) => setOpenGroups((s) => { const n = new Set(s); if (n.has(id)) n.delete(id); else n.add(id); return n; });
+  // The rail: open a group and scroll the panel to it.
+  const jump = (g: PoiGroup) => {
+    setOpenGroups((s) => new Set(s).add(g.id));
+    setOpen(true); setSelected(undefined);
+    setTimeout(() => scroller.current?.scrollTo({ y: Math.max(0, (groupY.current[g.id] ?? 0) - 6), animated: true }), 80);
+  };
   const copy = async (p: Poi) => {
     const k = cats.get(p.cat)!;
     const text = `${labelOf(p)} · ${t(k.cat.name)} · ${p.area}, ${regions.find((r) => r.id === p.region)?.name} (Leonida Companion)`;
@@ -140,30 +149,32 @@ export default function MapScreen() {
       onFavOnly={() => setFavOnly((v) => !v)} onOpen={() => setOpen((v) => !v)} />
   );
 
+  const rail = <Rail groups={groups} hidden={hidden} vertical={wide} onJump={jump} />;
   const body = (
     <View style={{ gap: 14 }}>
+      {!wide && rail}
       <View style={{ flexDirection: 'row', gap: 8 }}>
         <Chip label={t('Mostrar todo')} onPress={() => { setHidden(new Set()); map.current?.fit(null); }} />
         <Chip label={t('Ocultar todo')} onPress={() => setHidden(new Set(cats.keys()))} />
       </View>
       <ShieldToggle on={shield} onChange={setShield} />
+      <Text style={st.hint}>{t('Toca una categoría para mostrarla u ocultarla; mantenla presionada para ver solo esa.')}</Text>
       {groups.map((g) => {
         const on = g.categories.filter((c) => !hidden.has(c.id)).length;
         const total = g.categories.reduce((s, c) => s + c.total, 0);
         const found = g.categories.reduce((s, c) => s + (foundBy.get(c.id) ?? 0), 0);
         const expanded = openGroups.has(g.id);
         return (
-          <View key={g.id} style={st.group}>
+          <View key={g.id} style={{ gap: 6 }} onLayout={(e) => { groupY.current[g.id] = e.nativeEvent.layout.y; }}>
             <View style={st.groupHead}>
-              <Pressable onPress={() => toggleGroup(g)} accessibilityRole="checkbox" accessibilityState={{ checked: on > 0 }} accessibilityLabel={t(g.name)} hitSlop={6}
-                style={[st.box, { borderColor: g.color }, on > 0 && { backgroundColor: g.color }]}>
-                {on > 0 && <Icon name="check" size={13} color="#1A1220" />}
+              <Pressable style={st.groupToggle} onPress={() => toggleOpen(g.id)} accessibilityRole="button" accessibilityState={{ expanded }} accessibilityLabel={t(g.name)}>
+                <View style={{ transform: [{ rotate: expanded ? '90deg' : '0deg' }] }}><Icon name="chev" size={15} color={color.textSubtle} /></View>
+                <Text style={st.groupName} numberOfLines={1}>{t(g.name)}</Text>
+                <Text style={st.groupCount}>{fmt(found)}/{fmt(total)}</Text>
               </Pressable>
-              <Pressable style={{ flex: 1 }} onPress={() => setOpenGroups((s) => { const n = new Set(s); if (n.has(g.id)) n.delete(g.id); else n.add(g.id); return n; })} accessibilityRole="button" accessibilityState={{ expanded }}>
-                <Text style={st.groupName}>{t(g.name)}</Text>
-                <Text style={st.groupSub}>{t('{a} de {b} encontrados', { a: fmt(found), b: fmt(total) })} · {t('{a} visibles', { a: `${on}/${g.categories.length}` })}</Text>
+              <Pressable onPress={() => toggleGroup(g)} accessibilityRole="checkbox" accessibilityState={{ checked: on > 0 }} accessibilityLabel={t('Mostrar u ocultar {a}', { a: t(g.name) })} hitSlop={6} style={st.eye}>
+                <Icon name={on > 0 ? 'eye' : 'eyeOff'} size={19} color={on > 0 ? color.text : color.textSubtle} />
               </Pressable>
-              <View style={{ transform: [{ rotate: expanded ? '90deg' : '0deg' }] }}><Icon name="chev" size={16} color={color.textSubtle} /></View>
             </View>
             {expanded && g.categories.map((c) => (
               <CatRow key={c.id} c={c} tint={g.color} found={foundBy.get(c.id) ?? 0} on={!hidden.has(c.id)} shielded={shield ? c.spoilers : undefined}
@@ -189,7 +200,7 @@ export default function MapScreen() {
     <View style={{ flex: 1, backgroundColor: '#12304B' }} onLayout={(e) => setBoxH(Math.round(e.nativeEvent.layout.height))}>
       <PoiMap ref={map} regions={regions} areas={areas} points={visible} styleOf={styleOf} stateOf={stateOf} labelOf={labelOf} selected={selected}
         onSelect={select} onRegion={(id: RegionId) => router.push(`/mapa/${id}`)} source={source}
-        pad={wide ? { top: topH, bottom: TAB_ROOM, right: 400 } : { top: topH, bottom: peek }} />
+        pad={wide ? { top: topH, bottom: TAB_ROOM, right: 430 } : { top: topH, bottom: peek }} />
 
       {/* Top: the demo bar, search and quick filters, over a fade so they read on any part of the map. */}
       <Scrim height={topH + 36} />
@@ -225,7 +236,10 @@ export default function MapScreen() {
       {wide ? (
         <View style={[st.side, { top: topH + 8, bottom: TAB_ROOM + insets.bottom, right: gutter }]}>
           <View style={{ padding: 16, paddingBottom: 10 }}>{head}</View>
-          <ScrollView contentContainerStyle={{ padding: 16, paddingTop: 4 }} showsVerticalScrollIndicator={false}>{body}</ScrollView>
+          <View style={{ flex: 1, flexDirection: 'row' }}>
+            {rail}
+            <ScrollView ref={scroller} style={{ flex: 1 }} contentContainerStyle={{ padding: 16, paddingTop: 4, paddingLeft: 12 }} showsVerticalScrollIndicator={false}>{body}</ScrollView>
+          </View>
         </View>
       ) : (
         <Animated.View style={[st.sheet, { height: H, transform: [{ translateY: y }] }]}>
@@ -233,7 +247,7 @@ export default function MapScreen() {
             <Pressable onPress={() => setOpen((v) => !v)} accessibilityRole="button" accessibilityLabel={open ? t('Cerrar panel') : t('Abrir panel')} style={st.handleHit}><View style={st.handle} /></Pressable>
             {head}
           </View>
-          <ScrollView scrollEnabled={open} style={{ opacity: open ? 1 : 0 }} pointerEvents={open ? 'auto' : 'none'} contentContainerStyle={{ paddingHorizontal: gutter, paddingBottom: TAB_ROOM + insets.bottom + 20 }} showsVerticalScrollIndicator={false}>{body}</ScrollView>
+          <ScrollView ref={scroller} scrollEnabled={open} style={{ opacity: open ? 1 : 0 }} pointerEvents={open ? 'auto' : 'none'} contentContainerStyle={{ paddingHorizontal: gutter, paddingBottom: TAB_ROOM + insets.bottom + 20 }} showsVerticalScrollIndicator={false}>{body}</ScrollView>
         </Animated.View>
       )}
     </View>
@@ -325,24 +339,42 @@ function PlaceCard({ p, label, k, region, found, fav, hiddenMission, copied, sou
 
 function CatRow({ c, tint, found, on, shielded, onToggle, onOnly }: { c: PoiCategory; tint: string; found: number; on: boolean; shielded?: number; onToggle: () => void; onOnly: () => void }) {
   const t = useT();
+  const [hover, setHover] = useState(false);
+  const done = found === c.total;
   return (
-    <View style={st.cat}>
-      <Pressable onPress={onToggle} accessibilityRole="checkbox" accessibilityState={{ checked: on }} accessibilityLabel={t(c.name)} style={{ flexDirection: 'row', alignItems: 'center', gap: 10, flex: 1 }}>
-        <PoiIcon icon={c.icon} tint={tint} size={30} muted={!on} />
-        <View style={{ flex: 1 }}>
-          <Text style={[st.catName, !on && { color: color.textSubtle }]} numberOfLines={1}>{t(c.name)}</Text>
-          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, marginTop: 4 }}>
-            <View style={{ flex: 1, maxWidth: 120 }}><Progress value={found / c.total} tint={found === c.total ? color.success : tint} height={4} /></View>
-            <Text style={st.count}>{found}/{c.total}</Text>
-            {shielded ? <Text style={st.groupSub}>· {t('{a} ocultas', { a: shielded })}</Text> : null}
-          </View>
-        </View>
-      </Pressable>
-      <Pressable onPress={onOnly} style={st.solo} accessibilityRole="button" accessibilityLabel={t('Ver solo {a}', { a: t(c.name) })}>
-        <Text style={st.soloText}>{t('Solo')}</Text>
-      </Pressable>
-    </View>
+    <Pressable onPress={onToggle} onLongPress={onOnly} delayLongPress={420} onHoverIn={() => setHover(true)} onHoverOut={() => setHover(false)}
+      accessibilityRole="checkbox" accessibilityState={{ checked: on }} accessibilityLabel={t(c.name)} accessibilityHint={t('Mantén presionada para ver solo esta categoría')}
+      style={({ pressed }) => [st.cat, on && st.catOn, pressed && { opacity: 0.8 }]}>
+      <PoiIcon icon={c.icon} tint={tint} size={28} muted={!on} />
+      <View style={{ flex: 1 }}>
+        <Text style={[st.catName, !on && { color: color.textSubtle }]} numberOfLines={1}>{t(c.name)}</Text>
+        {shielded ? <Text style={st.groupSub}>{t('{a} ocultas', { a: shielded })}</Text> : null}
+      </View>
+      {hover ? (
+        <Pressable onPress={onOnly} style={st.solo} accessibilityRole="button" accessibilityLabel={t('Ver solo {a}', { a: t(c.name) })}>
+          <Text style={st.soloText}>{t('Solo')}</Text>
+        </Pressable>
+      ) : (
+        <Text style={[st.count, done && { color: color.success }, !on && { color: color.textSubtle }]}>{fmt(found)}/{fmt(c.total)}</Text>
+      )}
+    </Pressable>
   );
+}
+
+/** One button per group: jump to it in the panel. Lit while any of its categories shows on the map. */
+function Rail({ groups, hidden, vertical, onJump }: { groups: PoiGroup[]; hidden: Set<string>; vertical: boolean; onJump: (g: PoiGroup) => void }) {
+  const t = useT();
+  const items = groups.map((g) => {
+    const on = g.categories.some((c) => !hidden.has(c.id));
+    return (
+      <Pressable key={g.id} onPress={() => onJump(g)} accessibilityRole="button" accessibilityLabel={t('Ir a {a}', { a: t(g.name) })}
+        style={({ pressed }) => [st.railBtn, on && { backgroundColor: 'rgba(255,255,255,0.09)' }, pressed && { opacity: 0.7 }]}>
+        <PoiIcon icon={GROUP_GLYPH[g.id] ?? 'bang'} tint={on ? g.color : color.textSubtle} size={22} plain />
+      </Pressable>
+    );
+  });
+  if (vertical) return <ScrollView style={st.rail} contentContainerStyle={{ gap: 4, paddingVertical: 8, alignItems: 'center' }} showsVerticalScrollIndicator={false}>{items}</ScrollView>;
+  return <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 4 }}>{items}</ScrollView>;
 }
 
 function Quick({ label, on, tint, onPress, a11y }: { label: string; on: boolean; tint: string; onPress: () => void; a11y?: string }) {
@@ -385,7 +417,7 @@ const st = StyleSheet.create({
   quickText: { fontFamily: font.extrabold, fontSize: 12, color: color.textMuted },
   dot: { width: 10, height: 10, borderRadius: 5 },
   sheet: { position: 'absolute', left: 0, right: 0, bottom: 0, borderTopLeftRadius: 26, borderTopRightRadius: 26, backgroundColor: '#16101C', borderWidth: 1, borderColor: 'rgba(255,255,255,0.12)', overflow: 'hidden' },
-  side: { position: 'absolute', width: 380, borderRadius: 24, backgroundColor: 'rgba(22,15,28,0.95)', borderWidth: 1, borderColor: 'rgba(255,255,255,0.12)', overflow: 'hidden' },
+  side: { position: 'absolute', width: 410, borderRadius: 24, backgroundColor: 'rgba(22,15,28,0.95)', borderWidth: 1, borderColor: 'rgba(255,255,255,0.12)', overflow: 'hidden' },
   handleHit: { alignSelf: 'center', paddingVertical: 6, paddingHorizontal: 30, marginBottom: 6 },
   handle: { width: 42, height: 5, borderRadius: 3, backgroundColor: 'rgba(255,255,255,0.28)' },
   overline: { fontFamily: font.extrabold, fontSize: 10.5, letterSpacing: 1, textTransform: 'uppercase', color: color.textSubtle },
@@ -393,12 +425,17 @@ const st = StyleSheet.create({
   bigOf: { fontFamily: font.bold, fontSize: 15, letterSpacing: 0, color: color.textSubtle },
   catsBtn: { height: 36, paddingHorizontal: 14, borderRadius: radius.pill, backgroundColor: 'rgba(255,255,255,0.1)', alignItems: 'center', justifyContent: 'center' },
   catsBtnText: { fontFamily: font.extrabold, fontSize: 13, color: color.text },
-  group: { borderRadius: 18, backgroundColor: 'rgba(255,255,255,0.05)', borderWidth: 1, borderColor: 'rgba(255,255,255,0.08)', paddingHorizontal: 12, paddingVertical: 4 },
-  groupHead: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 10 },
-  box: { width: 22, height: 22, borderRadius: 7, borderWidth: 2, alignItems: 'center', justifyContent: 'center' },
-  groupName: { fontFamily: font.extrabold, fontSize: 15, color: color.text },
+  groupHead: { flexDirection: 'row', alignItems: 'center', gap: 8, paddingTop: 6 },
+  groupToggle: { flex: 1, flexDirection: 'row', alignItems: 'center', gap: 8, paddingVertical: 6 },
+  groupCount: { fontFamily: font.bold, fontSize: 11.5, color: color.textSubtle, fontVariant: ['tabular-nums'] },
+  eye: { width: 36, height: 32, borderRadius: 10, alignItems: 'center', justifyContent: 'center' },
+  hint: { fontFamily: font.semibold, fontSize: 12, lineHeight: 16, color: color.textSubtle },
+  rail: { width: 52, flexGrow: 0, borderRightWidth: 1, borderRightColor: 'rgba(255,255,255,0.08)' },
+  railBtn: { width: 40, height: 40, borderRadius: 12, alignItems: 'center', justifyContent: 'center' },
+  catOn: { backgroundColor: 'rgba(255,255,255,0.09)', borderColor: 'rgba(255,255,255,0.08)' },
+  groupName: { flex: 1, fontFamily: font.extrabold, fontSize: 12.5, letterSpacing: 1.4, textTransform: 'uppercase', color: color.textMuted },
   groupSub: { fontFamily: font.bold, fontSize: 11.5, color: color.textSubtle },
-  cat: { flexDirection: 'row', alignItems: 'center', gap: 10, paddingVertical: 8, borderTopWidth: 1, borderTopColor: 'rgba(255,255,255,0.06)' },
+  cat: { flexDirection: 'row', alignItems: 'center', gap: 10, minHeight: 46, paddingVertical: 8, paddingHorizontal: 10, borderRadius: 12, borderWidth: 1, borderColor: 'transparent', backgroundColor: 'rgba(255,255,255,0.025)' },
   catName: { fontFamily: font.bold, fontSize: 14, color: color.text },
   count: { fontFamily: font.extrabold, fontSize: 12, color: color.textMuted, fontVariant: ['tabular-nums'] },
   solo: { height: 28, paddingHorizontal: 10, borderRadius: radius.pill, borderWidth: 1, borderColor: 'rgba(255,255,255,0.16)', alignItems: 'center', justifyContent: 'center' },

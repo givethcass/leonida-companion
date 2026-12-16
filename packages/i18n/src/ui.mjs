@@ -100,4 +100,8 @@ export const ui = {
   'Tomada en': 'Taken at', 'Modo foto': 'Photo mode', 'Los comentarios son de ejemplo, como el resto de la comunidad.': 'The comments are examples, like the rest of the community.',
   'Cada foto está ligada al lugar exacto del mapa donde se tomó.': 'Every photo is tied to the exact place on the map where it was taken.',
   'Foto anterior': 'Previous photo', 'Foto siguiente': 'Next photo', 'Todas las regiones': 'All regions',
+  // Map panel like gta6map's (2026-12-16)
+  'Toca una categoría para mostrarla u ocultarla; mantenla presionada para ver solo esa.': 'Tap a category to show or hide it; press and hold to see only that one.',
+  'Haz clic en una categoría para mostrarla u ocultarla; pasa el cursor y elige Solo para ver solo esa.': 'Click a category to show or hide it; hover and pick Only to see just that one.',
+  'Mostrar u ocultar {a}': 'Show or hide {a}', 'Mantén presionada para ver solo esta categoría': 'Press and hold to see only this category', 'Ir a {a}': 'Go to {a}', 'Grupos': 'Groups',
 };

@@ -4,7 +4,7 @@
 // rest. A region (#/mapa/<region>) lights that region and counts only what is in it; a point
 // (#/mapa/punto/<id>) opens on its card, so a place can be shared as a link.
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { boxOf, fold } from '@poi';
+import { boxOf, fold, GROUP_GLYPH } from '@poi';
 import { api, type MapArea, type MapSource, type Poi, type PoiCategory, type PoiGroup, type Region, type RegionDetail, type RegionId } from '../lib/api';
 import { useApp } from '../lib/app';
 import { ART, REGION_COLOR } from '../lib/content';
@@ -42,6 +42,15 @@ export function Mapa({ region, point }: { region?: string; point?: string }) {
   useEffect(() => { Object.assign(saved, { hidden, missing, favOnly, shield }); }, [hidden, missing, favOnly, shield]);
   const [selected, setSelected] = useState<string | undefined>(point);
   const [closed, setClosed] = useState<Set<string>>(new Set());
+  const list = useRef<HTMLDivElement>(null);
+  // The rail: open a group and scroll the list to it.
+  const jump = (id: string) => {
+    setClosed((s) => { const n = new Set(s); n.delete(id); return n; });
+    requestAnimationFrame(() => {
+      const el = list.current?.querySelector<HTMLElement>(`[data-group="${id}"]`);
+      if (el && list.current) list.current.scrollTo({ top: el.offsetTop - 12, behavior: 'smooth' });
+    });
+  };
   const [query, setQuery] = useState('');
   const [copied, setCopied] = useState(false);
 
@@ -120,7 +129,7 @@ export function Mapa({ region, point }: { region?: string; point?: string }) {
 
   return (
     <div className="h-[calc(100vh-76px)] min-h-[620px] flex border-t border-white/10">
-      <aside className="w-[400px] shrink-0 flex flex-col bg-[#1a1220] border-r border-white/10">
+      <aside className="w-[440px] shrink-0 flex flex-col bg-[#1a1220] border-r border-white/10">
         <div className="p-6 pb-4 border-b border-white/10 space-y-4">
           <div>
             <div className="eyebrow text-[11px] text-subtle">{focus ? t('Contando solo {a}', { a: regions.find((r) => r.id === focus)!.name }) : t('Encontrado')}</div>
@@ -156,12 +165,26 @@ export function Mapa({ region, point }: { region?: string; point?: string }) {
           </div>
         </div>
 
-        <div className="flex-1 overflow-y-auto p-6 pt-5 space-y-5 [scrollbar-width:thin]">
+        <div className="flex-1 min-h-0 flex">
+        <nav aria-label={t('Grupos')} className="w-[60px] shrink-0 overflow-y-auto py-3 flex flex-col items-center gap-1 border-r border-white/10 [scrollbar-width:none]">
+          {groups.map((g) => {
+            const on = g.categories.some((c) => counts.has(c.id) && !hidden.has(c.id));
+            if (!g.categories.some((c) => counts.has(c.id))) return null;
+            return (
+              <button key={g.id} onClick={() => jump(g.id)} title={t(g.name)} aria-label={t('Ir a {a}', { a: t(g.name) })}
+                className={`size-11 grid place-items-center rounded-xl transition-colors hover:bg-white/10 ${on ? 'bg-white/8' : ''}`}>
+                <PoiIcon icon={GROUP_GLYPH[g.id] ?? 'bang'} tint={on ? g.color : '#8f7f9b'} size={24} plain />
+              </button>
+            );
+          })}
+        </nav>
+        <div ref={list} className="relative flex-1 min-w-0 overflow-y-auto p-5 pt-5 space-y-5 [scrollbar-width:thin]">
           {focus && <RegionCard id={focus} />}
           <div className="flex gap-2">
             <button onClick={() => { setHidden(new Set()); map.current?.fit(null); }} className="h-9 px-4 rounded-full bg-white/8 hover:bg-white/14 text-sm font-bold">{t('Mostrar todo')}</button>
             <button onClick={() => setHidden(new Set(cats.keys()))} className="h-9 px-4 rounded-full bg-white/8 hover:bg-white/14 text-sm font-bold">{t('Ocultar todo')}</button>
           </div>
+          <p className="text-xs text-subtle -mt-2">{t('Haz clic en una categoría para mostrarla u ocultarla; pasa el cursor y elige Solo para ver solo esa.')}</p>
           {groups.map((g) => {
             const here = g.categories.filter((c) => counts.has(c.id));
             if (!here.length) return null;
@@ -170,22 +193,22 @@ export function Mapa({ region, point }: { region?: string; point?: string }) {
             const found = here.reduce((s, c) => s + counts.get(c.id)!.found, 0);
             const open = !closed.has(g.id);
             return (
-              <section key={g.id}>
-                <div className="flex items-center gap-3">
-                  <button onClick={() => toggleGroup(g)} role="checkbox" aria-checked={on > 0} aria-label={t(g.name)}
-                    className="grid place-items-center size-[22px] rounded-md border-2 shrink-0" style={{ borderColor: g.color, background: on > 0 ? g.color : 'transparent' }}>
-                    {on > 0 && <Icon name="check" className="size-3.5 text-[#1a1220]" />}
-                  </button>
+              <section key={g.id} data-group={g.id}>
+                <div className="flex items-center gap-2">
                   <button onClick={() => setClosed((s) => { const n = new Set(s); if (n.has(g.id)) n.delete(g.id); else n.add(g.id); return n; })} aria-expanded={open}
-                    className="flex-1 flex items-center gap-2 text-left min-w-0">
-                    <span className="font-extrabold text-[17px] truncate">{t(g.name)}</span>
-                    <span className="ml-auto text-xs text-subtle font-bold tabular whitespace-nowrap">{fmt(found)}/{fmt(total)}</span>
+                    className="flex-1 flex items-center gap-2.5 h-9 text-left min-w-0 group/head">
                     <svg viewBox="0 0 24 24" className={`size-4 text-subtle transition-transform ${open ? 'rotate-90' : ''}`} fill="none" stroke="currentColor" strokeWidth={2.4} strokeLinecap="round" strokeLinejoin="round"><path d="M9 6l6 6-6 6" /></svg>
+                    <span className="eyebrow text-[12px] text-muted group-hover/head:text-white truncate">{t(g.name)}</span>
+                    <span className="ml-auto text-xs text-subtle font-bold tabular whitespace-nowrap">{fmt(found)}/{fmt(total)}</span>
+                  </button>
+                  <button onClick={() => toggleGroup(g)} role="checkbox" aria-checked={on > 0} aria-label={t('Mostrar u ocultar {a}', { a: t(g.name) })} title={t('Mostrar u ocultar {a}', { a: t(g.name) })}
+                    className={`size-9 grid place-items-center rounded-lg hover:bg-white/10 ${on > 0 ? 'text-white' : 'text-subtle'}`}>
+                    <Icon name={on > 0 ? 'eye' : 'eyeOff'} className="size-5" />
                   </button>
                 </div>
                 {open && (
-                  <div className="grid grid-cols-2 gap-2 mt-3">
-                    {here.map((c) => <CatTile key={c.id} c={c} tint={g.color} n={counts.get(c.id)!} on={!hidden.has(c.id)} shield={shield} onToggle={() => toggleCat(c.id)} onOnly={() => only([c.id])} />)}
+                  <div className="space-y-1.5 mt-2">
+                    {here.map((c) => <CatRow key={c.id} c={c} tint={g.color} n={counts.get(c.id)!} on={!hidden.has(c.id)} shield={shield} onToggle={() => toggleCat(c.id)} onOnly={() => only([c.id])} />)}
                   </div>
                 )}
               </section>
@@ -210,6 +233,7 @@ export function Mapa({ region, point }: { region?: string; point?: string }) {
             </div>
           </section>
           <p className="text-subtle text-xs leading-relaxed pb-2">{t('El mapa es el del juego, reconstruido por la comunidad de gtadb.org (CC BY 4.0). Las ubicaciones, sus nombres y categorías son las de gta6map.io, con su permiso. Solo las misiones de la historia van en un punto aproximado de su región.')}</p>
+        </div>
         </div>
       </aside>
 
@@ -238,24 +262,21 @@ function Chip({ on, tint, onClick, label, children }: { on: boolean; tint: strin
   );
 }
 
-function CatTile({ c, tint, n, on, shield, onToggle, onOnly }: { c: PoiCategory; tint: string; n: { total: number; found: number; spoilers: number }; on: boolean; shield: boolean; onToggle: () => void; onOnly: () => void }) {
+function CatRow({ c, tint, n, on, shield, onToggle, onOnly }: { c: PoiCategory; tint: string; n: { total: number; found: number; spoilers: number }; on: boolean; shield: boolean; onToggle: () => void; onOnly: () => void }) {
   const { t } = useApp();
   const done = n.found === n.total;
   return (
-    <div className={`group relative rounded-2xl border transition-colors ${on ? 'bg-white/6 border-white/12' : 'bg-transparent border-white/8'}`}>
-      <button onClick={onToggle} role="checkbox" aria-checked={on} className="w-full flex items-start gap-2.5 p-2.5 text-left">
+    <div className={`group relative rounded-xl border transition-colors ${on ? 'bg-white/8 border-white/10 hover:bg-white/12' : 'bg-white/[0.02] border-transparent hover:bg-white/6'}`}>
+      <button onClick={onToggle} role="checkbox" aria-checked={on} className="w-full flex items-center gap-3 h-12 pl-2.5 pr-16 text-left">
         <PoiIcon icon={c.icon} tint={tint} size={30} muted={!on} />
         <span className="min-w-0 flex-1">
-          <span className={`block text-[13px] font-bold leading-tight line-clamp-2 pr-6 ${on ? '' : 'text-subtle'}`}>{t(c.name)}</span>
-          <span className="flex items-center gap-1.5 mt-1.5">
-            <span className="flex-1"><Progress value={n.found / n.total} tint={done ? '#5FD3A0' : tint} height={3} /></span>
-            <span className="text-[11px] font-bold tabular text-subtle">{n.found}/{n.total}</span>
-          </span>
-          {shield && n.spoilers > 0 && <span className="block text-[11px] text-subtle mt-0.5">{t('{a} ocultas', { a: n.spoilers })}</span>}
+          <span className={`block text-[14px] font-bold truncate ${on ? '' : 'text-subtle'}`}>{t(c.name)}</span>
+          {shield && n.spoilers > 0 && <span className="block text-[11px] text-subtle -mt-0.5">{t('{a} ocultas', { a: n.spoilers })}</span>}
         </span>
       </button>
+      <span className={`absolute right-3 top-1/2 -translate-y-1/2 text-[13px] font-bold tabular pointer-events-none group-hover:opacity-0 transition-opacity ${done ? 'text-mint' : on ? 'text-muted' : 'text-subtle'}`}>{n.found}/{n.total}</span>
       <button onClick={onOnly} aria-label={t('Ver solo {a}', { a: t(c.name) })}
-        className="absolute top-2 right-2 h-6 px-2 rounded-full bg-[#1a1220] border border-white/20 text-[11px] font-bold opacity-0 group-hover:opacity-100 focus:opacity-100 hover:border-white/50 transition-opacity">{t('Solo')}</button>
+        className="absolute right-2 top-1/2 -translate-y-1/2 h-7 px-2.5 rounded-md bg-white text-bg text-[12px] font-extrabold opacity-0 group-hover:opacity-100 focus:opacity-100 transition-opacity">{t('Solo')}</button>
     </div>
   );
 }

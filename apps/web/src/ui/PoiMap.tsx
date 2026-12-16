@@ -229,8 +229,8 @@ export const PoiMap = forwardRef<PoiMapHandle, Props>(function PoiMap({ regions,
                 <g key={p.id} className="cursor-pointer" onClick={click(() => onSelect(p))}
                   onPointerEnter={() => { if (!drag.current?.moved) setHover(p); }} onPointerLeave={() => setHover((h) => (h?.id === p.id ? null : h))}>
                   {current && <circle cx={p.x} cy={p.y} r={px(21)} fill={s.color} opacity={0.25} />}
-                  <circle cx={p.x} cy={p.y + px(1.5)} r={r} fill="#0D0815" opacity={0.45} />
-                  <circle cx={p.x} cy={p.y} r={r} fill={m.found ? '#2A1C35' : s.color} stroke={m.found ? s.color : '#1A1220'} strokeWidth={px(m.found ? 1.6 : 1.4)} opacity={m.found ? 0.85 : 1} />
+                  <rect x={p.x - r} y={p.y - r + px(1.5)} width={2 * r} height={2 * r} rx={r * 0.56} fill="#0D0815" opacity={0.45} />
+                  <rect x={p.x - r} y={p.y - r} width={2 * r} height={2 * r} rx={r * 0.56} fill={m.found ? '#2A1C35' : s.color} stroke={m.found ? s.color : '#1A1220'} strokeWidth={px(m.found ? 1.6 : 1.4)} opacity={m.found ? 0.85 : 1} />
                   <GlyphPaths glyph={GLYPHS[p.spoiler ? 'lock' : s.icon] ?? GLYPHS.bang} x={p.x} y={p.y} size={px(current ? 16 : 13.5)} stroke={m.found ? s.color : '#1A1220'} width={2.3} />
                   {m.found && (
                     <g>

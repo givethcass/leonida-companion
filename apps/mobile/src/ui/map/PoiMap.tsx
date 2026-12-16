@@ -213,8 +213,8 @@ export const PoiMap = forwardRef<PoiMapHandle, Props>(function PoiMap({ regions,
             return (
               <G key={p.id} onPress={() => onSelect(p)}>
                 {current && <Circle cx={p.x} cy={p.y} r={px(21)} fill={st.color} opacity={0.25} />}
-                <Circle cx={p.x} cy={p.y + px(1.5)} r={r} fill="#0D0815" opacity={0.45} />
-                <Circle cx={p.x} cy={p.y} r={r} fill={s.found ? '#2A1C35' : st.color} stroke={s.found ? st.color : '#1A1220'} strokeWidth={px(s.found ? 1.6 : 1.4)} opacity={s.found ? 0.82 : 1} />
+                <Rect x={p.x - r} y={p.y - r + px(1.5)} width={2 * r} height={2 * r} rx={r * 0.56} fill="#0D0815" opacity={0.45} />
+                <Rect x={p.x - r} y={p.y - r} width={2 * r} height={2 * r} rx={r * 0.56} fill={s.found ? '#2A1C35' : st.color} stroke={s.found ? st.color : '#1A1220'} strokeWidth={px(s.found ? 1.6 : 1.4)} opacity={s.found ? 0.82 : 1} />
                 <GlyphPaths glyph={GLYPHS[p.spoiler ? 'lock' : st.icon] ?? GLYPHS.bang} x={p.x} y={p.y} size={px(current ? 16 : 13.5)} stroke={s.found ? st.color : '#1A1220'} width={2.3} />
                 {s.found && (
                   <G>

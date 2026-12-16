@@ -5,6 +5,12 @@ export type Glyph = (string | { cx: number; cy: number; r: number })[];
 
 const c = (cx: number, cy: number, r: number) => ({ cx, cy, r });
 
+/** The glyph for each group, for the panel's rail of groups. */
+export const GROUP_GLYPH: Record<string, string> = {
+  important: 'house', missions: 'flag', crime: 'cash', activities: 'dumbbell', stunts: 'ramp', collectibles: 'search',
+  cards: 'card', vehicles: 'car', weapons: 'gun', style: 'shirt', food: 'burger', places: 'city',
+};
+
 export const GLYPHS: Record<string, Glyph> = {
   house: ['M4 11.5 12 5l8 6.5', 'M6.5 10v9.5h11V10', 'M10.5 19.5v-5h3v5'],
   garage: ['M3.5 10 12 5l8.5 5', 'M5.5 9.5v10h13v-10', 'M8.5 19.5V13h7v6.5', 'M8.5 16h7'],
