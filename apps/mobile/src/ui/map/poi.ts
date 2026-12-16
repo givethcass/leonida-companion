@@ -114,10 +114,11 @@ export interface Bubble<P> { x: number; y: number; items: P[] }
  * Groups points closer than `size` map units into bubbles, on a grid so thousands of points group in one
  * pass. Each bubble sits at the mean of its points.
  */
-export function bubbles<P extends PoiLike>(points: P[], size: number): Bubble<P>[] {
+/** Nearby points grouped by grid cell; with `kind`, only points of the same kind share a bubble. */
+export function bubbles<P extends PoiLike>(points: P[], size: number, kind?: (p: P) => string): Bubble<P>[] {
   const cells = new Map<string, Bubble<P>>();
   for (const p of points) {
-    const key = `${Math.floor(p.x / size)},${Math.floor(p.y / size)}`;
+    const key = `${Math.floor(p.x / size)},${Math.floor(p.y / size)}${kind ? `,${kind(p)}` : ''}`;
     const b = cells.get(key);
     if (b) b.items.push(p); else cells.set(key, { x: 0, y: 0, items: [p] });
   }

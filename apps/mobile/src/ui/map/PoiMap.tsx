@@ -173,7 +173,7 @@ export const PoiMap = forwardRef<PoiMapHandle, Props>(function PoiMap({ regions,
   // The chosen point never hides in a bubble.
   const groups = useMemo(() => {
     const rest = selected ? points.filter((p) => p.id !== selected) : points;
-    const out = bubbles(rest, 54 * step);
+    const out = bubbles(rest, 42 * step, (p) => p.cat);
     const s = selected ? points.find((p) => p.id === selected) : undefined;
     if (s) out.push({ x: s.x, y: s.y, items: [s] });
     return out;
@@ -231,26 +231,20 @@ export const PoiMap = forwardRef<PoiMapHandle, Props>(function PoiMap({ regions,
               </G>
             );
           }
-          // A bubble: dark, with its count and a ring split by group, so a mixed bubble still tells what is inside.
-          const shares = new Map<string, number>();
-          for (const p of b.items) { const c = styleOf(p).color; shares.set(c, (shares.get(c) ?? 0) + 1); }
+          // A bubble holds one kind of place: its badge, with how many there are, so the map shows exactly what is turned on.
+          const p0 = b.items[0];
+          const st0 = styleOf(p0);
           const allFound = b.items.every((p) => stateOf(p).found);
-          const r = px(11.5 + Math.min(Math.log10(b.items.length) * 4.5, 10));
-          const circ = 2 * Math.PI * r;
-          let at = 0;
+          const r = px(12);
+          const n = String(b.items.length);
+          const cw = px(7 + n.length * 6);
           return (
-            <G key={b.items[0].id + b.items.length} onPress={() => { onSelect(null); glide({ cx: b.x, cy: b.y, u: Math.max(MIN_U, u / 2.6) }); }}>
-              <Circle cx={b.x} cy={b.y + px(1.5)} r={r + px(2)} fill="#0D0815" opacity={0.4} />
-              <Circle cx={b.x} cy={b.y} r={r} fill="#1A1220" opacity={allFound ? 0.7 : 0.92} />
-              <G transform={`rotate(-90 ${b.x} ${b.y})`}>
-                {[...shares].map(([c, n]) => {
-                  const len = (n / b.items.length) * circ;
-                  const seg = <Circle key={c} cx={b.x} cy={b.y} r={r} fill="none" stroke={c} strokeWidth={px(3.2)} strokeDasharray={`${Math.max(len - px(1), px(0.5))} ${circ}`} strokeDashoffset={-at} opacity={allFound ? 0.55 : 1} />;
-                  at += len;
-                  return seg;
-                })}
-              </G>
-              <SvgText x={b.x} y={b.y + px(4)} textAnchor="middle" fontFamily={font.black} fontWeight="900" fontSize={px(b.items.length > 99 ? 11 : 12)} fill={allFound ? 'rgba(255,255,255,0.6)' : '#FFFFFF'}>{b.items.length}</SvgText>
+            <G key={p0.cat + p0.id + b.items.length} onPress={() => { onSelect(null); glide({ cx: b.x, cy: b.y, u: Math.max(MIN_U, u / 2.6) }); }}>
+              <Rect x={b.x - r} y={b.y - r + px(1.5)} width={2 * r} height={2 * r} rx={r * 0.56} fill="#0D0815" opacity={0.45} />
+              <Rect x={b.x - r} y={b.y - r} width={2 * r} height={2 * r} rx={r * 0.56} fill={allFound ? '#2A1C35' : st0.color} stroke={allFound ? st0.color : '#1A1220'} strokeWidth={px(1.4)} opacity={allFound ? 0.85 : 1} />
+              <GlyphPaths glyph={GLYPHS[p0.spoiler ? 'lock' : st0.icon] ?? GLYPHS.bang} x={b.x} y={b.y} size={px(14.5)} stroke={allFound ? st0.color : '#1A1220'} width={2.3} />
+              <Rect x={b.x + r - cw / 2 - px(1)} y={b.y - r - px(6)} width={cw} height={px(13)} rx={px(6.5)} fill="#1A1220" stroke={st0.color} strokeWidth={px(1.2)} />
+              <SvgText x={b.x + r - px(1)} y={b.y - r + px(3.6)} textAnchor="middle" fontFamily={font.black} fontWeight="900" fontSize={px(9.5)} fill="#FFFFFF">{n}</SvgText>
             </G>
           );
         })}
