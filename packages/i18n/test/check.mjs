@@ -26,7 +26,7 @@ const strings = new Set([
   ...d.player.curiosities,
   ...d.sponsors.map((s) => s.line),
   ...d.meta.moments.map((m) => m.label),
-  ...d.poi.groups.flatMap((g) => [g.name, ...g.categories.flatMap((c) => [c.name, c.one])]),
+  ...d.poi.groups.flatMap((g) => [g.name, ...g.categories.flatMap((c) => [c.name, c.one, c.desc])]),
   // The game's own place names (exact points, from gta6map.io) are shown as they are, in both languages.
   ...d.poi.points.filter((p) => p.name && !p.mission && !p.exact).map((p) => p.name),
 ]);

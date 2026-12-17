@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: Leonida Companion API (simulated)
-  version: 0.6.0
+  version: 0.7.0
   description: >
     Contract for the simulated backend of Leonida Companion, a portfolio concept of an
     official-style companion app for GTA 6. Unofficial; not affiliated with Rockstar Games
@@ -183,7 +183,7 @@ components:
           type: array
           items:
             type: object
-            required: [id, name, one, icon, total, found]
+            required: [id, name, one, icon, total, found, desc]
             properties:
               id: { type: string }
               name: { type: string }
@@ -192,6 +192,7 @@ components:
               total: { type: integer, minimum: 1 }
               found: { type: integer, minimum: 0 }
               spoilers: { type: integer, minimum: 1, description: Points the spoiler shield hides }
+              desc: { type: string, description: "What this kind of place is, written by the app (not taken from gta6map.io)" }
     Area:
       type: object
       required: [name, region, x, y]

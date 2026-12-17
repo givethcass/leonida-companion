@@ -328,6 +328,7 @@ function PlaceCard({ p, label, k, region, found, fav, hiddenMission, copied, lin
         <span className="h-7 px-3 rounded-full inline-flex items-center text-xs font-extrabold" style={{ background: good ? 'rgb(95 211 160 / 0.18)' : 'rgb(255 173 54 / 0.18)', color: found ? '#5FD3A0' : p.status === 'current' ? '#FF8FB8' : '#FFAD36' }}>{status}</span>
         {hiddenMission && <span className="text-xs text-subtle">{t('El escudo anti-spoilers oculta su nombre.')}</span>}
       </div>
+      {k.cat.desc && <p className="text-[14px] leading-relaxed text-muted mt-3">{t(k.cat.desc)}</p>}
       <div className="flex gap-2 mt-4">
         {story
           ? <a href="#/historia/story" className={`${btn} flex-1 bg-amber text-on-amber border-amber hover:brightness-110`}>{t('Ver en Mi historia')}</a>

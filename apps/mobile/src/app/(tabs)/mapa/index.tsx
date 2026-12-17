@@ -319,6 +319,7 @@ function PlaceCard({ p, label, k, region, found, fav, hiddenMission, copied, sou
         </View>
         {hiddenMission && <Text style={st.groupSub}>{t('El escudo anti-spoilers oculta su nombre.')}</Text>}
       </View>
+      {k.cat.desc ? <Text style={st.desc}>{t(k.cat.desc)}</Text> : null}
       <View style={{ flexDirection: 'row', gap: 8 }}>
         {!story && <Act label={found ? t('Desmarcar') : t('Marcar encontrado')} icon="check" on={found} onPress={onFound} grow />}
         {story && <Act label={t('Ver en Mi historia')} icon="story" onPress={() => router.push('/historia?tab=story')} grow />}
@@ -445,6 +446,7 @@ const st = StyleSheet.create({
   section: { fontFamily: font.blackItalic, fontSize: 20, color: color.text, marginTop: 6 },
   region: { flexDirection: 'row', alignItems: 'center', gap: 10, paddingVertical: 11, paddingHorizontal: 12, borderRadius: 14, backgroundColor: 'rgba(255,255,255,0.04)' },
   note: { fontFamily: font.medium, fontSize: 11.5, lineHeight: 16, color: color.textSubtle, marginTop: 4 },
+  desc: { fontFamily: font.medium, fontSize: 13.5, lineHeight: 19, color: color.textMuted },
   placeName: { fontFamily: font.blackItalic, fontSize: 21, lineHeight: 24, letterSpacing: -0.4, color: color.text },
   close: { width: 34, height: 34, borderRadius: 17, backgroundColor: 'rgba(255,255,255,0.08)', alignItems: 'center', justifyContent: 'center' },
   status: { borderRadius: radius.pill, paddingHorizontal: 10, paddingVertical: 4 },

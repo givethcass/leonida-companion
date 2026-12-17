@@ -180,7 +180,7 @@ export function generate({ seed = SEED } = {}) {
 
   const characters = CHARACTERS.map((c) => ({ protagonist: false, ...c }));
   const poi = buildPois({ seed, missions, collectibles, completion, player });
-  const meta = { seed, launch: LAUNCH, now: DEMO_NOW, onlineDay: ONLINE_DAY, moments: DEMO_MOMENTS, counties: COUNTIES, contractVersion: '0.6.0' };
+  const meta = { seed, launch: LAUNCH, now: DEMO_NOW, onlineDay: ONLINE_DAY, moments: DEMO_MOMENTS, counties: COUNTIES, contractVersion: '0.7.0' };
   return {
     meta, player, chapters, missions, characters, sideLines, regions, places, collectibles, completion, trophies,
     vehicles, garage, properties, news, community, sponsors: SPONSORS, poi,

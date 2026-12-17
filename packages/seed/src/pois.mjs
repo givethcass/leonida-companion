@@ -2,6 +2,7 @@
 // positions and names, used with permission), plus the story missions on guessed spots of their region
 // (spots.mjs), with the demo player's progress. It uses its own random stream so adding points never changes the
 // rest of the seed.
+import { descOf } from './poi-desc.mjs';
 import { createRng } from './rng.mjs';
 import { REGIONS } from './world.mjs';
 import { POI_GROUPS, POI_CATEGORIES } from './poi.mjs';
@@ -94,7 +95,7 @@ export function buildPois({ seed, missions, collectibles, completion, player }) 
     ...g,
     categories: POI_CATEGORIES.filter((c) => c.group === g.id).map((c) => {
       const ps = points.filter((p) => p.cat === c.id);
-      return { id: c.id, name: c.name, one: c.one, icon: c.icon, total: ps.length, found: ps.filter((p) => p.found).length, ...(ps.some((p) => p.spoiler) && { spoilers: ps.filter((p) => p.spoiler).length }) };
+      return { id: c.id, name: c.name, one: c.one, icon: c.icon, desc: descOf(c), total: ps.length, found: ps.filter((p) => p.found).length, ...(ps.some((p) => p.spoiler) && { spoilers: ps.filter((p) => p.spoiler).length }) };
     }),
   }));
   // Where exact points come from: a point's page there is link + its id.

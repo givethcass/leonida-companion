@@ -62,7 +62,7 @@ export interface RegionDetail {
   missions: { done: number; total: number }; hours: number;
 }
 
-export interface PoiCategory { id: string; name: string; one: string; icon: string; total: number; found: number; spoilers?: number }
+export interface PoiCategory { id: string; name: string; one: string; icon: string; total: number; found: number; spoilers?: number; /** What this kind of place is (the app's own text). */ desc: string }
 export interface PoiGroup { id: string; name: string; color: string; categories: PoiCategory[] }
 export interface Poi {
   id: string; cat: string; region: RegionId; x: number; y: number; n: number; area: string; found: boolean;

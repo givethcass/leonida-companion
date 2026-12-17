@@ -27,7 +27,7 @@ apps/mobile             App Expo (iOS, Android y web): Inicio, Noticias, Mapa, H
 apps/web                Sitio de escritorio (React, Tailwind y three.js) con el mismo backend simulado
 scripts/demo            Selector Móvil/Tablet/Web que junta las dos apps en una sola demo
 site                    Caso de estudio en español (index.html) e inglés (en/), con sus capturas en img/
-contract/openapi.yaml   Contrato del backend simulado (v0.6.0)
+contract/openapi.yaml   Contrato del backend simulado (v0.7.0)
 packages/api            Backend simulado que corre dentro de la app
 packages/i18n           Español como fuente, catálogo en inglés
 packages/tokens         Tokens de diseño, dirección A "Atardecer en Leonida"
