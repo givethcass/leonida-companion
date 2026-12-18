@@ -40,7 +40,7 @@ const walk = (dir) => { for (const f of readdirSync(dir)) { const p = join(dir, 
 // Both apps: the Expo app (phone and tablet) and the desktop website.
 walk(new URL('../../../apps/mobile/src', import.meta.url).pathname);
 walk(new URL('../../../apps/web/src', import.meta.url).pathname);
-const SAME = new Set(['{a} h', '{a} {b}', '100%', 'Online', 'Focus']);
+const SAME = new Set(['{a} h', '{a} {b}', '100%', 'Online', 'Focus', 'Jason', 'Lucia']);
 const ui = new Set();
 for (const f of screens) {
   const src = readFileSync(f, 'utf8');

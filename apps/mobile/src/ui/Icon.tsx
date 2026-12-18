@@ -30,6 +30,12 @@ const shapes = {
   eyeOff: ['M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z', 'M4 4l16 16'],
   percent: ['M6 18L18 6', { cx: 7.5, cy: 7.5, r: 2.2 }, { cx: 16.5, cy: 16.5, r: 2.2 }],
   bolt: ['M13 3L5 13.5h6L10 21l8-10.5h-6z'],
+  warn: ['M12 4l9 16H3z', 'M12 10v4.5', 'M12 17.2v.3'],
+  split: ['M6 4v5a4 4 0 004 4h4a4 4 0 014 4v3', 'M18 4v5a4 4 0 01-4 4', 'M4 6l2-2 2 2', 'M16 6l2-2 2 2'],
+  bulb: ['M9 18h6M10 21h4', 'M12 3a6 6 0 00-3.6 10.8c.7.6 1.1 1.3 1.1 2.2h5c0-.9.4-1.6 1.1-2.2A6 6 0 0012 3z'],
+  gift: ['M4 10h16v4H4z', 'M5.5 14h13v6.5h-13z', 'M12 10v10.5', 'M12 10C10 6 7 6 7.5 8.2 8 10 12 10 12 10zM12 10c2-4 5-4 4.5-1.8C16 10 12 10 12 10z'],
+  link: ['M14 4h6v6', 'M20 4l-9 9', 'M18 14v5a1 1 0 01-1 1H5a1 1 0 01-1-1V7a1 1 0 011-1h5'],
+  noReturn: ['M5 12a7 7 0 1014 0 7 7 0 00-14 0z', 'M7 7l10 10'],
 } satisfies Record<string, (string | { cx: number; cy: number; r: number })[]>;
 
 export type IconName = keyof typeof shapes;

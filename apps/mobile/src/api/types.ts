@@ -4,8 +4,10 @@ export type PlaceType = 'shop' | 'safehouse' | 'landmark' | 'service';
 export type Protagonist = 'jason' | 'lucia' | 'duo';
 export interface Region { id: RegionId; name: string; county: string; kind: string; center: { x: number; y: number }; blurb: string; left?: number }
 export interface Place { id: string; region: RegionId; name: string; type: PlaceType; x: number; y: number }
-export interface Chapter { n: number; title: string; region: RegionId; focus: Protagonist; summary: string; trophy: string; missions: number }
-export interface Mission { id: string; chapter: number; order: number; title: string; who: Protagonist; region: RegionId; status: 'done' | 'current' | 'locked'; heist?: boolean; completedAt?: string; minutes?: number }
+export interface Source { name: string; url: string }
+export interface Chapter { n: number; title: string; region: RegionId; focus: Protagonist; summary: string; trophy: string; missions: number; unlocks: string[]; before: string[]; sources: Source[] }
+export interface Mission { id: string; chapter: number; order: number; title: string; who: Protagonist; region: RegionId; status: 'done' | 'current' | 'locked'; heist?: boolean; completedAt?: string; minutes?: number;
+  giver?: string; start?: string; about: string; tip?: string; reward?: string; missable?: string; choice?: string; noReturn?: string; note?: string }
 export interface Character { id: string; name: string; role: string; blurb: string; protagonist: boolean }
 export interface SideLine { id: string; contact: string; about: string; sf: boolean; missions?: number; done?: number; from?: number; only?: Protagonist; trophy?: string; status: 'done' | 'active' | 'locked' }
 export interface CollectibleProgress { id: string; name: string; total: number; found: number; estimated: boolean; perRegion: { region: RegionId; total: number; found: number }[] }

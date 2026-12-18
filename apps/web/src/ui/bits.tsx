@@ -117,6 +117,11 @@ const ICONS = {
   shield: 'M12 3 4.5 6v6c0 4.5 3.2 7.8 7.5 9 4.3-1.2 7.5-4.5 7.5-9V6L12 3Z', home: 'M4 11 12 4l8 7v9h-5v-6H9v6H4z',
   chat: 'M5 5.5h14a1 1 0 0 1 1 1V15a1 1 0 0 1-1 1h-8.5L6 19.5V16H5a1 1 0 0 1-1-1V6.5a1 1 0 0 1 1-1Z', camera: 'M4 8h3l1.5-2h7L17 8h3v11H4zm8 8.5a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7Z',
   close: 'M6 6l12 12M18 6 6 18', plus: 'M12 5v14M5 12h14', eyeOff: 'M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12ZM4 4l16 16',
+  warn: 'M12 4l9 16H3zM12 10v4.5M12 17.2v.3', split: 'M6 4v5a4 4 0 0 0 4 4h4a4 4 0 0 1 4 4v3M18 4v5a4 4 0 0 1-4 4M4 6l2-2 2 2M16 6l2-2 2 2',
+  bulb: 'M9 18h6m-5 3h4M12 3a6 6 0 0 0-3.6 10.8c.7.6 1.1 1.3 1.1 2.2h5c0-.9.4-1.6 1.1-2.2A6 6 0 0 0 12 3Z',
+  gift: 'M4 10h16v4H4zm1.5 4h13v6.5h-13zM12 10v10.5M12 10C10 6 7 6 7.5 8.2 8 10 12 10 12 10Zm0 0c2-4 5-4 4.5-1.8C16 10 12 10 12 10Z',
+  link: 'M14 4h6v6m0-6-9 9m7 1v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5', noReturn: 'M5 12a7 7 0 1 0 14 0 7 7 0 0 0-14 0Zm2-5 10 10',
+  search: 'M11 18a7 7 0 1 0 0-14 7 7 0 0 0 0 14Zm5-2 4 4', chev: 'M9 5l7 7-7 7',
 } as const;
 export type IconName = keyof typeof ICONS;
 export function Icon({ name, className = 'size-5', fill }: { name: IconName; className?: string; fill?: boolean }) {
