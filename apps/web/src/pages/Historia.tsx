@@ -1,7 +1,8 @@
 // Mi historia: the save at a glance, then six sections. The five real chapters with their missions behind a
 // spoiler shield, Jason and Lucia compared, side missions, the 100% checklist, trophies and the garage.
 // Game facts are real (chapters, missions, trophies, requirements); the progress is the demo save's.
-import { useState, type ReactNode } from 'react';
+import { useEffect, useState, type ReactNode } from 'react';
+import { createPortal } from 'react-dom';
 import {
   api, type Chapter, type Character, type Completion, type CompletionGroup, type CriminalProfile, type GarageEntry, type Mission, type Place, type Player,
   type Property, type Region, type SideLine, type Trophy, type TrophyGroup, type TrophyTier, type Vehicle,
@@ -131,8 +132,8 @@ function StorySection({ missions, trophies, shield, mission }: { missions: Missi
   const count = (f: Filter) => all.filter((m) => matches(m, f)).length;
   const chDone = (n: number) => missions.filter((m) => m.chapter === n && m.status === 'done').length;
   const hiddenCh = (c: Chapter) => shield && c.n > current;
-  // The before-you-go tips can name missions still ahead, so behind the shield they wait for a click.
-  const [showBefore, setShowBefore] = useState(false);
+  // The before-you-go tips can give away what comes next, so they stay locked and open in a sheet.
+  const [beforeOpen, setBeforeOpen] = useState(false);
   const trophy = trophies.find((x) => x.id === ch.trophy)!;
   const picked = missions.find((m) => m.id === sel)!;
   const pick = (m: Mission) => { setSel(m.id); history.replaceState(null, '', `#/historia/story/${m.id}`); };
@@ -203,12 +204,12 @@ function StorySection({ missions, trophies, shield, mission }: { missions: Missi
                 <div className="eyebrow text-[11px] text-subtle">{t('Lo que abre este capítulo')}</div>
                 <div className="flex flex-wrap gap-1.5 mt-3">{ch.unlocks.map((u) => <span key={u} className="inline-flex items-center gap-1.5 rounded-full bg-white/7 px-3 py-1.5 text-[13px] font-semibold"><span className="text-amber"><Icon name="plus" className="size-3.5" /></span>{t(u)}</span>)}</div>
               </div>
-              <div className="rounded-[22px] border border-amber/30 bg-amber/8 p-5">
-                <div className="flex items-center gap-2 font-extrabold"><span className="text-amber"><Icon name="warn" className="size-5" /></span>{t('Antes de cerrar el capítulo')}</div>
-                {shield && !showBefore && missions.some((m) => m.chapter === ch.n && m.status !== 'done') ? (
-                  <button onClick={() => setShowBefore(true)} className="mt-3 flex items-center gap-2 text-sm text-muted text-left"><span className="text-amber"><Icon name="eye" className="size-4" /></span><span>{t('Pueden nombrar misiones que aún no juegas.')} <b className="text-amber">{t('Ver avisos')}</b></span></button>
-                ) : <ul className="mt-3 space-y-2">{ch.before.map((b) => <li key={b} className="flex gap-2 text-sm text-muted leading-relaxed"><span className="text-amber">•</span>{t(b)}</li>)}</ul>}
-              </div>
+              <button onClick={() => setBeforeOpen(true)} className="w-full text-left rounded-[22px] border border-amber/30 bg-amber/8 hover:bg-amber/12 transition-colors p-5 flex items-center gap-4">
+                <span className="size-11 shrink-0 grid place-items-center rounded-2xl bg-amber/15 text-amber"><Icon name="lock" className="size-5" /></span>
+                <span className="flex-1"><span className="block font-extrabold">{t('Antes de cerrar el capítulo')}</span><span className="block text-sm text-muted mt-0.5">{t('{a} avisos · pueden adelantar lo que viene', { a: ch.before.length })}</span></span>
+                <span className="rounded-full bg-amber/15 text-amber font-extrabold text-sm px-3 py-1.5">{t('Ver')}</span>
+              </button>
+              <BeforeSheet chapter={ch} open={beforeOpen} onClose={() => setBeforeOpen(false)} />
             </>
           )}
           <div className="card p-5 flex items-center gap-4">
@@ -269,6 +270,42 @@ function StorySection({ missions, trophies, shield, mission }: { missions: Missi
       </div>
       <Note>{t('Las misiones no se pueden repetir. Algunas piden ahorro familiar: por ejemplo, $15,000 antes de ir a Vice City.')}</Note>
     </>
+  );
+}
+
+// The chapter's before-you-go tips in a sheet that slides up from the bottom; Esc, the backdrop or the button close it.
+function BeforeSheet({ chapter, open, onClose }: { chapter: Chapter; open: boolean; onClose: () => void }) {
+  const { t } = useApp();
+  const [mounted, setMounted] = useState(open);
+  const [up, setUp] = useState(false);
+  useEffect(() => {
+    if (open) { setMounted(true); const r = requestAnimationFrame(() => requestAnimationFrame(() => setUp(true))); return () => cancelAnimationFrame(r); }
+    setUp(false); const id = setTimeout(() => setMounted(false), 260); return () => clearTimeout(id);
+  }, [open]);
+  useEffect(() => {
+    if (!open) return;
+    const key = (e: KeyboardEvent) => { if (e.key === 'Escape') onClose(); };
+    window.addEventListener('keydown', key); return () => window.removeEventListener('keydown', key);
+  }, [open, onClose]);
+  if (!mounted) return null;
+  return createPortal(
+    <div className="fixed inset-0 z-[100]" role="dialog" aria-modal="true" aria-label={t('Antes de cerrar el capítulo')}>
+      <div onClick={onClose} className={`absolute inset-0 bg-black/60 backdrop-blur-sm transition-opacity duration-300 ${up ? 'opacity-100' : 'opacity-0'}`} />
+      <div className={`absolute bottom-0 inset-x-0 mx-auto w-full max-w-[640px] rounded-t-[28px] border border-b-0 border-white/10 bg-[#22162E] px-7 pt-3 pb-7 shadow-2xl transition-transform duration-300 ease-out ${up ? 'translate-y-0' : 'translate-y-full'}`}>
+        <div className="mx-auto h-1.5 w-10 rounded-full bg-white/25" />
+        <div className="mt-4 flex items-center gap-3">
+          <span className="size-11 grid place-items-center rounded-2xl bg-amber/15 text-amber"><Icon name="warn" className="size-5" /></span>
+          <div><div className="eyebrow text-[11px] text-subtle">{t('Capítulo {a}', { a: chapter.n })} · {chapter.title}</div><div className="display text-[26px] leading-tight">{t('Antes de cerrar el capítulo')}</div></div>
+        </div>
+        <ol className="mt-5 space-y-2.5 max-h-[55vh] overflow-auto">
+          {chapter.before.map((b, i) => (
+            <li key={b} className="flex gap-3 rounded-2xl bg-white/5 p-4 leading-relaxed"><span className="size-6 shrink-0 grid place-items-center rounded-full bg-amber text-[12px] font-black text-[#1a1020]">{i + 1}</span><span>{t(b)}</span></li>
+          ))}
+        </ol>
+        <button onClick={onClose} autoFocus className="mt-5 w-full rounded-full bg-amber py-3.5 font-extrabold text-[#1a1020]">{t('Entendido')}</button>
+      </div>
+    </div>,
+    document.body,
   );
 }
 

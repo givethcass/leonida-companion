@@ -111,7 +111,7 @@ export const ui = {
   'Punto sin retorno': 'Point of no return', 'Se puede perder': 'Missable', 'Decisión': 'Choice', 'Consejo': 'Tip', 'Recompensa': 'Reward', 'Ojo:': 'Heads-up:',
   'Anterior': 'Previous', 'Siguiente': 'Next', 'Golpes': 'Heists', 'Decisiones': 'Choices', 'Perdibles': 'Missables',
   'Elige un capítulo': 'Pick a chapter', 'Hechas': 'Done', 'Lo que abre este capítulo': 'What this chapter opens up', 'Antes de cerrar el capítulo': 'Before the chapter closes',
-  'Ninguna misión de este capítulo cumple el filtro.': 'No mission in this chapter matches the filter.', 'Tu siguiente misión': 'Your next mission', 'Pueden nombrar misiones que aún no juegas.': 'They may name missions you haven\'t played yet.', 'Ver avisos': 'Show tips', 'Ver la ficha': 'See the guide',
+  'Ninguna misión de este capítulo cumple el filtro.': 'No mission in this chapter matches the filter.', 'Tu siguiente misión': 'Your next mission', '{a} avisos · pueden adelantar lo que viene': '{a} tips · they may give away what comes next', 'Toca para ver los avisos': 'Tap to see the tips', 'Entendido': 'Got it', 'Ver': 'View', 'Ver la ficha': 'See the guide',
   'De {a}': 'From {a}', 'Fuentes de esta guía': 'Sources for this guide',
   'Escrita con nuestras palabras a partir de estas guías. Donde no coinciden, la ficha lo dice.': 'Written in our own words from these guides. Where they disagree, the card says so.',
   'Buscar misión o personaje': 'Search a mission or character',

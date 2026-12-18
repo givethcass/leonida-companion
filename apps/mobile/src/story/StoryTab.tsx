@@ -2,8 +2,9 @@
 // before it closes, and its missions with filters (who plays, heists, choices, missables). Each mission opens
 // its guide card. Behind the spoiler shield, anything the player hasn't reached stays hidden.
 import { router } from 'expo-router';
-import { useState } from 'react';
-import { Linking, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { useEffect, useRef, useState } from 'react';
+import { Animated, Easing, Linking, Modal, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import type { Chapter, Mission, Trophy } from '@/api/types';
 import { useLang } from '@/lib/lang';
 import { Reveal } from '@/ui/fx';
@@ -36,9 +37,8 @@ export function StoryTab({ chapters, missions, trophies, shield }: { chapters: C
   const ms = all.filter((m) => matches(m, filter));
   const done = all.filter((m) => m.status === 'done').length;
   const hidden = shield && c.n > currentChapter;
-  // The before-you-go tips can name missions still ahead, so behind the shield they wait for a tap.
-  const [showBefore, setShowBefore] = useState(false);
-  const guardBefore = shield && done < all.length && !showBefore;
+  // The before-you-go tips can give away what comes next, so they stay locked and open in a sheet.
+  const [beforeOpen, setBeforeOpen] = useState(false);
   const trophy = trophies.find((x) => x.id === c.trophy)!;
   const count = (f: MissionFilter) => all.filter((m) => matches(m, f)).length;
 
@@ -96,23 +96,15 @@ export function StoryTab({ chapters, missions, trophies, shield }: { chapters: C
                   {c.unlocks.map((u) => <View key={u} style={st.unlock}><Icon name="plus" size={12} color={color.primary} /><Text style={st.unlockText}>{t(u)}</Text></View>)}
                 </View>
               </View>
-              <View style={st.before}>
-                <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
-                  <Icon name="warn" size={16} color={color.action} />
-                  <Text style={[bits.rowTitle, { flex: 1 }]}>{t('Antes de cerrar el capítulo')}</Text>
+              <Pressable onPress={() => setBeforeOpen(true)} accessibilityRole="button" accessibilityLabel={`${t('Antes de cerrar el capítulo')}. ${t('Toca para ver los avisos')}`} style={({ pressed }) => [st.before, pressed && { opacity: 0.85 }]}>
+                <View style={st.lock}><Icon name="lock" size={18} color={color.action} /></View>
+                <View style={{ flex: 1, gap: 2 }}>
+                  <Text style={bits.rowTitle}>{t('Antes de cerrar el capítulo')}</Text>
+                  <Text style={[bits.note, { color: color.textMuted }]}>{t('{a} avisos · pueden adelantar lo que viene', { a: c.before.length })}</Text>
                 </View>
-                {guardBefore ? (
-                  <Pressable onPress={() => setShowBefore(true)} accessibilityRole="button" style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
-                    <Icon name="eye" size={15} color={color.action} />
-                    <Text style={[bits.note, { flex: 1, color: color.textMuted }]}>{t('Pueden nombrar misiones que aún no juegas.')} <Text style={{ color: color.action, fontFamily: font.extrabold }}>{t('Ver avisos')}</Text></Text>
-                  </Pressable>
-                ) : c.before.map((b) => (
-                  <View key={b} style={{ flexDirection: 'row', gap: 8 }}>
-                    <Text style={[bits.note, { color: color.action }]}>•</Text>
-                    <Text style={[bits.note, { flex: 1, color: color.textMuted }]}>{t(b)}</Text>
-                  </View>
-                ))}
-              </View>
+                <Text style={st.open}>{t('Ver')}</Text>
+              </Pressable>
+              <BeforeSheet chapter={c} open={beforeOpen} onClose={() => setBeforeOpen(false)} />
             </>
           )}
 
@@ -139,6 +131,46 @@ export function StoryTab({ chapters, missions, trophies, shield }: { chapters: C
 }
 
 /** The mission you're on, with the one line of advice that matters most. */
+// The chapter's before-you-go tips in a sheet that slides up from the bottom; tap outside or the button to close.
+function BeforeSheet({ chapter, open, onClose }: { chapter: Chapter; open: boolean; onClose: () => void }) {
+  const { t } = useLang();
+  const insets = useSafeAreaInsets();
+  const [shown, setShown] = useState(open);
+  const anim = useRef(new Animated.Value(0)).current;
+  useEffect(() => {
+    if (open) setShown(true);
+    Animated.timing(anim, { toValue: open ? 1 : 0, duration: open ? 280 : 200, easing: open ? Easing.out(Easing.cubic) : Easing.in(Easing.cubic), useNativeDriver: true })
+      .start(({ finished }) => { if (finished && !open) setShown(false); });
+  }, [open, anim]);
+  if (!shown) return null;
+  return (
+    <Modal transparent visible animationType="none" onRequestClose={onClose} statusBarTranslucent>
+      <Animated.View style={[StyleSheet.absoluteFill, st.scrim, { opacity: anim }]}>
+        <Pressable style={StyleSheet.absoluteFill} onPress={onClose} accessibilityLabel={t('Cerrar')} />
+      </Animated.View>
+      <Animated.View style={[st.sheet, { paddingBottom: 20 + insets.bottom, transform: [{ translateY: anim.interpolate({ inputRange: [0, 1], outputRange: [600, 0] }) }] }]} accessibilityViewIsModal>
+        <View style={st.grab} />
+        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
+          <View style={st.lock}><Icon name="warn" size={18} color={color.action} /></View>
+          <View style={{ flex: 1 }}>
+            <Text style={bits.overline}>{t('Capítulo {a}', { a: chapter.n })} · {chapter.title}</Text>
+            <Text style={st.sheetTitle}>{t('Antes de cerrar el capítulo')}</Text>
+          </View>
+        </View>
+        <ScrollView style={{ maxHeight: 420 }} contentContainerStyle={{ gap: 10, paddingVertical: 4 }}>
+          {chapter.before.map((b, i) => (
+            <View key={b} style={st.tip}>
+              <Text style={st.tipN}>{i + 1}</Text>
+              <Text style={[bits.note, { flex: 1, color: color.text, fontSize: 14, lineHeight: 20 }]}>{t(b)}</Text>
+            </View>
+          ))}
+        </ScrollView>
+        <Pressable onPress={onClose} accessibilityRole="button" style={st.done}><Text style={st.doneText}>{t('Entendido')}</Text></Pressable>
+      </Animated.View>
+    </Modal>
+  );
+}
+
 function NextMission({ m, chapter, shield }: { m: Mission; chapter: Chapter; shield: boolean }) {
   const { t } = useLang();
   return (
@@ -270,7 +302,17 @@ const st = StyleSheet.create({
   statValue: { fontFamily: font.black, fontSize: 17, color: color.text, fontVariant: ['tabular-nums'] },
   unlock: { flexDirection: 'row', alignItems: 'center', gap: 5, paddingHorizontal: 9, paddingVertical: 5, borderRadius: 999, backgroundColor: 'rgba(255,255,255,0.07)' },
   unlockText: { fontFamily: font.semibold, fontSize: 12, color: color.text },
-  before: { gap: 6, padding: 12, borderRadius: 14, backgroundColor: 'rgba(255,173,54,0.08)', borderWidth: 1, borderColor: 'rgba(255,173,54,0.25)' },
+  before: { flexDirection: 'row', alignItems: 'center', gap: 12, padding: 12, borderRadius: 14, backgroundColor: 'rgba(255,173,54,0.08)', borderWidth: 1, borderColor: 'rgba(255,173,54,0.25)' },
+  lock: { width: 38, height: 38, borderRadius: 12, alignItems: 'center', justifyContent: 'center', backgroundColor: 'rgba(255,173,54,0.16)' },
+  open: { fontFamily: font.extrabold, fontSize: 13, color: color.action, paddingHorizontal: 12, paddingVertical: 7, borderRadius: 999, backgroundColor: 'rgba(255,173,54,0.14)', overflow: 'hidden' },
+  scrim: { backgroundColor: 'rgba(6,3,12,0.62)' },
+  sheet: { position: 'absolute', left: 0, right: 0, bottom: 0, alignSelf: 'center', width: '100%', maxWidth: 620, marginHorizontal: 'auto', gap: 14, paddingHorizontal: 20, paddingTop: 10, borderTopLeftRadius: 28, borderTopRightRadius: 28, backgroundColor: '#22162E', borderWidth: 1, borderBottomWidth: 0, borderColor: 'rgba(255,255,255,0.1)' },
+  grab: { alignSelf: 'center', width: 40, height: 5, borderRadius: 3, backgroundColor: 'rgba(255,255,255,0.25)', marginBottom: 2 },
+  sheetTitle: { fontFamily: font.blackItalic, fontSize: 22, letterSpacing: -0.3, color: color.text },
+  tip: { flexDirection: 'row', gap: 12, padding: 12, borderRadius: 14, backgroundColor: 'rgba(255,255,255,0.05)' },
+  tipN: { width: 22, height: 22, borderRadius: 11, textAlign: 'center', lineHeight: 22, fontFamily: font.black, fontSize: 12, color: color.onAction, backgroundColor: color.action, overflow: 'hidden' },
+  done: { alignItems: 'center', paddingVertical: 14, borderRadius: 999, backgroundColor: color.action },
+  doneText: { fontFamily: font.extrabold, fontSize: 15, color: color.onAction },
   filter: { flexDirection: 'row', alignItems: 'center', gap: 5, height: 32, paddingHorizontal: 11, borderRadius: 999, backgroundColor: 'rgba(255,255,255,0.08)' },
   filterOn: { backgroundColor: color.action },
   filterText: { fontFamily: font.bold, fontSize: 12.5, color: color.textMuted },
