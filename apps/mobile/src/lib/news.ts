@@ -16,7 +16,9 @@ const BY_ID: Record<string, SceneName> = {
   'leonida-abre-sus-puertas': 'sunset', 'guarda-tu-efectivo': 'leonida-keys', 'usa-el-modo-focus': 'mount-kalaga',
   'el-dia-dura-mas': 'port-gellhorn', 'viaje-rapido-sin-mapa': 'grassrivers', 'robos-con-plan': 'vice-city',
   'autos-robados-sin-dolor': 'ambrosia', 'baja-el-calor-policial': 'vice-city', 'reto-de-la-comunidad-flamencos': 'leonida-keys',
-  'ocho-nominaciones-en-the-game-awards': 'online', 'parche-1-003': 'ambrosia', 'online-llega-el-14-de-abril': 'online',
+  'nueve-nominaciones-en-the-game-awards': 'online', 'parche-1-003': 'ambrosia',
+  'record-en-el-primer-dia': 'vice-city', 'parche-1-002-002': 'port-gellhorn', 'parche-1-003-001': 'grassrivers',
+  'juego-del-ano-en-the-game-awards': 'sunset', 'concurso-de-fotos-hora-dorada': 'leonida-keys', 'pc-y-online-todavia-sin-fecha': 'online', 'online-llega-el-14-de-abril': 'online',
 };
 const BY_KIND: Record<NewsKind, SceneName> = { launch: 'sunset', patch: 'ambrosia', guide: 'mount-kalaga', 'known-issue': 'port-gellhorn', event: 'leonida-keys', online: 'online' };
 export const newsScene = (n: NewsItem): SceneName => BY_ID[n.id] ?? BY_KIND[n.kind];

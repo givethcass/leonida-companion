@@ -55,7 +55,7 @@ export const CHALLENGES = [
   { id: 'deep-breath', title: tr('Respira hondo', 'Deep breath'), goal: 3, unit: tr('lugares de meditación', 'meditation spots'), done: 1, players: 96300 },
   { id: 'golden-gun', title: tr('Pulso de oro', 'Golden aim'), goal: 3, unit: tr('oros en el campo de tiro', 'shooting range golds'), done: 3, players: 121700 },
 ];
-export const CHALLENGE_ENDS = '2026-12-07T23:59:00-06:00';
+export const CHALLENGE_ENDS = '2026-12-24T23:59:00-06:00';
 
 export const CREATORS = [
   { id: 'map-maven', name: 'MapMaven', focus: tr('Rutas de coleccionables', 'Collectible routes'), followers: 412000, scene: 'mount-kalaga',

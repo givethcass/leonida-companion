@@ -11,7 +11,7 @@ GTA 6 salió el 19 nov 2026 solo con modo historia, así que la app gira en torn
 | Pestaña | Contenido |
 | --- | --- |
 | Inicio | Misión actual, Jason y Lucia, trofeos, qué falta por región, noticias y guías de inicio |
-| Noticias | Lanzamiento, parche 1.003, guías, retos de la comunidad, avance de Online (hipotético) |
+| Noticias | Lanzamiento y ventas, parches hasta 1.003.001, The Game Awards, guías, retos y concurso de la comunidad, avance de Online (hipotético) |
 | Mapa | El mapa del juego (reconstrucción de gtadb.org) con sus 5,712 ubicaciones reales de gta6map.io en 111 categorías, para marcar lo encontrado; 6 regiones con sus condados |
 | Mi historia | 5 capítulos y 91 misiones con escudo anti-spoilers, Jason vs Lucia, secundarias, 100%, 55 trofeos, garaje y propiedades |
 | Comunidad | Online "próximamente", reto semanal, fotos, Cara a cara, creadores y patrocinio |
