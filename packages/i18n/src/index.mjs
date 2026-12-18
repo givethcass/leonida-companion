@@ -5,8 +5,10 @@ const all = { ...exact, ...ui };
 const compiled = [...templates, ...Object.entries(ui).filter(([k]) => k.includes('{'))].map(([es, en]) => {
   const names = [...es.matchAll(/\{(\w)\}/g)].map((m) => m[1]);
   const re = new RegExp('^' + es.replace(/[.*+?^$()|[\]\\]/g, '\\$&').replace(/\\?\{(\w)\\?\}/g, '(.+?)') + '$');
-  return { re, names, en };
-});
+  return { re, names, en, fixed: es.replace(/\{\w\}/g, '').length };
+})
+  // The most specific template wins: '{a} de {b} misiones' before '{a} misiones'.
+  .sort((x, y) => y.fixed - x.fixed);
 
 // Translates Spanish source text. Returns the input unchanged for 'es' or proper nouns.
 export function t(text, lang = 'es', vars) {
