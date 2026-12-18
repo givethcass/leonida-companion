@@ -4,6 +4,7 @@ import { useState } from 'react';
 import { api, type Home, type Mission, type NewsItem, type Region } from '../lib/api';
 import { useApp } from '../lib/app';
 import { ART, NEWS_KIND, newsArt, REGION_COLOR } from '../lib/content';
+import { FEEDBACK_URL } from '../lib/feedback';
 import { ago, money } from '../lib/format';
 import { Button, CountUp, Icon, Pill, Reveal, Ring, SectionHead, SponsorAd } from '../ui/bits';
 import { HeroScene } from '../ui/HeroScene';
@@ -130,6 +131,16 @@ export function Inicio() {
         )}
 
         <Reveal as="section"><OnlineBanner live={online.live} /></Reveal>
+        <Reveal as="section">
+          <a href={FEEDBACK_URL} target="_blank" rel="noopener" className="lift group flex items-center gap-6 p-7 rounded-[22px] bg-amber/10 border border-amber/35 hover:border-amber/70">
+            <span className="size-12 grid place-items-center rounded-2xl bg-amber/15 text-amber shrink-0"><Icon name="chat" /></span>
+            <span className="flex-1">
+              <span className="display text-[26px] leading-[1.05] block">{t('¿Qué te parece la app?')}</span>
+              <span className="text-muted text-[15px] mt-1.5 block">{t('Encuesta de 1 minuto: 3 preguntas, en español o inglés.')}</span>
+            </span>
+            <span className="inline-flex items-center gap-2 font-extrabold text-amber">{t('Danos tu opinión')}<Icon name="link" className="size-4" /></span>
+          </a>
+        </Reveal>
         <Reveal><SponsorAd sponsor={home.sponsor} /></Reveal>
       </div>
     </>

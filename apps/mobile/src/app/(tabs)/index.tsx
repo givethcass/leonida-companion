@@ -2,11 +2,12 @@
 // starter guides, Online and a sponsor. The hero is the sunset scene, edge to edge.
 import { router } from 'expo-router';
 import { useId } from 'react';
-import { StyleSheet, Text, View } from 'react-native';
+import { Linking, StyleSheet, Text, View } from 'react-native';
 import Svg, { Defs, LinearGradient, Path, Rect, Stop } from 'react-native-svg';
 import { api } from '@/api/client';
 import type { Home, Mission, NewsItem, Region } from '@/api/types';
 import { useClock } from '@/lib/clock';
+import { FEEDBACK_URL } from '@/lib/feedback';
 import { ago, money } from '@/lib/format';
 import { useT } from '@/lib/lang';
 import { NEWS_KIND, newsScene } from '@/lib/news';
@@ -141,6 +142,17 @@ export default function HomeScreen() {
         </Tap>
       </Reveal>
 
+      <Reveal delay={730}>
+        <Tap onPress={() => Linking.openURL(FEEDBACK_URL)} label={t('Danos tu opinión')} style={st.feedback}>
+          <View style={st.feedbackIcon}><Icon name="chat" size={18} color={color.primary} /></View>
+          <View style={{ flex: 1, gap: 2 }}>
+            <Text style={st.feedbackTitle}>{t('¿Qué te parece la app?')}</Text>
+            <Text style={st.guideBody}>{t('Encuesta de 1 minuto: 3 preguntas, en español o inglés.')}</Text>
+          </View>
+          <Icon name="link" size={16} color={color.primary} />
+        </Tap>
+      </Reveal>
+
       <Reveal delay={760}>
         <SponsorAd sponsor={home.sponsor} />
       </Reveal>
@@ -214,6 +226,9 @@ const st = StyleSheet.create({
   ago: { fontFamily: font.bold, fontSize: 11.5, color: color.textSubtle },
   guide: { width: 200, minHeight: 138, gap: 6, padding: 14, borderRadius: 18, backgroundColor: 'rgba(95,211,160,0.08)', borderWidth: 1, borderColor: 'rgba(95,211,160,0.3)' },
   guideIcon: { width: 30, height: 30, borderRadius: 10, alignItems: 'center', justifyContent: 'center', backgroundColor: 'rgba(95,211,160,0.16)' },
+  feedback: { flexDirection: 'row', alignItems: 'center', gap: 12, padding: 16, borderRadius: 18, backgroundColor: 'rgba(255,173,54,0.10)', borderWidth: 1, borderColor: 'rgba(255,173,54,0.38)' },
+  feedbackIcon: { width: 38, height: 38, borderRadius: 12, alignItems: 'center', justifyContent: 'center', backgroundColor: 'rgba(255,173,54,0.16)' },
+  feedbackTitle: { fontFamily: font.blackItalic, fontSize: 18, lineHeight: 21, letterSpacing: -0.3, color: color.text },
   guideTitle: { fontFamily: font.blackItalic, fontSize: 17, lineHeight: 19, letterSpacing: -0.3, color: color.text },
   guideBody: { fontFamily: font.medium, fontSize: 12.5, lineHeight: 17, color: color.textMuted },
 });

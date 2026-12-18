@@ -137,6 +137,11 @@ const html = `<!doctype html>
   #desk ol { margin: 10px 0 0; padding-left: 20px; color: #dccfe3; }
   #desk li { margin: 4px 0; }
   #desk .url { display: inline-block; margin-top: 14px; color: #ffad36; font-weight: 700; word-break: break-all; text-decoration: none; }
+  #desk .fb { display: block; margin-top: 22px; padding: 14px 16px; border-radius: 16px; background: rgb(255 173 54 / 0.12); border: 1px solid rgb(255 173 54 / 0.35); color: #fff; text-decoration: none; }
+  #desk .fb b { display: block; color: #ffad36; font-size: 15px; }
+  #desk .fb span { display: block; margin-top: 2px; color: #dccfe3; font-size: 13px; }
+  #desk .fb:hover { background: rgb(255 173 54 / 0.2); }
+  #desk .fb:focus-visible { outline: 2px solid #ffad36; outline-offset: 2px; }
   #desk .note { margin-top: 22px; color: #8f7f9b; font-size: 12px; }
   #desk .head { display: flex; align-items: center; justify-content: space-between; }
   #desk .lang { display: inline-flex; padding: 3px; border-radius: 999px; background: rgb(255 255 255 / 0.08); border: 1px solid rgb(255 255 255 / 0.14); }
@@ -172,12 +177,13 @@ const html = `<!doctype html>
     var TEXT = {
       es: { tag: 'Concepto no oficial · prototipo de app', lead: 'Ábrela en tu teléfono', scan: 'Escanea el código con la cámara.',
         steps: ['En iPhone: Compartir → Añadir a pantalla de inicio.', 'En Android: menú ⋮ → Instalar app.', 'Ábrela desde su ícono: se ve a pantalla completa, sin el navegador.'],
-        here: 'Abre esta misma dirección en tu teléfono.', note: 'Datos simulados. No está afiliada a Rockstar Games ni a Take-Two Interactive.' },
+        here: 'Abre esta misma dirección en tu teléfono.', fb: 'Danos tu opinión →', fbSub: 'Encuesta de 1 minuto: 3 preguntas.', note: 'Datos simulados. No está afiliada a Rockstar Games ni a Take-Two Interactive.' },
       en: { tag: 'Unofficial concept · app prototype', lead: 'Open it on your phone', scan: 'Scan the code with your camera.',
         steps: ['On iPhone: Share → Add to Home Screen.', 'On Android: menu ⋮ → Install app.', 'Open it from its icon: full screen, no browser.'],
-        here: 'Open this same address on your phone.', note: 'Simulated data. Not affiliated with Rockstar Games or Take-Two Interactive.' },
+        here: 'Open this same address on your phone.', fb: 'Give feedback →', fbSub: '1-minute survey: 3 questions.', note: 'Simulated data. Not affiliated with Rockstar Games or Take-Two Interactive.' },
     };
     var url = location.origin + window.__LEONIDA_BASE + '/';
+    var FEEDBACK = 'https://forms.gle/78dcjuo2ukTxJtd6A'; // keep in step with src/lib/feedback.ts
     var qr = null;
     // The switch at the top changes the language of the panel and of the app (lib/lang.tsx listens for the event).
     function setLang(l) {
@@ -197,6 +203,7 @@ const html = `<!doctype html>
              : '<p class="lead">' + t.lead + '</p><p class="tag">' + t.here + '</p>') +
         '<ol>' + t.steps.map(function (s) { return '<li>' + s + '</li>'; }).join('') + '</ol>' +
         (top ? '<a class="url" href="' + url + '">' + url.replace(/^https?:\\/\\//, '') + '</a>' : '') +
+        '<a class="fb" href="' + FEEDBACK + '" target="_blank" rel="noopener"><b>' + t.fb + '</b><span>' + t.fbSub + '</span></a>' +
         '<p class="note">' + t.note + '</p>';
     }
     function loadQr() {

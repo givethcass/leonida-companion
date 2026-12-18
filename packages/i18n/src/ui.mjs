@@ -1,6 +1,8 @@
 // English for screen text. Keys are the Spanish text.
 export const ui = {
   'Inicio': 'Home', 'Noticias': 'News', 'Mapa': 'Map', 'Historia': 'Story', 'Mi historia': 'My story', 'Comunidad': 'Social',
+  'Danos tu opinión': 'Give feedback', '¿Qué te parece la app?': 'What do you think of the app?',
+  'Encuesta de 1 minuto: 3 preguntas, en español o inglés.': '1-minute survey: 3 questions, in English or Spanish.',
   'Sigue donde te quedaste': 'Pick up where you left off', 'Abrir el mapa': 'Open the map', 'Ver todo': 'See all',
   'Capítulo {a}': 'Chapter {a}', 'Cap. {a}': 'Ch. {a}', 'Misión actual': 'Current mission', 'Misiones': 'Missions',
   'Completada': 'Completed', 'En curso': 'In progress', 'Bloqueada': 'Locked', 'Oro': 'Gold', 'Plata': 'Silver', 'Bronce': 'Bronze',
