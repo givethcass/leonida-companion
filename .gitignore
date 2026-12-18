@@ -10,3 +10,8 @@ dist-portable/
 dist-demo/
 _site/
 design/canvas/dist/
+tools/map/data
+tools/map/node_modules/
+dist-app/
+dist-app-raw/
+apps/mobile/public/tiles/

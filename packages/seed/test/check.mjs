@@ -46,13 +46,50 @@ validateAll('vehicles', 'Vehicle', data.vehicles);
 validateAll('garage entries', 'GarageEntry', data.garage);
 validateAll('properties', 'Property', data.properties);
 validateAll('news items', 'NewsItem', data.news);
+validateAll('chapters', 'Chapter', data.chapters);
+validateAll('characters', 'Character', data.characters);
+validateAll('side lines', 'SideLine', data.sideLines);
+validateAll('completion items', 'CompletionItem', data.completion);
+validateAll('trophies', 'Trophy', data.trophies);
+validateAll('photos', 'Photo', data.community.photos);
+validateAll('challenges', 'Challenge', data.community.challenges);
+validateAll('creators', 'Creator', data.community.creators);
 
-// 4. Demo story
 const ids = (list, key = 'id') => new Set(list.map((x) => x[key]));
+
+// 4. The released game's content (see the report: GamesRadar, Red Bull, PowerPyx, Push Square)
+const count = (list, key) => list.reduce((m, x) => ({ ...m, [x[key]]: (m[x[key]] ?? 0) + 1 }), {});
+check('story is a prologue and 5 chapters with 91 missions (22, 11, 26, 25, 7)', () => {
+  assert.equal(data.chapters.length, 5);
+  assert.deepEqual(Object.values(count(data.missions, 'chapter')), [22, 11, 26, 25, 7]);
+  assert.equal(data.missions[0].title, 'Prologue');
+  for (const c of data.chapters) assert.equal(c.missions, data.missions.filter((m) => m.chapter === c.n).length);
+});
+check('the four big heists are marked', () => {
+  assert.deepEqual(data.missions.filter((m) => m.heist).map((m) => m.title), ['Sinfrontera National Bank', 'The Cartel Heist', 'Fully Catered', 'VCIA Takedown']);
+});
+check('55 trophies: 1 platinum, 2 gold, 6 silver, 46 bronze', () => {
+  assert.deepEqual(count(data.trophies, 'tier'), { platinum: 1, gold: 2, silver: 6, bronze: 46 });
+  assert.equal(ids(data.trophies).size, 55);
+});
+check('chapters and side lines point at real trophies', () => {
+  const trophyIds = ids(data.trophies);
+  for (const c of data.chapters) assert.ok(trophyIds.has(c.trophy), c.trophy);
+  for (const l of data.sideLines) if (l.trophy) assert.ok(trophyIds.has(l.trophy), l.trophy);
+});
+check('Strangers & Freaks has 8 lines', () => assert.equal(data.sideLines.filter((l) => l.sf).length, 8));
+check('100% has 35 requirements', () => assert.equal(data.completion.length, 35));
+check('collectible totals are the real ones', () => {
+  const totals = Object.fromEntries(data.collectibles.map((c) => [c.id, c.total]));
+  assert.deepEqual(totals, { cards: 480, flamingos: 125, wainK: 108, hoops: 100, underwater: 33, magazines: 34, meditation: 18 });
+});
+
+// 5. Demo story
 const placeIds = ids(data.places);
 const now = Date.parse(DEMO_NOW);
-check('story is at 68% with exactly one current mission', () => {
+check('story is at 68% with exactly one current mission, Lawyer Up', () => {
   assert.equal(data.player.storyPercent, 68);
+  assert.equal(data.missions.find((m) => m.status === 'current').title, 'Lawyer Up');
   assert.equal(data.missions.filter((m) => m.status === 'current').length, 1);
   assert.equal(data.player.currentMissionId, data.missions.find((m) => m.status === 'current').id);
 });
@@ -62,7 +99,7 @@ check('missions finish in order and before the demo clock', () => {
   for (const m of done) assert.ok(Date.parse(m.completedAt) < now, m.id);
 });
 check('ids are unique', () => {
-  for (const [name, list] of Object.entries({ places: data.places, missions: data.missions, vehicles: data.vehicles, news: data.news })) {
+  for (const [name, list] of Object.entries({ places: data.places, missions: data.missions, vehicles: data.vehicles, news: data.news, trophies: data.trophies, completion: data.completion, properties: data.properties })) {
     assert.equal(ids(list).size, list.length, name);
   }
 });
@@ -91,9 +128,17 @@ check('Online news only appears after the demo clock reaches it', () => {
   assert.ok(online.length > 0);
   for (const n of online) assert.ok(Date.parse(n.publishedAt) > now && Date.parse(n.publishedAt) <= Date.parse(ONLINE_DAY));
 });
-check('owned properties have earnings, unowned do not', () => {
-  for (const p of data.properties) assert.equal('earnedToDate' in p, p.owned, p.id);
+check('story trophies are earned exactly when their chapter is finished', () => {
+  for (const c of data.chapters) {
+    const finished = data.missions.filter((m) => m.chapter === c.n).every((m) => m.status === 'done');
+    assert.equal(Boolean(data.trophies.find((t) => t.id === c.trophy).earnedAt), finished, c.trophy);
+  }
+  assert.equal(data.player.trophies.earned, data.trophies.filter((t) => t.earnedAt).length);
 });
+check('completion progress stays within the game', () => {
+  for (const c of data.completion) if (c.total) assert.ok(c.done <= c.total && c.required <= c.total, c.id);
+});
+check('8 garages for Little Boxes', () => assert.equal(data.properties.filter((p) => p.kind === 'garage').length, 8));
 
 console.log(failures ? `\n${failures} check(s) failed` : '\nAll checks passed');
 process.exit(failures ? 1 : 0);

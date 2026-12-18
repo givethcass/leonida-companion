@@ -1,0 +1,16 @@
+{
+  "expo": {
+    "name": "Leonida Companion",
+    "slug": "leonida-companion",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "userInterfaceStyle": "dark",
+    "ios": { "supportsTablet": true },
+    "android": { "predictiveBackGestureEnabled": false },
+    "web": { "output": "single", "bundler": "metro" },
+    "plugins": [["expo-router", { "asyncRoutes": { "web": false, "default": false } }], "expo-font"],
+    "scheme": "leonidacompanion",
+    "backgroundColor": "#1A1220",
+    "experiments": { "typedRoutes": false }
+  }
+}

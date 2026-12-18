@@ -1,0 +1,15 @@
+{
+  "name": "leonida-map-build",
+  "private": true,
+  "type": "module",
+  "description": "Builds Leonida's map (tiles, regions, map data for the seed) from gtadb.org's GTA VI map and gta6map.io's locations.",
+  "scripts": {
+    "fetch": "sh fetch-gtadb.sh",
+    "build": "node build-gtadb.mjs",
+    "data": "node build-gtadb.mjs --no-tiles"
+  },
+  "dependencies": {
+    "d3-contour": "4.0.2",
+    "jpeg-js": "0.4.4"
+  }
+}
