@@ -5,6 +5,7 @@ import { createRng, clamp } from './rng.mjs';
 import { LAUNCH, DEMO_NOW, ONLINE_DAY, DEMO_MOMENTS, SEED } from './constants.mjs';
 import { REGIONS, COUNTIES, PLACES, CHARACTERS, VEHICLES, COLORS, MODS, PROPERTIES, SPONSORS } from './world.mjs';
 import { CHAPTERS, MISSIONS, SIDE_LINES } from './story.mjs';
+import { CHAPTER_GUIDE, MISSION_GUIDE, SOURCES } from './mission-guide.mjs';
 import { COLLECTIBLE_KINDS, COMPLETION, TROPHIES } from './progress.mjs';
 import { NEWS } from './news.mjs';
 import { PHOTOS, FEATURED_PHOTO, CONTEST, MY_PHOTOS, CHALLENGES, CHALLENGE_ENDS, CREATORS, RIVAL } from './community.mjs';
@@ -62,11 +63,15 @@ export function generate({ seed = SEED } = {}) {
         id: `m${String(n + 1).padStart(2, '0')}`, chapter: ch.n, order: k + 1, title, who, region: opt.region ?? ch.region,
         status: done ? 'done' : n === DONE ? 'current' : 'locked',
         ...(opt.heist && { heist: true }),
+        ...MISSION_GUIDE[title],
         ...(done && { completedAt: iso(Math.min(clock, now - HOUR)), minutes: rng.int(12, 48) }),
       });
     });
   }
-  const chapters = CHAPTERS.map((c) => ({ ...c, missions: missions.filter((m) => m.chapter === c.n).length }));
+  const chapters = CHAPTERS.map((c) => {
+    const { sources, ...guide } = CHAPTER_GUIDE[c.n];
+    return { ...c, missions: missions.filter((m) => m.chapter === c.n).length, ...guide, sources: sources.map((k) => SOURCES[k]) };
+  });
   const current = missions[DONE];
   const doneMissions = missions.filter((m) => m.status === 'done');
 
@@ -180,7 +185,7 @@ export function generate({ seed = SEED } = {}) {
 
   const characters = CHARACTERS.map((c) => ({ protagonist: false, ...c }));
   const poi = buildPois({ seed, missions, collectibles, completion, player });
-  const meta = { seed, launch: LAUNCH, now: DEMO_NOW, onlineDay: ONLINE_DAY, moments: DEMO_MOMENTS, counties: COUNTIES, contractVersion: '0.7.0' };
+  const meta = { seed, launch: LAUNCH, now: DEMO_NOW, onlineDay: ONLINE_DAY, moments: DEMO_MOMENTS, counties: COUNTIES, contractVersion: '0.8.0' };
   return {
     meta, player, chapters, missions, characters, sideLines, regions, places, collectibles, completion, trophies,
     vehicles, garage, properties, news, community, sponsors: SPONSORS, poi,

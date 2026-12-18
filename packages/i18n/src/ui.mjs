@@ -104,4 +104,16 @@ export const ui = {
   'Toca una categoría para mostrarla u ocultarla; mantenla presionada para ver solo esa.': 'Tap a category to show or hide it; press and hold to see only that one.',
   'Haz clic en una categoría para mostrarla u ocultarla; pasa el cursor y elige Solo para ver solo esa.': 'Click a category to show or hide it; hover and pick Only to see just that one.',
   'Mostrar u ocultar {a}': 'Show or hide {a}', 'Mantén presionada para ver solo esta categoría': 'Press and hold to see only this category', 'Ir a {a}': 'Go to {a}', 'Grupos': 'Groups',
+  // Mission guide (2026-12-18)
+  'Todavía no llegas a esta misión': "You haven't reached this mission yet",
+  'El escudo anti-spoilers oculta su nombre y su ficha. Puedes verla de todos modos.': 'The spoiler shield hides its name and its guide. You can see it anyway.',
+  'Mostrar la ficha': 'Show the guide', 'Juegas con': 'You play as', 'Te la da': 'Given by', 'Empieza en': 'Starts at', 'De qué va': "What it's about",
+  'Punto sin retorno': 'Point of no return', 'Se puede perder': 'Missable', 'Decisión': 'Choice', 'Consejo': 'Tip', 'Recompensa': 'Reward', 'Ojo:': 'Heads-up:',
+  'Anterior': 'Previous', 'Siguiente': 'Next', 'Golpes': 'Heists', 'Decisiones': 'Choices', 'Perdibles': 'Missables',
+  'Elige un capítulo': 'Pick a chapter', 'Hechas': 'Done', 'Lo que abre este capítulo': 'What this chapter opens up', 'Antes de cerrar el capítulo': 'Before the chapter closes',
+  'Ninguna misión de este capítulo cumple el filtro.': 'No mission in this chapter matches the filter.', 'Tu siguiente misión': 'Your next mission', 'Pueden nombrar misiones que aún no juegas.': 'They may name missions you haven\'t played yet.', 'Ver avisos': 'Show tips', 'Ver la ficha': 'See the guide',
+  'De {a}': 'From {a}', 'Fuentes de esta guía': 'Sources for this guide',
+  'Escrita con nuestras palabras a partir de estas guías. Donde no coinciden, la ficha lo dice.': 'Written in our own words from these guides. Where they disagree, the card says so.',
+  'Buscar misión o personaje': 'Search a mission or character',
+  'Elige una misión para ver su ficha.': 'Pick a mission to see its guide.', '{a} de {b} misiones': '{a} of {b} missions',
 };

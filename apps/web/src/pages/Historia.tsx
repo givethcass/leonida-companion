@@ -16,7 +16,7 @@ const TABS: { id: string; label: string; icon: IconName }[] = [
   { id: 'completion', label: '100%', icon: 'star' }, { id: 'trophies', label: 'Trofeos', icon: 'trophy' }, { id: 'garage', label: 'Garaje', icon: 'car' },
 ];
 
-export function Historia({ tab = 'story' }: { tab?: string }) {
+export function Historia({ tab = 'story', mission }: { tab?: string; mission?: string }) {
   const { t } = useApp();
   const [shield, setShield] = useState(true);
   const p = api.get<Player>('/me');
@@ -66,7 +66,7 @@ export function Historia({ tab = 'story' }: { tab?: string }) {
       </div>
 
       <div key={active} className="mt-10 animate-rise">
-        {active === 'story' ? <StorySection missions={missions} trophies={trophies} shield={shield} />
+        {active === 'story' ? <StorySection missions={missions} trophies={trophies} shield={shield} mission={mission} />
           : active === 'people' ? <PeopleSection player={p} missions={missions} />
           : active === 'side' ? <SideSection trophies={trophies} />
           : active === 'completion' ? <CompletionSection />
@@ -90,33 +90,89 @@ export function Medal({ tier, earned, size = 44 }: { tier: TrophyTier; earned: b
   );
 }
 
-function StorySection({ missions, trophies, shield }: { missions: Mission[]; trophies: Trophy[]; shield: boolean }) {
-  const { t, lang } = useApp();
+type Filter = 'all' | 'todo' | 'jason' | 'lucia' | 'duo' | 'heist' | 'choice' | 'careful';
+const FILTERS: { id: Filter; label: string; icon?: IconName }[] = [
+  { id: 'all', label: 'Todas' }, { id: 'todo', label: 'Pendientes' }, { id: 'jason', label: 'Jason' }, { id: 'lucia', label: 'Lucia' },
+  { id: 'duo', label: 'Juntos' }, { id: 'heist', label: 'Golpes', icon: 'bolt' }, { id: 'choice', label: 'Decisiones', icon: 'split' },
+  { id: 'careful', label: 'Perdibles', icon: 'warn' },
+];
+const matches = (m: Mission, f: Filter) =>
+  f === 'all' ? true : f === 'todo' ? m.status !== 'done' : f === 'heist' ? Boolean(m.heist) : f === 'choice' ? Boolean(m.choice)
+    : f === 'careful' ? Boolean(m.missable || m.noReturn) : m.who === f;
+
+function Flags({ m }: { m: Mission }) {
+  return (
+    <span className="inline-flex gap-1 shrink-0">
+      {m.noReturn && <span title="!" className="text-danger"><Icon name="noReturn" className="size-4" /></span>}
+      {m.missable && <span className="text-amber"><Icon name="warn" className="size-4" /></span>}
+      {m.choice && <span className="text-pink"><Icon name="split" className="size-4" /></span>}
+    </span>
+  );
+}
+
+// The story: where you are, a chapter picker, then three columns. The chapter (what it opens, what to do
+// before it closes), its missions with filters and search, and the guide card of the mission you pick.
+function StorySection({ missions, trophies, shield, mission }: { missions: Mission[]; trophies: Trophy[]; shield: boolean; mission?: string }) {
+  const { t } = useApp();
   const chapters = api.get<Chapter[]>('/story/chapters');
-  const current = missions.find((m) => m.status === 'current')?.chapter ?? 1;
-  const [open, setOpen] = useState(current);
+  const now = missions.find((m) => m.status === 'current');
+  const current = now?.chapter ?? 1;
+  const start = missions.find((m) => m.id === mission) ?? now ?? missions[0];
+  const [open, setOpen] = useState(start.chapter);
+  const [sel, setSel] = useState(start.id);
+  const [filter, setFilter] = useState<Filter>('all');
+  const [q, setQ] = useState('');
+  const [revealed, setRevealed] = useState<Set<string>>(new Set());
   const ch = chapters.find((c) => c.n === open)!;
-  const ms = missions.filter((m) => m.chapter === open);
+  const all = missions.filter((m) => m.chapter === open);
+  const hideM = (m: Mission) => shield && m.status === 'locked' && !revealed.has(m.id);
+  const query = q.trim().toLowerCase();
+  const ms = all.filter((m) => matches(m, filter) && (!query || (!hideM(m) && [m.title, m.giver ?? '', t(m.about)].some((x) => x.toLowerCase().includes(query)))));
+  const count = (f: Filter) => all.filter((m) => matches(m, f)).length;
   const chDone = (n: number) => missions.filter((m) => m.chapter === n && m.status === 'done').length;
   const hiddenCh = (c: Chapter) => shield && c.n > current;
+  // The before-you-go tips can name missions still ahead, so behind the shield they wait for a click.
+  const [showBefore, setShowBefore] = useState(false);
   const trophy = trophies.find((x) => x.id === ch.trophy)!;
+  const picked = missions.find((m) => m.id === sel)!;
+  const pick = (m: Mission) => { setSel(m.id); history.replaceState(null, '', `#/historia/story/${m.id}`); };
+  const pickChapter = (n: number) => {
+    setOpen(n); setFilter('all'); setQ('');
+    const first = missions.find((m) => m.chapter === n && m.status === 'current') ?? missions.find((m) => m.chapter === n)!;
+    pick(first);
+  };
 
   return (
     <>
+      {now && (
+        <button onClick={() => { setOpen(now.chapter); pick(now); }} className="lift zoom relative w-full text-left rounded-[28px] overflow-hidden border border-pink/60 mb-8 group">
+          <img src={ART[now.region]} alt="" className="absolute inset-0 size-full object-cover" />
+          <div className="absolute inset-0 bg-gradient-to-r from-bg via-bg/85 to-bg/10" />
+          <div className="relative p-8 max-w-3xl">
+            <div className="flex items-center gap-3"><Pill tone="pink">{t('Tu siguiente misión')}</Pill><span className="eyebrow text-[11px] text-subtle">{t('Capítulo {a}', { a: now.chapter })} · {chapters.find((c) => c.n === now.chapter)!.title}</span></div>
+            <div className="flex items-center gap-4 mt-3"><h2 className="display text-[48px] leading-none">{now.title}</h2><Who who={now.who} size={34} /></div>
+            <p className="text-lg mt-4 leading-relaxed">{t(now.about)}</p>
+            {now.tip && <p className="flex gap-2 text-muted mt-3"><span className="text-amber mt-0.5"><Icon name="bulb" className="size-5" /></span>{t(now.tip)}</p>}
+            <span className="inline-flex items-center gap-1.5 font-extrabold text-amber mt-5">{t('Ver la ficha')}<Icon name="arrow" className="size-4 transition-transform group-hover:translate-x-1" /></span>
+          </div>
+        </button>
+      )}
+
+      <div className="eyebrow text-[11px] text-subtle mb-3">{t('Elige un capítulo')}</div>
       <div className="grid grid-cols-5 gap-4">
         {chapters.map((c) => {
           const d = chDone(c.n), total = missions.filter((m) => m.chapter === c.n).length;
           const state = c.n === current ? 'now' : d === total ? 'done' : 'locked';
           return (
-            <button key={c.n} onClick={() => setOpen(c.n)} aria-pressed={open === c.n}
+            <button key={c.n} onClick={() => pickChapter(c.n)} aria-pressed={open === c.n}
               className={`lift zoom text-left rounded-[22px] overflow-hidden border transition-colors ${open === c.n ? 'border-amber bg-white/8' : 'border-white/10 bg-white/4 hover:border-white/30'}`}>
-              <div className="relative h-32 overflow-hidden">
+              <div className="relative h-28 overflow-hidden">
                 <img src={ART[c.region]} alt="" className={`size-full object-cover ${hiddenCh(c) ? 'opacity-40 grayscale' : ''}`} />
                 <span className="absolute top-3 left-3 display text-[44px] text-white/90 drop-shadow">{c.n}</span>
-                <span className="absolute top-3 right-3">{state === 'now' ? <Pill tone="pink">{t('En curso')}</Pill> : state === 'done' ? <Pill tone="green"><Icon name="check" className="size-3.5" />{t('Completo')}</Pill> : <Pill tone="glass"><Icon name="lock" className="size-3.5" />{t('Bloqueado')}</Pill>}</span>
+                <span className="absolute top-3 right-3 rounded-full bg-black/55 backdrop-blur-sm">{state === 'now' ? <Pill tone="pink">{t('En curso')}</Pill> : state === 'done' ? <Pill tone="green"><Icon name="check" className="size-3.5" />{t('Completo')}</Pill> : <Pill tone="glass"><Icon name="lock" className="size-3.5" />{t('Bloqueado')}</Pill>}</span>
               </div>
               <div className="p-4">
-                <div className="eyebrow text-[10.5px] text-subtle">{t('Capítulo {a}', { a: c.n })} · {t('{a} misiones', { a: c.missions })}</div>
+                <div className="eyebrow text-[10.5px] text-subtle">{t('{a} de {b} misiones', { a: d, b: total })}</div>
                 <div className={`font-extrabold text-[17px] leading-snug mt-1 line-clamp-2 min-h-[2.6em] ${hiddenCh(c) ? 'text-muted' : ''}`}>{c.title}</div>
                 <Progress value={d / total} height={4} tint={d === total ? '#5FD3A0' : undefined} className="mt-3" />
               </div>
@@ -125,38 +181,173 @@ function StorySection({ missions, trophies, shield }: { missions: Mission[]; tro
         })}
       </div>
 
-      <div className="grid grid-cols-[360px_1fr] gap-8 mt-8">
+      <div className="grid grid-cols-[320px_1fr_430px] gap-6 mt-8 items-start">
         <div className="space-y-4">
           <div className="card p-6">
-            <div className="flex items-center gap-3"><Who who={ch.focus} size={30} /><span className="font-bold text-muted">{WHO_NAME[ch.focus]}</span></div>
-            <p className="text-muted leading-relaxed mt-4">{hiddenCh(ch) ? t('El resumen se revela cuando llegues a este capítulo.') : t(ch.summary)}</p>
+            <div className="eyebrow text-[11px] text-subtle">{t('Capítulo {a}', { a: ch.n })} · {t('{a} misiones', { a: ch.missions })}</div>
+            <div className="display text-[30px] leading-tight mt-1">{ch.title}</div>
+            <div className="flex items-center gap-3 mt-4"><Who who={ch.focus} size={28} /><span className="font-bold text-muted">{WHO_NAME[ch.focus]}</span></div>
+            <p className="text-muted leading-relaxed mt-3">{hiddenCh(ch) ? t('El resumen se revela cuando llegues a este capítulo.') : t(ch.summary)}</p>
+            <div className="grid grid-cols-3 gap-2 mt-5">
+              {([['heist', 'Golpes', 'bolt'], ['choice', 'Decisiones', 'split'], ['careful', 'Perdibles', 'warn']] as const).map(([f, l, i]) => (
+                <button key={f} onClick={() => setFilter(f)} className="rounded-2xl bg-black/20 hover:bg-white/8 p-3 text-left">
+                  <div className="flex items-center gap-1.5 text-subtle"><Icon name={i} className="size-4" /><span className="display text-[22px] text-white tabular">{count(f)}</span></div>
+                  <div className="text-xs text-subtle font-bold mt-0.5">{t(l)}</div>
+                </button>
+              ))}
+            </div>
           </div>
+          {!hiddenCh(ch) && (
+            <>
+              <div className="card p-5">
+                <div className="eyebrow text-[11px] text-subtle">{t('Lo que abre este capítulo')}</div>
+                <div className="flex flex-wrap gap-1.5 mt-3">{ch.unlocks.map((u) => <span key={u} className="inline-flex items-center gap-1.5 rounded-full bg-white/7 px-3 py-1.5 text-[13px] font-semibold"><span className="text-amber"><Icon name="plus" className="size-3.5" /></span>{t(u)}</span>)}</div>
+              </div>
+              <div className="rounded-[22px] border border-amber/30 bg-amber/8 p-5">
+                <div className="flex items-center gap-2 font-extrabold"><span className="text-amber"><Icon name="warn" className="size-5" /></span>{t('Antes de cerrar el capítulo')}</div>
+                {shield && !showBefore && missions.some((m) => m.chapter === ch.n && m.status !== 'done') ? (
+                  <button onClick={() => setShowBefore(true)} className="mt-3 flex items-center gap-2 text-sm text-muted text-left"><span className="text-amber"><Icon name="eye" className="size-4" /></span><span>{t('Pueden nombrar misiones que aún no juegas.')} <b className="text-amber">{t('Ver avisos')}</b></span></button>
+                ) : <ul className="mt-3 space-y-2">{ch.before.map((b) => <li key={b} className="flex gap-2 text-sm text-muted leading-relaxed"><span className="text-amber">•</span>{t(b)}</li>)}</ul>}
+              </div>
+            </>
+          )}
           <div className="card p-5 flex items-center gap-4">
             <Medal tier={trophy.tier} earned={Boolean(trophy.earnedAt)} size={52} />
             <div><div className="eyebrow text-[10.5px] text-subtle">{t('Trofeo del capítulo')}</div><div className="font-extrabold text-lg">{trophy.name}</div></div>
           </div>
-          <p className="text-subtle text-sm leading-relaxed">{t('Las misiones no se pueden repetir. Algunas piden ahorro familiar: por ejemplo, $15,000 antes de ir a Vice City.')}</p>
+          <SourceList chapter={ch} />
         </div>
-        <div className="card divide-y divide-white/8">
-          {ms.map((m) => {
-            const hide = shield && m.status === 'locked';
-            return (
-              <div key={m.id} className={`flex items-center gap-4 px-5 py-3.5 ${m.status === 'current' ? 'bg-pink/10' : ''}`}>
-                <span className="w-7 text-right tabular text-subtle font-bold">{m.order}</span>
-                <span className={`size-7 grid place-items-center rounded-full shrink-0 ${m.status === 'done' ? 'bg-mint text-bg' : m.status === 'current' ? 'bg-pink text-bg' : 'bg-white/8 text-subtle'}`}>
-                  <Icon name={m.status === 'done' ? 'check' : m.status === 'current' ? 'bolt' : 'lock'} className="size-3.5" />
-                </span>
-                <span className={`flex-1 font-bold ${hide ? 'text-subtle italic' : ''}`}>{hide ? t('Misión oculta') : t(m.title)}</span>
-                {m.heist && !hide && <Pill tone="amber">{t('Golpe')}</Pill>}
-                {m.status === 'current' && <Pill tone="pink">{t('Ahora')}</Pill>}
-                <Who who={m.who} size={24} />
-                <span className="w-20 text-right text-sm text-subtle tabular">{m.completedAt ? shortDate(m.completedAt, lang) : m.status === 'current' ? '' : t('Pendiente')}</span>
-              </div>
-            );
-          })}
+
+        <div className="card overflow-hidden">
+          <div className="p-4 border-b border-white/8 space-y-3">
+            <label className="flex items-center gap-2 h-11 px-4 rounded-full bg-black/25 border border-white/10 focus-within:border-amber">
+              <span className="text-subtle"><Icon name="search" className="size-[18px]" /></span>
+              <input value={q} onChange={(e) => setQ(e.target.value)} placeholder={t('Buscar misión o personaje')} className="flex-1 bg-transparent outline-none placeholder:text-subtle" />
+            </label>
+            <div className="flex flex-wrap gap-1.5">
+              {FILTERS.map((f) => {
+                const n = count(f.id), on = f.id === filter;
+                return (
+                  <button key={f.id} onClick={() => setFilter(f.id)} aria-pressed={on}
+                    className={`h-8 px-3 rounded-full inline-flex items-center gap-1.5 text-[13px] font-bold transition-colors ${on ? 'bg-amber text-on-amber' : 'bg-white/8 text-muted hover:bg-white/14'} ${!n && !on ? 'opacity-40' : ''}`}>
+                    {f.icon && <Icon name={f.icon} className="size-3.5" />}{f.id === 'jason' || f.id === 'lucia' ? f.label : t(f.label)}<span className="tabular opacity-70">{n}</span>
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+          <div className="divide-y divide-white/8">
+            {ms.map((m) => {
+              const hide = hideM(m), on = m.id === sel;
+              return (
+                <button key={m.id} onClick={() => pick(m)} aria-pressed={on}
+                  className={`w-full text-left flex items-center gap-4 px-5 py-3.5 transition-colors ${on ? 'bg-amber/12 shadow-[inset_3px_0_0_var(--color-amber)]' : m.status === 'current' ? 'bg-pink/10' : 'hover:bg-white/5'}`}>
+                  <span className="w-6 text-right tabular text-subtle font-bold">{m.order}</span>
+                  <span className={`size-7 grid place-items-center rounded-full shrink-0 ${m.status === 'done' ? 'bg-mint text-bg' : m.status === 'current' ? 'bg-pink text-bg' : 'bg-white/8 text-subtle'}`}>
+                    <Icon name={m.status === 'done' ? 'check' : m.status === 'current' ? 'bolt' : 'lock'} className="size-3.5" />
+                  </span>
+                  <span className="flex-1 min-w-0">
+                    <span className="flex items-center gap-2">
+                      <span className={`font-bold truncate ${hide ? 'text-subtle italic' : ''}`}>{hide ? t('Misión oculta') : m.title}</span>
+                      {!hide && <Flags m={m} />}
+                      {m.heist && !hide && <Pill tone="amber" className="h-6">{t('Golpe')}</Pill>}
+                    </span>
+                    {!hide && <span className="block text-sm text-subtle truncate mt-0.5">{m.giver ? `${t('De {a}', { a: m.giver })} · ` : ''}{t(m.about)}</span>}
+                  </span>
+                  <Who who={m.who} size={24} />
+                </button>
+              );
+            })}
+            {ms.length === 0 && <p className="p-8 text-center text-subtle">{t('Ninguna misión de este capítulo cumple el filtro.')}</p>}
+          </div>
+        </div>
+
+        <MissionCard m={picked} chapter={chapters.find((c) => c.n === picked.chapter)!} hidden={hideM(picked)}
+          onReveal={() => setRevealed((s) => new Set(s).add(picked.id))}
+          onStep={(k) => { const i = missions.findIndex((x) => x.id === picked.id) + k; const n = missions[i]; if (n) { setOpen(n.chapter); pick(n); } }}
+          first={picked.id === missions[0].id} last={picked.id === missions.at(-1)!.id} />
+      </div>
+      <Note>{t('Las misiones no se pueden repetir. Algunas piden ahorro familiar: por ejemplo, $15,000 antes de ir a Vice City.')}</Note>
+    </>
+  );
+}
+
+function SourceList({ chapter }: { chapter: Chapter }) {
+  const { t } = useApp();
+  return (
+    <div className="px-1">
+      <div className="eyebrow text-[11px] text-subtle">{t('Fuentes de esta guía')}</div>
+      <div className="flex flex-wrap gap-1.5 mt-2">
+        {chapter.sources.map((s) => (
+          <a key={s.url} href={s.url} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1.5 h-8 px-3 rounded-full border border-white/15 text-[13px] font-bold text-muted hover:text-white hover:border-white/40">
+            {s.name}<Icon name="link" className="size-3.5" />
+          </a>
+        ))}
+      </div>
+      <p className="text-xs text-subtle mt-2 leading-relaxed">{t('Escrita con nuestras palabras a partir de estas guías. Donde no coinciden, la ficha lo dice.')}</p>
+    </div>
+  );
+}
+
+function MissionCard({ m, chapter, hidden, onReveal, onStep, first, last }: { m: Mission; chapter: Chapter; hidden: boolean; onReveal: () => void; onStep: (k: number) => void; first: boolean; last: boolean }) {
+  const { t, lang } = useApp();
+  const regions = api.get<Region[]>('/map/regions');
+  const callouts: [string | undefined, IconName, string, string][] = [
+    [m.noReturn, 'noReturn', 'Punto sin retorno', 'text-danger border-danger/40 bg-danger/8'],
+    [m.missable, 'warn', 'Se puede perder', 'text-amber border-amber/40 bg-amber/8'],
+    [m.choice, 'split', 'Decisión', 'text-pink border-pink/40 bg-pink/8'],
+    [m.tip, 'bulb', 'Consejo', 'text-coral border-coral/40 bg-coral/8'],
+    [m.reward, 'gift', 'Recompensa', 'text-mint border-mint/40 bg-mint/8'],
+  ];
+  return (
+    <aside key={m.id} className="sticky top-[160px] card overflow-hidden animate-rise" aria-live="polite">
+      <div className="relative h-40">
+        <img src={ART[m.region]} alt="" className={`size-full object-cover ${hidden ? 'opacity-40 grayscale' : ''}`} />
+        <div className="absolute inset-0 bg-gradient-to-t from-[#2a1c36] to-transparent" />
+        <div className="absolute left-5 right-5 bottom-3">
+          <div className="eyebrow text-[10.5px] text-muted">{t('Capítulo {a}', { a: chapter.n })} · {t('Misión {a} de {b}', { a: m.order, b: chapter.missions })}</div>
+          <div className="flex items-center gap-3 mt-1"><h3 className="display text-[30px] leading-tight flex-1">{hidden ? t('Misión oculta') : m.title}</h3>{!hidden && <Who who={m.who} size={30} />}</div>
         </div>
       </div>
-    </>
+      <div className="p-5 space-y-4">
+        <div className="flex items-center gap-2 flex-wrap">
+          <Pill tone={m.status === 'done' ? 'green' : m.status === 'current' ? 'pink' : 'glass'}>{m.status === 'done' ? t('Completada') : m.status === 'current' ? t('En curso') : t('Pendiente')}</Pill>
+          {m.heist && !hidden && <Pill tone="amber">{t('Golpe')}</Pill>}
+          {m.completedAt && <span className="text-sm text-subtle">{shortDate(m.completedAt, lang)}{m.minutes ? ` · ${m.minutes} min` : ''}</span>}
+        </div>
+        {hidden ? (
+          <div className="rounded-2xl border border-mint/30 bg-mint/8 p-5 text-center">
+            <span className="text-mint inline-block"><Icon name="shield" className="size-7" /></span>
+            <div className="font-extrabold mt-2">{t('Todavía no llegas a esta misión')}</div>
+            <p className="text-sm text-subtle mt-1">{t('El escudo anti-spoilers oculta su nombre y su ficha. Puedes verla de todos modos.')}</p>
+            <button onClick={onReveal} className="mt-4 h-10 px-5 rounded-full glass font-bold hover:bg-white/15">{t('Mostrar la ficha')}</button>
+          </div>
+        ) : (
+          <>
+            <dl className="grid grid-cols-2 gap-2">
+              <div className="rounded-2xl bg-white/6 p-3"><dt className="eyebrow text-[10px] text-subtle">{t('Juegas con')}</dt><dd className="font-extrabold mt-0.5">{WHO_NAME[m.who]}</dd></div>
+              {m.giver && <div className="rounded-2xl bg-white/6 p-3"><dt className="eyebrow text-[10px] text-subtle">{t('Te la da')}</dt><dd className="font-extrabold mt-0.5">{m.giver}</dd></div>}
+              <div className="rounded-2xl bg-white/6 p-3 col-span-2"><dt className="eyebrow text-[10px] text-subtle">{t('Empieza en')}</dt><dd className="font-extrabold mt-0.5">{m.start ? t(m.start) : regions.find((r) => r.id === m.region)!.name}</dd></div>
+            </dl>
+            <div>
+              <div className="eyebrow text-[10.5px] text-subtle">{t('De qué va')}</div>
+              <p className="text-[16px] leading-relaxed mt-1.5">{t(m.about)}</p>
+            </div>
+            {callouts.filter(([text]) => text).map(([text, icon, title, cls]) => (
+              <div key={title} className={`flex gap-3 rounded-2xl border p-3.5 ${cls}`}>
+                <Icon name={icon} className="size-5 shrink-0 mt-0.5" />
+                <div><div className="eyebrow text-[10.5px]">{t(title)}</div><p className="text-white text-[14.5px] leading-relaxed mt-0.5">{t(text!)}</p></div>
+              </div>
+            ))}
+            {m.note && <p className="text-sm text-subtle italic">{t('Ojo:')} {t(m.note)}</p>}
+          </>
+        )}
+        <div className="flex gap-2 pt-1">
+          <button disabled={first} onClick={() => onStep(-1)} className="flex-1 h-10 rounded-full bg-white/8 hover:bg-white/14 font-bold inline-flex items-center justify-center gap-1.5 disabled:opacity-30"><Icon name="back" className="size-4" />{t('Anterior')}</button>
+          <button disabled={last} onClick={() => onStep(1)} className="flex-1 h-10 rounded-full bg-white/8 hover:bg-white/14 font-bold inline-flex items-center justify-center gap-1.5 disabled:opacity-30">{t('Siguiente')}<Icon name="arrow" className="size-4" /></button>
+        </div>
+      </div>
+    </aside>
   );
 }
 
