@@ -11,10 +11,12 @@ GTA 6 salió el 19 nov 2026 solo con modo historia, así que la app gira en torn
 | Pestaña | Contenido |
 | --- | --- |
 | Inicio | Misión actual, Jason y Lucia, trofeos, qué falta por región, noticias y guías de inicio |
-| Noticias | Lanzamiento y ventas, parches hasta 1.003.001, The Game Awards, guías, retos y concurso de la comunidad, avance de Online (hipotético) |
+| Noticias | Lanzamiento y ventas (récord de noviembre en EE. UU.), parches hasta 1.003.001, The Game Awards, trofeos de la historia, guías, retos y concurso de la comunidad, avance de Online (hipotético) |
 | Mapa | El mapa del juego (reconstrucción de gtadb.org) con sus 5,712 ubicaciones reales de gta6map.io en 111 categorías, para marcar lo encontrado; 6 regiones con sus condados |
 | Mi historia | 5 capítulos y 91 misiones con escudo anti-spoilers, Jason vs Lucia, secundarias, 100%, 55 trofeos, garaje y propiedades |
-| Comunidad | Online "próximamente", reto semanal, fotos, Cara a cara, creadores y patrocinio |
+| Comunidad | Centrada en el modo foto: foto de la semana, concurso semanal, feed ligado al mapa y visor; Online "próximamente", Cara a cara, creadores y patrocinio |
+
+En la app instalable hay además un recorrido inicial (`/bienvenida`) y "Tus puntos" (`/puntos`) para marcar lo encontrado por categoría.
 
 Plan completo: [docs/plan.md](docs/plan.md). Demo web: https://claude.ai/artifact/AxLJJNjsfE7Fk2BA7p9pYT
 
@@ -27,11 +29,11 @@ apps/mobile             App Expo (iOS, Android y web): Inicio, Noticias, Mapa, H
 apps/web                Sitio de escritorio (React, Tailwind y three.js) con el mismo backend simulado
 scripts/demo            Selector Móvil/Tablet/Web que junta las dos apps en una sola demo
 site                    Caso de estudio en español (index.html) e inglés (en/), con sus capturas en img/
-contract/openapi.yaml   Contrato del backend simulado (v0.7.0)
+contract/openapi.yaml   Contrato del backend simulado (v0.8.0)
 packages/api            Backend simulado que corre dentro de la app
 packages/i18n           Español como fuente, catálogo en inglés
 packages/tokens         Tokens de diseño, dirección A "Atardecer en Leonida"
-packages/seed           Contenido real del juego y datos de demo deterministas (jugador Neon_Gator)
+packages/seed           Contenido real del juego y datos de demo deterministas (jugador Neon_Gator, o uno nuevo con generate({ profile }))
 design/canvas           Lienzo de pantallas clave
 tools/map               Arma el mapa: mosaicos y regiones de gtadb.org, ubicaciones de gta6map.io
 docs/adr                Decisiones de arquitectura y diseño
@@ -47,10 +49,10 @@ npm run web         # la app en el navegador
 npm run export:web  # build web portable en apps/mobile/dist-portable
 npm run build:web   # sitio de escritorio en apps/web/dist
 npm run demo        # las dos apps detrás del selector de dispositivos, en dist-demo
-npm run app         # la app instalable para el teléfono, en apps/mobile/dist-app
+npm run app         # la app instalable para el teléfono (arranca vacía), en apps/mobile/dist-app
 ```
 
-La app instalable está en https://givethcass.github.io/leonida-companion/app/ (rama `gh-pages`, ADR 0012).
+La app instalable está en https://givethcass.github.io/leonida-companion/app/ (rama `gh-pages`, ADR 0012). A diferencia de la demo, llega vacía: al abrirla por primera vez un recorrido pide idioma, perfil, hasta dónde vas en la historia (sin spoilers) y los lugares del mapa que ya encontraste. Todo se puede saltar, y los lugares se marcan después desde "Tus puntos" (ADR 0014).
 
 Los mosaicos del mapa no están en git: `cd tools/map && npm install && npm run fetch && npm run build` los genera en `apps/mobile/public/tiles` antes de armar la app o la demo (ADR 0013).
 

@@ -4,8 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Leonida Companion Case Study</title>
+<meta name="claude:search" content="English case study of Leonida Companion, a companion app concept for GTA 6. It walks through the problem, five player questions, the installable app’s first run, a map with 5,712 places, a spoiler-free story and a photo-mode community. A long dusk-purple and amber page with phone, tablet and web screenshots.">
 <meta name="claude:viewport-fit-sides" content="cover">
-<meta name="description" content="Case study of Leonida Companion, an unofficial companion app for GTA 6: the problem, design decisions, the map of Leonida, art in code and the result.">
+<meta name="description" content="Case study of Leonida Companion, an unofficial companion app for GTA 6: the problem, five questions, first run, a map with 5,712 places, a spoiler-free story, a photo-mode community and how it is built.">
 <meta property="og:title" content="Leonida Companion Case Study">
 <meta property="og:image" content="../img/hero.jpg">
 <link rel="alternate" hreflang="es" href="../index.html">
@@ -205,6 +206,17 @@
     .swap i { display: none; }
   }
   @media (prefers-reduced-motion: reduce) { .btn { transition: none; } }
+
+  /* 2026-12-26 */
+  .figures.phones.four { grid-template-columns: repeat(4, minmax(0, 1fr)); max-width: 1120px; }
+  .swap.qa span.q { color: var(--muted); font-weight: 500; }
+  .vid { max-width: 460px; margin-inline: auto; }
+  .vid video { width: 100%; height: auto; border-radius: 18px; display: block; background: #0D0811; }
+  .lessons { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; margin-top: 26px; }
+  .lessons div { border-radius: var(--r); background: var(--surface); padding: 18px; display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+  .lessons p { font-size: 15px; color: var(--muted); }
+  .lessons .n { font: italic 900 28px/1 var(--font); color: var(--amber); }
+  @media (max-width: 900px) { .figures.phones.four { grid-template-columns: repeat(2, minmax(0, 1fr)); } .lessons { grid-template-columns: minmax(0, 1fr); } }
 </style>
 </head>
 <body>
@@ -214,87 +226,80 @@
     <div class="inner wide">
       <div class="eyebrow" style="color: rgb(255 255 255 / 0.8)">Case study · Unofficial concept</div>
       <h1>Leonida<span>Companion</span></h1>
-      <p class="lede">The companion app GTA 6 could have if it were official: the map of Leonida with what you still have to find in each region, Jason and Lucia's story without spoilers, news and community. On the phone, on tablet and on the web.</p>
+      <p class="lede">The companion app GTA 6 could have if it were official: the map of Leonida with what you still have to find, Jason and Lucia’s story without spoilers, and a community built on photo mode. On the phone, on a tablet, on the web and as an installable app.</p>
       <div class="ctas">
-        <a class="btn solid" href="../demo/">Open the demo
+        <a class="btn solid" href="https://givethcass.github.io/leonida-companion/">Open the app
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
         <a class="btn" href="https://github.com/givethcass/leonida-companion">See the code</a>
         <a class="btn" href="../index.html" lang="es" hreflang="es">Leer en español</a>
       </div>
       <dl class="meta">
         <div><dt>Type</dt><dd>Portfolio project: real game content, illustrative progress</dd></div>
-        <div><dt>Platforms</dt><dd>iOS and Android (Expo), tablet and web</dd></div>
-        <div><dt>Scope</dt><dd>Research, product, UI, art in code and development</dd></div>
-        <div><dt>Plan</dt><dd>4 weeks, with the method from <a href="https://givethcass.github.io/e-day-companion/en/">E-Day Companion</a></dd></div>
+        <div><dt>Platforms</dt><dd>iOS and Android (Expo), tablet, web and installable app</dd></div>
+        <div><dt>Scope</dt><dd>Research, product, UX, UI, art in code and development</dd></div>
+        <div><dt>Up to date</dt><dd>December 26, 2026</dd></div>
       </dl>
-      <p class="disclaimer">Not affiliated with Rockstar Games or Take-Two Interactive. No logos, fonts, screenshots or art from the game: the images, the seal and the brands are original. The app works in Spanish and English; one button switches phone, tablet and web at once.</p>
+      <p class="disclaimer">Not affiliated with Rockstar Games or Take-Two Interactive. No logos, fonts, screenshots or art from the game: the images, the seal and the brands are original. The app works in English and Spanish; one switch changes everything at once.</p>
     </div>
   </div>
 </header>
-
 <main>
-  <section class="wrap" aria-labelledby="walkthrough">
+  <section class="wrap" aria-labelledby="recorrido">
     <div class="wide">
       <div class="head">
-        <div class="eyebrow">The walkthrough</div>
-        <h2 id="walkthrough">Two minutes across phone, tablet and web</h2>
+        <div class="eyebrow">The tour</div>
+        <h2 id="recorrido">One minute through the app</h2>
       </div>
-      <figure>
-        <video controls preload="metadata" playsinline poster="../img/recorrido.jpg" width="1600" height="900">
-          <source src="../recorrido.mp4" type="video/mp4">
+      <figure class="vid">
+        <video controls preload="metadata" playsinline poster="../img/recorrido-en.jpg" width="1080" height="1350">
+          <source src="../recorrido-en.mp4" type="video/mp4">
         </video>
-        <figcaption><b>Demo walkthrough, no sound.</b> The map and its layers, My story with the spoiler shield, the tablet layout, the web with its three.js cover, and the demo clock that jumps to the Online launch. Recorded in Spanish; the last shot switches to English.</figcaption>
+        <figcaption><b>Silent tour.</b> Home, the map with its categories, My story behind the spoiler shield, Social and its photo contest, and the QR code to open it on your phone.</figcaption>
       </figure>
     </div>
   </section>
 
-  <section class="wrap" aria-labelledby="problem">
+  <section class="wrap" aria-labelledby="problema">
     <div class="col">
       <div class="head">
-        <div class="eyebrow">Where it starts</div>
-        <h2 id="problem">A huge world and nothing to carry it in your pocket</h2>
+        <div class="eyebrow">The starting point</div>
+        <h2 id="problema">A huge world, and nothing to carry it in your pocket</h2>
       </div>
       <div class="stack">
-        <p>GTA 6 came out on 19 November 2026 on PS5 and Xbox Series X|S. The PC version has no date and neither does Online: Take-Two presents it as a single-player game, and analysts point to 2027 without confirmation.</p>
+        <p>GTA 6 came out on November 19, 2026 on PS5 and Xbox Series X|S, as a single-player game. The PC version and Online have no date; analysts point to 2027.</p>
         <div class="figs">
           <div><b>91</b><span>main missions across 5 chapters, with two protagonists</span></div>
-          <div><b>35</b><span>requirements for 100%, from collectibles to activities</span></div>
-          <div><b>0</b><span>official companion apps as of 1 December</span></div>
+          <div><b>5,712</b><span>places on the map, from safehouses to collectibles</span></div>
+          <div><b>0</b><span>official companion apps at launch</span></div>
         </div>
-        <p class="note">Sources: <a href="https://rockstarreport.com/features/gta-6-release-date-tracker">Rockstar Report</a>, <a href="https://www.vice.com/en/article/how-long-will-gta-6-online-take-to-come-out/">Vice</a>, <a href="https://space4games.com/en/games-en/gta-6-online-release-what-we-know/">Space4Games</a> and <a href="https://www.analyticsinsight.net/gaming/gta-6-companion-app-leaks-rockstars-next-big-feature">Analytics Insight</a>. Missions and 100% from guides that agree with each other (GamesRadar, Red Bull, PowerPyx, Push Square).</p>
-        <p>What fans ask for is specific: a map that shows what's left, a place to see what the community is doing, and a way to check cars and properties away from the console. From Rockstar, all that's known is a mobile job opening at Rockstar North.</p>
+        <p class="note">Sources: Rockstar, Take-Two, guides that agree with each other, and gta6map.io’s community map.</p>
+        <p>What fans ask for is specific: a map that shows what’s left, a place to share what they shoot in photo mode, and their progress away from the console.</p>
         <div class="callout">
           <div class="eyebrow">Hypothesis</div>
-          <p>If players can see on their phone what they're missing and where, they go back to the console with a plan. And when Online arrives, the app is already installed.</p>
+          <p>If players can see on their phone what they’re missing and where, they go back to the console with a plan. And when Online arrives, the app is already installed.</p>
         </div>
       </div>
     </div>
   </section>
 
-  <section class="wrap" aria-labelledby="changes">
+  <section class="wrap" aria-labelledby="preguntas">
     <div class="wide">
       <div class="head">
-        <div class="eyebrow">What changes from Gears</div>
-        <h2 id="changes">From “how did I play” to “what do I have and what's left”</h2>
+        <div class="eyebrow">What players need</div>
+        <h2 id="preguntas">Five questions, each with an answer in the app</h2>
       </div>
       <div class="intro stack">
-        <p>E-Day Companion was built around competitive matches: K/D, medals, squads. A single-player open world has no matches to compare; it has a huge map, two protagonists and a long list of things to do. The method carried over (contract, simulated backend, device switcher) and the center of the app moved.</p>
+        <p>An open world has no matches to compare. It has a huge map, two protagonists and a long list of things to do, and players already ask the same questions in forums and guides.</p>
       </div>
-      <div class="swap" role="list">
-        <div role="listitem"><s>Match history and reports</s><i aria-hidden="true">→</i><span>Where you left the story and what's next</span></div>
-        <div role="listitem"><s>K/D per game mode</s><i aria-hidden="true">→</i><span>Jason and Lucia side by side: money, distance, stars</span></div>
-        <div role="listitem"><s>Versus maps with callouts</s><i aria-hidden="true">→</i><span>Leonida with what's left in each region</span></div>
-        <div role="listitem"><s>74 medal series</s><i aria-hidden="true">→</i><span>55 trophies and the 35 requirements for 100%</span></div>
-        <div role="listitem"><s>Horde squads</s><i aria-hidden="true">→</i><span>Photos, challenges and Online “coming soon”</span></div>
-      </div>
+      <div class="swap qa" role="list"><div role="listitem"><span class="q">“What’s left, and where?”</span><i aria-hidden="true">→</i><span>The map: 5,712 places, with what you’ve found</span></div><div role="listitem"><span class="q">“Where was I in the story?”</span><i aria-hidden="true">→</i><span>Home and My story, behind a spoiler shield</span></div><div role="listitem"><span class="q">“How far am I from 100%?”</span><i aria-hidden="true">→</i><span>55 trophies and the 35 requirements, by region</span></div><div role="listitem"><span class="q">“What are others shooting?”</span><i aria-hidden="true">→</i><span>Social, built on photo mode and tied to the map</span></div><div role="listitem"><span class="q">“When does Online arrive?”</span><i aria-hidden="true">→</i><span>A waitlist, and the app already installed</span></div></div>
       <div class="tabs" role="list" aria-label="The five tabs">
-        <div class="tab" role="listitem"><h3>Home</h3><p>Where you left off, Jason and Lucia, what's left and the latest.</p></div>
-        <div class="tab" role="listitem"><h3>News</h3><p>Launch, patch 1.003, starter guides and challenges.</p></div>
-        <div class="tab mid" role="listitem"><h3>Map</h3><p>Six regions with their counties, layers and what's pending in each.</p></div>
-        <div class="tab" role="listitem"><h3>My story</h3><p>5 chapters and 91 missions behind a spoiler shield, 100%, trophies and garage.</p></div>
-        <div class="tab" role="listitem"><h3>Social</h3><p>Photos, weekly challenge, Head to head, creators and Online coming soon.</p></div>
+        <div class="tab" role="listitem"><h3>Home</h3><p>Where you left off, Jason and Lucia, what’s left by region.</p></div>
+        <div class="tab" role="listitem"><h3>News</h3><p>Sales, patches up to 1.003.001, The Game Awards and guides.</p></div>
+        <div class="tab mid" role="listitem"><h3>Map</h3><p>5,712 places in 111 categories, with what you’ve found.</p></div>
+        <div class="tab" role="listitem"><h3>Story</h3><p>91 missions behind a spoiler shield, trophies, 100% and garage.</p></div>
+        <div class="tab" role="listitem"><h3>Social</h3><p>Photo of the week, a contest and a feed tied to the map.</p></div>
       </div>
-      <p class="note" style="margin-top: 14px">The map sits in the middle of the tab bar because it's what fans ask for most.</p>
+      <p class="note" style="margin-top: 14px">The map sits in the middle of the tab bar because it’s what fans ask for most; everything else points back to it.</p>
     </div>
   </section>
 
@@ -302,12 +307,12 @@
     <div class="wide">
       <div class="head">
         <div class="eyebrow">Visual direction</div>
-        <h2 id="look">The official store's sunset, with original art</h2>
+        <h2 id="look">The official store’s sunset, with art of our own</h2>
       </div>
       <div class="dirs">
-        <div class="dir pick"><span class="tag">Direction A · chosen</span><h3>Sunset in Leonida</h3><p>Dusk purple, a pink-to-orange sky and amber for actions. It borrows the language of the game's official store without using anything from it.</p></div>
-        <div class="dir"><span class="tag">Direction B</span><h3>Leonida postcard</h3><p>A cut-out collage like the cover art. It needed game photos that can't be used.</p></div>
-        <div class="dir"><span class="tag">Direction C</span><h3>Vice at night</h3><p>Neon on black. It stayed on as the Online scene, which is set at night in the app.</p></div>
+        <div class="dir pick"><span class="tag">Direction A · chosen</span><h3>Sunset in Leonida</h3><p>Dusk purple, a pink-to-orange sky, amber for actions. The store’s mood, none of its assets.</p></div>
+        <div class="dir"><span class="tag">Direction B</span><h3>Leonida postcard</h3><p>A cut-out collage like the cover art. It needed game photos that can’t be used.</p></div>
+        <div class="dir"><span class="tag">Direction C</span><h3>Vice at night</h3><p>Neon on black. It lives on as the Online scene, which is set at night.</p></div>
       </div>
       <div class="swatches" aria-label="Direction A colors">
         <div class="sw"><i style="background:#1A1220"></i><span>Background<code>#1A1220</code></span></div>
@@ -317,188 +322,240 @@
         <div class="sw"><i style="background:#FF9A6B"></i><span>Orange<code>#FF9A6B</code></span></div>
         <div class="sw"><i style="background:#FFAD36"></i><span>Amber<code>#FFAD36</code></span></div>
       </div>
-      <p class="note" style="margin-top: 14px; max-width: var(--text)">Inter Tight, a free font, stands in for the store's grotesque; titles are set in black italic with the sunset gradient. Every text and background pair passes AA in a test that runs on each push, and an original seal takes the place of the logo.</p>
+      <p class="note" style="margin-top: 14px; max-width: var(--text)">Inter Tight, a free font, stands in for the store’s grotesque. Every text and background pair passes AA in a test that runs on each push, and an original seal takes the logo’s place.</p>
     </div>
   </section>
 
-  <section class="wrap" aria-labelledby="map">
+  <section class="wrap" aria-labelledby="primer-uso">
     <div class="wide">
       <div class="head">
-        <div class="eyebrow">The map</div>
-        <h2 id="map">Leonida, without tracing Leonida</h2>
+        <div class="eyebrow">First run</div>
+        <h2 id="primer-uso">It arrives empty, and you make it yours in a minute</h2>
       </div>
       <div class="intro stack">
-        <p>Rockstar hasn't published a map, and the ones going around are built on screenshots of the game. Since Leonida parodies Florida, the map starts from real Florida with public-domain data (US Census boundaries and Natural Earth): coastline, keys, lakes, highways, cities and sea depth. Each region is made of real counties.</p>
-        <p>The first version was Florida as it is. It was then bent halfway and, in the end, remade as an island with the game's layout, using a reference map only as a guide: the Panhandle wraps around the northwest, the lake sits in the northeast, Vice City in the east, and the keys end in an island to the southwest. Every coastline is still the real one, reshaped by code.</p>
+        <p>The app you install from the QR code no longer opens on the demo player’s save. It arrives empty on purpose: a three-step first run asks for your profile, how far you are in the story and which places you’ve already found, and the map, story and trophies adjust to your game.</p>
+        <p>Every step has Skip, and “Explore without setting up” skips them all. To avoid spoilers you pick the chapter first, and only then see its mission names. Marking places can wait: “I’ll do it later, at my own pace” weighs as much as “Mark them now”, and Home reminds you with a card until you’re done.</p>
       </div>
-      <figure class="bare">
-        <img src="../img/mapa-evolucion.jpg" alt="Three versions of the map side by side: real Florida with the regions on top, a Florida bent halfway, and the final island with the Panhandle wrapping the northwest and the keys curving toward an island in the southwest" width="1860" height="507" loading="lazy">
-        <figcaption><b>Three steps.</b> Real Florida, halfway, and the final island. One script draws the map; changing the curve and running it again gives the next version.</figcaption>
-      </figure>
-      <div class="figures two" style="margin-top: 30px">
-        <figure><img src="../img/en/w-mapa.jpg" alt="Map of Leonida on the web with layers for shops, safehouses, landmarks and services, and on the right the list of six regions with what's left in each" width="2160" height="1350" loading="lazy"><figcaption><b>Map on the web.</b> Each region says how many things you have left; tapping it on the map or in the list opens its page.</figcaption></figure>
-        <figure><img src="../img/en/w-region.jpg" alt="The map zoomed into Vice City with its places labeled, and on the right the region page with missions, play time and collectibles" width="2160" height="1350" loading="lazy"><figcaption><b>Vice City.</b> The map zooms into the region and labels move so they don't overlap.</figcaption></figure>
+      <div class="figures phones four">
+        <figure><img src="../img/en/ob-2-profile.jpg" alt="Step 1, Your profile: gamertag Tropi_Kat, PS5 and Standard edition, with Skip at the top" width="880" height="1912" loading="lazy"><figcaption><b>Your profile.</b> Gamertag, console and edition.</figcaption></figure>
+        <figure><img src="../img/en/ob-3-chapter.jpg" alt="Step 2: How far into the story are you?, with Chapter 2 picked and its missions listed below" width="880" height="1912" loading="lazy"><figcaption><b>The story.</b> Chapter first, no spoilers.</figcaption></figure>
+        <figure><img src="../img/en/ob-4-map.jpg" alt="Step 3, Your map: categories at zero and two equal buttons, Mark them now and I’ll do it later, at my own pace" width="880" height="1912" loading="lazy"><figcaption><b>The map.</b> Now or at your own pace.</figcaption></figure>
+        <figure><img src="../img/en/ob-7-places.jpg" alt="Your places: every category with what you marked and an I have them all button" width="880" height="1912" loading="lazy"><figcaption><b>Your places.</b> A whole category in a tap.</figcaption></figure>
       </div>
       <div class="figures phones pair" style="margin-top: 26px">
-        <figure><img src="../img/en/m-mapa.jpg" alt="Map of Leonida on the phone with colored regions, place markers and layer filters on top" width="880" height="1912" loading="lazy"><figcaption><b>Map.</b> Tap a region to see what's left there.</figcaption></figure>
-        <figure><img src="../img/en/m-region.jpg" alt="Vice City page on the phone: 30% found, 29 of 58 missions, 23.9 hours and the list of collectibles" width="880" height="1912" loading="lazy"><figcaption><b>Region.</b> Missions, time and collectibles still to find.</figcaption></figure>
+        <figure><img src="../img/en/ob-6-home.jpg" alt="Home for a new player: the mission Moses in chapter 2, 29% story and the Finish setting up your map card" width="880" height="1912" loading="lazy"><figcaption><b>Home, with your game.</b> The mission you picked and the map reminder.</figcaption></figure>
+        <figure><img src="../img/en/ob-8-mapsetup.jpg" alt="The map in marking mode: only one category’s places, with Mark all and Done at the top" width="880" height="1912" loading="lazy"><figcaption><b>Marking on the map.</b> Just that category; a tap marks it.</figcaption></figure>
       </div>
+      <p class="note" style="margin-top: 14px; max-width: var(--text)">Profile and marks are saved on the phone, with no account. The portfolio demo keeps its full save so the app looks lived-in; the screenshots with progress in this case study come from that demo.</p>
     </div>
   </section>
 
-  <section class="wrap" aria-labelledby="story">
+  <section class="wrap" aria-labelledby="contenido">
     <div class="wide">
       <div class="head">
         <div class="eyebrow">Content</div>
-        <h2 id="story">What's real in the game and what's made up, kept apart</h2>
-      </div>
-      <div class="intro stack">
-        <p>With the game out, the app uses what really exists. A fact goes in only if Rockstar gives it or two guides agree. Anything illustrative says so on screen.</p>
+        <h2 id="contenido">Real where the game says so, and labeled where it’s made up</h2>
       </div>
       <div class="ledger">
         <div>
           <span class="eyebrow" style="color: var(--amber)">From the game</span>
           <ul>
-            <li>The prologue, <b>5</b> chapters and <b>91</b> missions in order, with who plays each one</li>
+            <li>The prologue, <b>5</b> chapters and <b>91</b> missions, in order</li>
             <li>Jason, Lucia and the official cast</li>
-            <li><b>55</b> trophies and the <b>35</b> requirements for 100% with their totals</li>
-            <li><b>7</b> collectible types</li>
-            <li>Leonida's regions, counties and places</li>
+            <li><b>55</b> trophies and the <b>35</b> requirements for 100%</li>
+            <li><b>5,712</b> map locations from gta6map.io, with permission</li>
+            <li>News backed by two sources that agree</li>
           </ul>
         </div>
         <div>
           <span class="eyebrow">Illustrative</span>
           <ul>
-            <li>Neon_Gator's progress: <b>62</b> of 91 missions, <b>68%</b> of the story</li>
-            <li>How collectibles split across regions</li>
-            <li>Where each marker sits on the map</li>
-            <li>Community photos, challenges and creators</li>
+            <li>Neon_Gator’s progress in the demo: <b>62</b> of 91 missions, <b>68%</b></li>
+            <li>Which places count as found</li>
+            <li>Community photos, the contest and creators</li>
             <li>The Online date</li>
+            <li>Every image, painted in code</li>
           </ul>
         </div>
-      </div>
-      <div class="figures two">
-        <figure><img src="../img/en/w-historia.jpg" alt="My story on the web: progress rings, the five chapters as cards with their image, and the mission list for the current chapter" width="2160" height="1350" loading="lazy"><figcaption><b>My story.</b> The five chapters with their progress and the current chapter's missions; what you haven't played stays covered.</figcaption></figure>
-        <figure><img src="../img/en/w-jason-lucia.jpg" alt="Jason and Lucia side by side on the web: health, stamina and focus, criminal profile, money, distance and top wanted stars" width="2160" height="1350" loading="lazy"><figcaption><b>Jason and Lucia.</b> Attributes, criminal profile, money, distance and stars, side by side.</figcaption></figure>
-      </div>
-      <div class="callout" style="margin-block: 26px; max-width: var(--text)">
-        <div class="eyebrow">Spoiler shield</div>
-        <p>Missions you haven't played yet and story trophy descriptions stay hidden until you turn it off. It's on by default.</p>
-      </div>
-      <div class="figures phones">
-        <figure><img src="../img/en/m-inicio.jpg" alt="Home on the phone: pick up where you left off in the mission Lawyer Up, 68% of the story, Jason and Lucia's money and what you still have to find" width="880" height="1912" loading="lazy"><figcaption><b>Home.</b> The mission you stopped at and what's left.</figcaption></figure>
-        <figure><img src="../img/en/m-historia.jpg" alt="My story on the phone: a 68% ring, missions and trophies, the spoiler shield and the chapter timeline" width="880" height="1912" loading="lazy"><figcaption><b>My story.</b> Chapters on a timeline.</figcaption></figure>
-        <figure><img src="../img/en/m-trofeos.jpg" alt="Trophies on the phone: 21 of 55, split into platinum, gold, silver and bronze, with filters and the story list" width="880" height="1912" loading="lazy"><figcaption><b>Trophies.</b> 21 of 55, by rarity.</figcaption></figure>
       </div>
     </div>
   </section>
 
-  <section class="wrap" aria-labelledby="art">
+  <section class="wrap" aria-labelledby="historia">
+    <div class="wide">
+      <div class="head">
+        <div class="eyebrow">Home and My story</div>
+        <h2 id="historia">Ninety-one missions, and no spoilers</h2>
+      </div>
+      <div class="intro stack">
+        <p>Home opens on the mission you stopped at, then Jason and Lucia and what’s left in each region. In My story, each of the 91 missions has its own card: who gives it, where it starts, a tip, the reward and what you can miss, in our own words with sources cited.</p>
+      </div>
+      <div class="figures two">
+        <figure><img src="../img/en/w-story.jpg" alt="My story on the web: progress rings, the five chapters as cards and the current chapter’s missions" width="2160" height="1350" loading="lazy"><figcaption><b>My story.</b> What you haven’t played stays covered.</figcaption></figure>
+        <figure><img src="../img/en/w-people.jpg" alt="Jason and Lucia side by side on the web: health, stamina and focus, criminal profile, money, distance and stars" width="2160" height="1350" loading="lazy"><figcaption><b>Jason and Lucia.</b> The comparison players make, inside one save.</figcaption></figure>
+      </div>
+      <div class="callout" style="margin-block: 26px; max-width: var(--text)">
+        <div class="eyebrow">Spoiler shield</div>
+        <p>It’s on by default. Missions you haven’t played and story trophy text stay covered, and “Before you close the chapter” warnings sit behind a lock on a separate sheet.</p>
+      </div>
+      <div class="figures phones pair">
+        <figure><img src="../img/en/m-home.jpg" alt="Home on the phone: pick up where you left off in Lawyer Up, 68% story and Jason and Lucia’s money" width="880" height="1912" loading="lazy"><figcaption><b>Home.</b> The mission where you left off.</figcaption></figure>
+        <figure><img src="../img/en/m-story.jpg" alt="My story on the phone: progress ring, spoiler shield and your next mission" width="880" height="1912" loading="lazy"><figcaption><b>My story.</b> Your next mission and its card.</figcaption></figure>
+      </div>
+    </div>
+  </section>
+
+  <section class="wrap" aria-labelledby="mapa">
+    <div class="wide">
+      <div class="head">
+        <div class="eyebrow">The map</div>
+        <h2 id="mapa">Every place, where the game puts it</h2>
+      </div>
+      <div class="intro stack">
+        <p>The background is gtadb.org’s reconstruction of the game map (CC BY 4.0), with gta6map.io’s 5,712 locations in 111 categories on top, used with permission. Before borrowing them we read their terms and asked; the answer was yes, with clear limits: positions, names and categories, none of their descriptions or icons.</p>
+        <p>The panel follows the pattern players already use on community maps: groups with an eye, counts and “only this one”. Each kind of place has its own description and icon, and every place links back to its source.</p>
+      </div>
+      <div class="figures two">
+        <figure><img src="../img/en/w-map.jpg" alt="The map on the web: Leonida’s island covered in markers, with the category panel on the left" width="2160" height="1350" loading="lazy"><figcaption><b>Map on the web.</b> The panel stays open beside the island.</figcaption></figure>
+        <figure><img src="../img/en/w-point.jpg" alt="The web map zoomed into Catalan Key with the lighthouse card open" width="2160" height="1350" loading="lazy"><figcaption><b>Place card.</b> What it is, whether you have it, and the link to gta6map.io.</figcaption></figure>
+      </div>
+      <div class="figures phones" style="margin-top: 26px">
+        <figure><img src="../img/en/m-map.jpg" alt="The map on the phone with every place and the Still to find filter" width="880" height="1912" loading="lazy"><figcaption><b>1. Open the map.</b> “Still to find” hides what you have.</figcaption></figure>
+        <figure><img src="../img/en/m-map-panel.jpg" alt="The category panel on the phone: groups with an eye, rows with counts" width="880" height="1912" loading="lazy"><figcaption><b>2. Pick what you’re after.</b> Hold a row to see only it.</figcaption></figure>
+        <figure><img src="../img/en/m-place.jpg" alt="A place card on the phone: Catalan Key Lighthouse, still to find, Mark found and Save" width="880" height="1912" loading="lazy"><figcaption><b>3. Open the place.</b> Mark it, save it or copy its link.</figcaption></figure>
+      </div>
+      <p class="note" style="margin-top: 14px">Map: gtadb.org and contributors (CC BY 4.0). Locations: gta6map.io, used with permission.</p>
+    </div>
+  </section>
+
+  <section class="wrap" aria-labelledby="comunidad">
+    <div class="wide">
+      <div class="head">
+        <div class="eyebrow">Social</div>
+        <h2 id="comunidad">A community built on photo mode</h2>
+      </div>
+      <div class="intro stack">
+        <p>In a single-player game, what people share is photos. Social opens on the photo of the week and a weekly contest, “Last sunset”, that you enter with your own shots. Every photo is tied to a real place on the map, so Social and the map feed each other.</p>
+      </div>
+      <figure>
+        <img src="../img/en/w-social.jpg" alt="Social on the web: the photo of the week, a storm over Lake Leonida, and the Last sunset contest" width="2160" height="1350" loading="lazy">
+        <figcaption><b>Photo of the week and contest.</b> Community photos are illustrative.</figcaption>
+      </figure>
+      <div class="figures phones pair" style="margin-top: 26px">
+        <figure><img src="../img/en/m-social.jpg" alt="Social on the phone, opening on the photo of the week" width="880" height="1912" loading="lazy"><figcaption><b>Feed.</b> Filter by region.</figcaption></figure>
+        <figure><img src="../img/en/m-photo.jpg" alt="A photo on the phone with its photo mode settings and See on the map" width="880" height="1912" loading="lazy"><figcaption><b>Viewer.</b> The shot’s settings and its place.</figcaption></figure>
+      </div>
+    </div>
+  </section>
+
+  <section class="wrap" aria-labelledby="arte">
     <div class="wide">
       <div class="head">
         <div class="eyebrow">Art</div>
-        <h2 id="art">Painted in code, not downloaded</h2>
+        <h2 id="arte">Painted in code, not downloaded</h2>
       </div>
       <div class="intro stack">
-        <p>With no game screenshots or illustrations, every image comes from code. The six region scenes, the cover, Online and the Community photos are canvas paintings, with noise clouds, reflections, bloom and grain, exported to JPG: 14 in all.</p>
-        <p>On the web, the cover is a three.js scene: a shader sky, a striped sun, a glinting sea, a skyline, palms and pelicans, all moving with the cursor. While it loads, or if the device has no WebGL, the painting stays underneath; with reduced motion it draws a single frame.</p>
+        <p>With no game screenshots allowed, every image comes from code: canvas paintings with noise clouds, reflections, bloom and grain, exported to JPG. One script, tools/art, paints them all, community photos included. On the web the cover is a three.js scene that moves with the cursor.</p>
       </div>
       <div class="figures four">
-        <figure><img src="../img/arte-vice-city.jpg" alt="Painting of a Vice City street at night with neon hotel signs and palm trees" width="720" height="480" loading="lazy"><figcaption><b>Vice City</b></figcaption></figure>
+        <figure><img src="../img/arte-vice-city.jpg" alt="Painting of a Vice City street at night with neon hotel signs and palms" width="720" height="480" loading="lazy"><figcaption><b>Vice City</b></figcaption></figure>
         <figure><img src="../img/arte-leonida-keys.jpg" alt="Painting of a beach in the keys at sunset with palms and a sailboat" width="720" height="480" loading="lazy"><figcaption><b>Leonida Keys</b></figcaption></figure>
         <figure><img src="../img/arte-mount-kalaga.jpg" alt="Painting of mountains and forest under the moon at Mount Kalaga" width="720" height="480" loading="lazy"><figcaption><b>Mount Kalaga</b></figcaption></figure>
         <figure><img src="../img/arte-online.jpg" alt="Synthwave painting at night: a striped sun over a neon grid" width="720" height="480" loading="lazy"><figcaption><b>Online</b>, at night</figcaption></figure>
       </div>
       <figure style="margin-top: 26px">
-        <img src="../img/en/w-inicio.jpg" alt="The website cover: a sunset scene with a striped sun, sea and palm tree, the title Lawyer Up and a Continue story button" width="2160" height="1350" loading="lazy">
-        <figcaption><b>Website cover.</b> The three.js scene loads after the rest of the page so it doesn't hold it up.</figcaption>
+        <img src="../img/en/w-home.jpg" alt="The web cover: a sunset scene with a striped sun, sea and palms, the title Lawyer Up and a Continue story button" width="2160" height="1350" loading="lazy">
+        <figcaption><b>The web cover.</b> The three.js scene loads after everything else, so it doesn’t slow the page down.</figcaption>
       </figure>
     </div>
   </section>
 
-  <section class="wrap" aria-labelledby="devices">
+  <section class="wrap" aria-labelledby="dispositivos">
     <div class="wide">
       <div class="head">
-        <div class="eyebrow">Three devices</div>
-        <h2 id="devices">The phone to check, the web to plan</h2>
+        <div class="eyebrow">Four ways to open it</div>
+        <h2 id="dispositivos">The phone to check, the web to plan</h2>
       </div>
       <div class="intro stack">
-        <p>On the phone, the floating tab bar keeps the map in the middle and everything fits in one hand. The tablet is the same Expo app laid out in columns. The web is a separate site in React, Tailwind and three.js that reads the same backend and the same strings.</p>
-        <p>The demo puts them on one page with a Phone, Tablet and Web switcher. Changing the language in any of the three changes the other two.</p>
+        <p>On the phone a floating tab bar keeps the map in the middle and everything fits in one hand. The tablet is the same Expo app laid out in columns. The web is a separate site in React, Tailwind and three.js that reads the same backend and the same strings.</p>
+        <p>And the phone version also installs from the browser and opens full screen, like a native prototype. On a computer, the page shows it inside a phone with a QR code to open it on yours.</p>
       </div>
       <div class="devices">
-        <figure class="phone"><img src="../img/en/m-comunidad.jpg" alt="Community on the phone: Online Leonida coming soon with a Notify me when it arrives button, and the weekly challenge Flamingo hunt" width="880" height="1912" loading="lazy"><figcaption><b>Social.</b> Online waits for its date with a notification.</figcaption></figure>
-        <figure class="tablet"><img src="../img/en/t-inicio.jpg" alt="Home on tablet: the current mission cover at full width and Jason and Lucia's cards in two columns" width="1230" height="1770" loading="lazy"><figcaption><b>Home on tablet.</b> More room, same app.</figcaption></figure>
-        <figure class="tablet"><img src="../img/en/t-mapa.jpg" alt="Map of Leonida on tablet at full width, with the regions below" width="1230" height="1770" loading="lazy"><figcaption><b>Map on tablet.</b> The whole island at a glance.</figcaption></figure>
+        <figure class="phone"><img src="../img/en/m-social.jpg" alt="Social on the phone" width="880" height="1912" loading="lazy"><figcaption><b>Phone.</b> Everything in one hand.</figcaption></figure>
+        <figure class="tablet"><img src="../img/en/t-home.jpg" alt="Home on a tablet: the mission cover at full width and Jason and Lucia in two columns" width="1230" height="1770" loading="lazy"><figcaption><b>Home on a tablet.</b> More room, same app.</figcaption></figure>
+        <figure class="tablet"><img src="../img/en/t-social.jpg" alt="Social on a tablet with the photo of the week and the contest" width="1230" height="1770" loading="lazy"><figcaption><b>Social on a tablet.</b> Two columns.</figcaption></figure>
       </div>
       <div class="figures two" style="margin-top: 26px">
-        <figure><img src="../img/en/w-noticias.jpg" alt="News on the web: filters by type and the lead story about patch 1.003 with its image" width="2160" height="1350" loading="lazy"><figcaption><b>News.</b> Filters by type and the lead story on top.</figcaption></figure>
-        <figure><img src="../img/en/w-comunidad.jpg" alt="Community photos on the web: paintings of sunsets, alligators and neon with their author and likes" width="2160" height="1350" loading="lazy"><figcaption><b>Social.</b> Photos with likes and the region where each was taken.</figcaption></figure>
+        <figure><img src="../img/en/w-news.jpg" alt="News on the web: filters by type and the lead story" width="2160" height="1350" loading="lazy"><figcaption><b>News.</b> Up to date as of December 26.</figcaption></figure>
+        <figure><img src="../img/en/pwa-desktop.jpg" alt="The installable app’s page on a computer: the app in a phone frame, a QR code and install steps" width="2160" height="1350" loading="lazy"><figcaption><b>Installable app.</b> On a computer, with a QR code for your phone.</figcaption></figure>
       </div>
     </div>
   </section>
 
-  <section class="wrap" aria-labelledby="how">
+  <section class="wrap" aria-labelledby="como">
     <div class="wide">
       <div class="head">
-        <div class="eyebrow">How it's built</div>
-        <h2 id="how">The contract first, the screens after</h2>
+        <div class="eyebrow">How it’s built</div>
+        <h2 id="como">Contract first, screens second</h2>
       </div>
       <div class="intro stack">
-        <p>Without access to the game's servers, everything starts from an OpenAPI contract with the API an official app would need. A simulated backend implements it inside the app, so the demo runs without a server and the phone, the tablet and the web read exactly the same data.</p>
-        <p>A demo clock jumps between three moments: launch day, today (12 days later) and a hypothetical Online launch in April 2027. News, progress and the Social tab are recalculated with it.</p>
+        <p>Without access to the game’s servers, everything starts from an OpenAPI contract for the API an official app would need. A simulated backend implements it inside the app, so phone, tablet and web read exactly the same data. The same seed builds the demo’s full save or a new player’s, from what they answered on first run.</p>
       </div>
       <div class="flow">
-        <div class="node"><span class="eyebrow grey">1</span><h3>OpenAPI contract</h3><p>19 routes: player, story, trophies, collectibles, map, garage, properties, news, community and clock.</p><code>contract/openapi.yaml</code></div>
-        <div class="node"><span class="eyebrow grey">2</span><h3>Seed</h3><p>The game's real content and deterministic demo data, in Spanish and English.</p><code>packages/seed</code></div>
-        <div class="node"><span class="eyebrow grey">3</span><h3>Simulated backend</h3><p>Implements the contract inside the app, with no network.</p><code>packages/api</code></div>
-        <div class="node end"><span class="eyebrow grey">4</span><h3>App and web</h3><p>Expo and Expo Router for phone and tablet; Vite, React, Tailwind and three.js for the web.</p><code>apps/mobile · apps/web</code></div>
+        <div class="node"><span class="eyebrow grey">1</span><h3>OpenAPI contract</h3><p>23 routes: player, story, map, news, community and clock.</p><code>contract/openapi.yaml</code></div>
+        <div class="node"><span class="eyebrow grey">2</span><h3>Seed</h3><p>Real game content and demo data, in two languages.</p><code>packages/seed</code></div>
+        <div class="node"><span class="eyebrow grey">3</span><h3>Simulated backend</h3><p>The contract, inside the app, with no network.</p><code>packages/api</code></div>
+        <div class="node end"><span class="eyebrow grey">4</span><h3>App and web</h3><p>Expo for phone and tablet; Vite, React, Tailwind and three.js for the web.</p><code>apps/mobile · apps/web</code></div>
       </div>
       <div class="facts">
-        <div><b>81</b><span>checks on every push: contract, seed, API, contrast and language</span></div>
-        <div><b>433</b><span>strings with their English version, checked by a test</span></div>
-        <div><b>10</b><span>written architecture and design decisions (ADRs)</span></div>
-        <div><b>14</b><span>images painted in code, plus the generated map</span></div>
+        <div><b>85</b><span>checks on every push: contract, data, contrast and language</span></div>
+        <div><b>986</b><span>strings with their English version, checked by a test</span></div>
+        <div><b>14</b><span>architecture and design decision records (ADR)</span></div>
+        <div><b>3</b><span>moments on a demo clock, up to a hypothetical Online launch</span></div>
       </div>
     </div>
   </section>
 
-  <section class="wrap" aria-labelledby="measure">
+  <section class="wrap" aria-labelledby="medir">
     <div class="col">
       <div class="head">
-        <div class="eyebrow">What I'd measure</div>
-        <h2 id="measure">If it were real, this would tell if it works</h2>
+        <div class="eyebrow">What I would measure</div>
+        <h2 id="medir">If it were real, this would say whether it works</h2>
       </div>
       <div class="stack">
-        <p>The demo's progress and community are illustrative, so there are no results to show off. This is what I would measure with real players:</p>
+        <p>The demo’s progress and community are illustrative, so there are no results to show off. With real players, these would decide it:</p>
         <div class="table">
           <table>
             <thead><tr><th>Metric</th><th>Type</th><th>Definition</th></tr></thead>
             <tbody>
-              <tr><td>Return with a plan</td><td><span class="pill main">Primary</span></td><td>Players who open the map or a region and play within the next 24 hours</td></tr>
-              <tr><td>Pending items done</td><td><span class="pill">Support</span></td><td>Collectibles or 100% requirements completed in the week after opening their region</td></tr>
-              <tr><td>Online waitlist</td><td><span class="pill">Support</span></td><td>People who ask to be notified about Online, as a signal for its launch</td></tr>
-              <tr><td>Shield turned off early</td><td><span class="pill">Guardrail</span></td><td>People who turn off the shield before finishing the story, to tune what it hides</td></tr>
-              <tr><td>Notifications turned off</td><td><span class="pill">Guardrail</span></td><td>Users who turn notifications off, so the app doesn't get pushy</td></tr>
+              <tr><td>Return with a plan</td><td><span class="pill main">Primary</span></td><td>Players who open the map or a region and play within 24 hours</td></tr>
+              <tr><td>First run completed</td><td><span class="pill">Supporting</span></td><td>People who finish the first run, and who come back to mark their places within the first week</td></tr>
+              <tr><td>Pending items done</td><td><span class="pill">Supporting</span></td><td>Collectibles or 100% items completed the week after opening their region</td></tr>
+              <tr><td>Photos tied to the map</td><td><span class="pill">Supporting</span></td><td>Photos opened on the map, and contest entries per week</td></tr>
+              <tr><td>Shield turned off early</td><td><span class="pill">Guardrail</span></td><td>People who turn the shield off before the end, to tune what it hides</td></tr>
             </tbody>
           </table>
         </div>
       </div>
     </div>
     <div class="wide">
+      <div class="lessons">
+        <div><span class="n">01</span><h3>Ask before you borrow</h3><p>The useful map was someone else’s. Reading the terms and asking got a yes, with clear limits.</p></div>
+        <div><span class="n">02</span><h3>Follow the game’s shape</h3><p>An open world needs a map and a story in your pocket, not stats to compare.</p></div>
+        <div><span class="n">03</span><h3>Your game, not the demo’s</h3><p>An installed app has to start from where its owner is, and let them skip what they don’t want to do yet.</p></div>
+      </div>
       <div class="next">
-        <div><h3>Test with people</h3><p>Walk through the map and the story with players halfway through and with completionists.</p></div>
+        <div><h3>Test with people</h3><p>Watch new players set up the app from zero, and walk the map with completionists. The survey is already open: <a href="https://forms.gle/78dcjuo2ukTxJtd6A">forms.gle/78dcjuo2ukTxJtd6A</a></p></div>
         <div><h3>Real Online</h3><p>When Rockstar announces it: crews, businesses and sessions, on the same contract.</p></div>
-        <div><h3>Live data</h3><p>Swap the simulated backend for the real API without touching the screens, since both follow the same contract.</p></div>
+        <div><h3>Live data</h3><p>Swap the simulated backend for a real API without touching the screens, and import the save on first run.</p></div>
       </div>
     </div>
   </section>
 </main>
-
 <footer class="wrap">
   <div class="wide">
     <span class="brand">Leonida <span>Companion</span></span>
-    <span class="note">Unofficial concept with real game content and illustrative data. Not affiliated with Rockstar Games or Take-Two Interactive. Portfolio project · 2026.</span>
+    <span class="note">Unofficial concept with real game content and illustrative data. Not affiliated with Rockstar Games or Take-Two Interactive. Map: gtadb.org and contributors (CC BY 4.0). Locations: gta6map.io, with permission. Portfolio project · 2026.</span>
   </div>
 </footer>
 </body>
