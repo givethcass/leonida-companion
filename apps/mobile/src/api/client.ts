@@ -1,8 +1,12 @@
 // Screens only talk to `api`. The simulated backend runs inside the app (packages/api), answering the
 // contract synchronously from the seed, so the static web demo needs no server.
 import { createApi } from '@leonida/api';
+import { BLANK, currentProfile, FRESH, onProfileData, type Profile } from '@/lib/profile';
 
-const backend = createApi();
+// The installable build answers for the player set up on this phone (empty until they do); the demos for Neon_Gator.
+const build = (p: Profile | null) => (FRESH ? createApi({ profile: p ?? BLANK }) : createApi());
+let backend = build(currentProfile());
+onProfileData((p) => { backend = build(p); });
 type Query = Record<string, string | undefined>;
 
 export class ApiError extends Error {

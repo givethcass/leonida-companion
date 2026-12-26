@@ -27,7 +27,7 @@ function spread(total, weights) {
 }
 
 // The demo player: 62 of 91 missions done (68%), now on "Lawyer Up" in chapter 4.
-const DONE = 62;
+const DEMO_DONE = 62;
 // Illustrative progress on the parts of 100% that are not collectibles.
 const COMPLETION_DONE = {
   'odd-jobs': 47, 'card-sets': 4, 'kenton-sets': 2, 'bret-decks': 4, styles: 23, vehicles: 131, weapons: 29, animals: 44, playlists: 2,
@@ -41,8 +41,15 @@ const EARNED = new Set(['in-the-beginning', 'baited-my-tackle', 'spin-on-this', 
 const SIDE_DONE = { 'dr-merle': 1, freddie: 1, kirk: 3, kyle: 2, alvan: 2, yago: 2, 'papa-audacity': 3, 'pilot-pete': 0, kenton: 1, billy: 2, andy: 1, randy: 3, tyrone: 2 };
 const OWNED_PROPERTIES = new Set(['casa-de-jason-en-key-lento', 'piso-franco-en-bayside', 'garaje-1', 'garaje-4', 'garaje-5']);
 
-export function generate({ seed = SEED } = {}) {
+/**
+ * `profile` builds a new player instead of the demo's Neon_Gator: the one the installable app sets up on first
+ * launch. Only what they told the app counts (name, console, edition, how far into the story); everything else
+ * starts at zero and fills in as they mark it.
+ */
+export function generate({ seed = SEED, profile } = {}) {
   const rng = createRng(seed);
+  const fresh = !!profile;
+  const DONE = fresh ? Math.max(0, Math.min(90, Math.round(profile.done ?? 0))) : DEMO_DONE;
   const t0 = Date.parse(LAUNCH);
   const now = Date.parse(DEMO_NOW);
   const startedAt = t0 + 20 * HOUR;
@@ -76,10 +83,10 @@ export function generate({ seed = SEED } = {}) {
   const doneMissions = missions.filter((m) => m.status === 'done');
 
   const sideLines = SIDE_LINES.map(({ id, contact, about, sf = false, missions: total, from, only, trophy }) => {
-    const done = SIDE_DONE[id];
+    const done = fresh ? 0 : SIDE_DONE[id];
     const status = total != null
       ? (done === total ? 'done' : from != null && from > current.chapter ? 'locked' : 'active')
-      : (EARNED.has(trophy) ? 'done' : 'active');
+      : (!fresh && EARNED.has(trophy) ? 'done' : 'active');
     return { id, contact, about, sf, ...(total != null && { missions: total, done }), ...(from != null && { from }), ...(only && { only }), ...(trophy && { trophy }), status };
   });
 
@@ -89,7 +96,7 @@ export function generate({ seed = SEED } = {}) {
   const collectibles = COLLECTIBLE_KINDS.map((kind) => {
     const totals = spread(kind.total, kind.weights);
     const perRegion = REGIONS.map((r, i) => {
-      const rate = r.id === 'vice-city' ? 0.22 + rng.float() * 0.1 : visited.has(r.id) ? 0.28 + rng.float() * 0.2 : 0.04 + rng.float() * 0.08;
+      const rate = fresh ? 0 : r.id === 'vice-city' ? 0.22 + rng.float() * 0.1 : visited.has(r.id) ? 0.28 + rng.float() * 0.2 : 0.04 + rng.float() * 0.08;
       return { region: r.id, total: totals[i], found: clamp(Math.round(totals[i] * rate), 0, totals[i]) };
     });
     return { id: kind.id, name: kind.name, total: kind.total, found: perRegion.reduce((s, r) => s + r.found, 0), estimated: true, perRegion };
@@ -97,10 +104,10 @@ export function generate({ seed = SEED } = {}) {
   const foundOf = (id) => collectibles.find((c) => c.id === id).found;
 
   // Player
-  const playHours = 61;
+  const playHours = fresh ? 0 : 61;
   const storyPercent = Math.round((doneMissions.length / missions.length) * 100);
   const completion = COMPLETION.map(([id, group, name, total, required, extra = {}]) => {
-    const done = id === 'story' ? storyPercent : extra.collect ? foundOf(extra.collect) : COMPLETION_DONE[id];
+    const done = id === 'story' ? storyPercent : extra.collect ? foundOf(extra.collect) : fresh ? 0 : COMPLETION_DONE[id];
     return {
       id, group, name, ...(total != null && { total }), required, done,
       ...(extra.money && { unit: 'money' }), ...(extra.percent && { unit: 'percent' }), ...(extra.note && { note: extra.note }),
@@ -112,7 +119,7 @@ export function generate({ seed = SEED } = {}) {
   const chapterDone = (n) => missions.filter((m) => m.chapter === n).every((m) => m.status === 'done') && missions.filter((m) => m.chapter === n).at(-1);
   const trophies = TROPHIES.map((x) => {
     const by = x.mission ? missionDone(x.mission) : x.chapter ? chapterDone(x.chapter) : null;
-    const earnedAt = by ? by.completedAt : EARNED.has(x.id) ? iso(startedAt + rng.int(4, (now - startedAt) / HOUR - 2) * HOUR) : undefined;
+    const earnedAt = by ? by.completedAt : !fresh && EARNED.has(x.id) ? iso(startedAt + rng.int(4, (now - startedAt) / HOUR - 2) * HOUR) : undefined;
     const { mission, chapter, ...rest } = x;
     return { ...rest, ...(earnedAt && { earnedAt }) };
   });
@@ -120,7 +127,17 @@ export function generate({ seed = SEED } = {}) {
 
   const regionShare = REGIONS.map((r) => [r.id, r.id === 'vice-city' ? 0.34 : visited.has(r.id) ? 0.12 + rng.float() * 0.08 : 0.02 + rng.float() * 0.03]);
   const shareTotal = regionShare.reduce((s, [, v]) => s + v, 0);
-  const player = {
+  const zeroStats = { health: 0, stamina: 0, focus: 0, profile: 'unknown', distanceKm: 0, wantedMaxStars: 0, timesWanted: 0, headshots: 0, vehiclesStolen: 0 };
+  const player = fresh ? {
+    id: 'p-me', gamertag: String(profile.gamertag || 'Player').slice(0, 24), platform: profile.platform || 'PS5', edition: profile.edition === 'ultimate' ? 'ultimate' : 'standard',
+    startedAt: iso(startedAt), playtimeHours: 0, storyPercent, completionPercent, currentMissionId: current.id,
+    money: { jason: 0, lucia: 0 }, familySavings: 0,
+    trophies: { earned, total: trophies.length },
+    stats: { jason: { ...zeroStats }, lucia: { ...zeroStats }, duo: { missionsTogether: doneMissions.filter((m) => m.who === 'duo').length, photosTaken: 0 } },
+    timeByRegion: REGIONS.map((r) => ({ region: r.id, hours: 0 })),
+    curiosities: [],
+    fresh: true,
+  } : {
     id: 'p-neon-gator', gamertag: 'Neon_Gator', platform: 'PS5', edition: 'standard',
     startedAt: iso(startedAt), playtimeHours: playHours, storyPercent, completionPercent, currentMissionId: current.id,
     money: { jason: 412000 + rng.int(0, 9) * 1000, lucia: 368000 + rng.int(0, 9) * 1000 },
@@ -141,7 +158,7 @@ export function generate({ seed = SEED } = {}) {
 
   // Garage (cars with confirmed names; the Ultimate-only Cheetah is not in a Standard edition garage)
   const vehicles = VEHICLES.map((v) => ({ ...v }));
-  const garage = ['grotti-carbonizzare', 'grotti-furia', 'tempesta', 'zorrusso'].map((vehicleId, i) => ({
+  const garage = fresh ? [] : ['grotti-carbonizzare', 'grotti-furia', 'tempesta', 'zorrusso'].map((vehicleId, i) => ({
     vehicleId,
     owner: ['jason', 'lucia', 'duo', 'jason'][i],
     color: COLORS[i],
@@ -150,7 +167,7 @@ export function generate({ seed = SEED } = {}) {
     acquiredAt: iso(startedAt + rng.int(6, (now - startedAt) / HOUR - 4) * HOUR),
     favorite: i === 0,
   }));
-  const properties = PROPERTIES.map((p) => ({ ...p, owned: OWNED_PROPERTIES.has(p.id) }));
+  const properties = PROPERTIES.map((p) => ({ ...p, owned: !fresh && OWNED_PROPERTIES.has(p.id) }));
 
   const news = NEWS.map(([at, kind, title, summary, body]) => ({ id: slug(title), publishedAt: iso(Date.parse(at)), kind, title, summary, body }));
 
@@ -165,26 +182,27 @@ export function generate({ seed = SEED } = {}) {
     })),
     featured: FEATURED_PHOTO,
     contest: { theme: CONTEST.theme, brief: CONTEST.brief, entries: CONTEST.entries, endsAt: iso(Date.parse(CHALLENGE_ENDS)), top: CONTEST.top.map((i) => `ph${i + 1}`) },
-    mine: MY_PHOTOS.map(([art, region, place, caption, time], i) => ({ id: `my${i + 1}`, art, region, place: placeOf(place), caption, time })),
+    mine: fresh ? [] : MY_PHOTOS.map(([art, region, place, caption, time], i) => ({ id: `my${i + 1}`, art, region, place: placeOf(place), caption, time })),
     challenges: CHALLENGES.map((c) => ({ ...c, endsAt: iso(Date.parse(CHALLENGE_ENDS)) })),
     creators: CREATORS.map((c) => ({ ...c })),
     rival: {
       ...RIVAL,
       rows: [
+        // A new player is compared with the rival's own numbers (the demo's, which follow Neon_Gator's).
         { id: 'story', unit: 'percent', me: storyPercent, them: 74 },
         { id: 'trophies', unit: 'count', me: earned, them: 26 },
-        { id: 'completion', unit: 'percent', me: completionPercent, them: completionPercent - 4 },
+        { id: 'completion', unit: 'percent', me: completionPercent, them: fresh ? 41 : completionPercent - 4 },
         { id: 'playtime', unit: 'hours', me: playHours, them: 70 },
-        { id: 'flamingos', unit: 'count', me: flamingos, them: flamingos + 9 },
-        { id: 'wainK', unit: 'count', me: foundOf('wainK'), them: foundOf('wainK') - 7 },
-        { id: 'stunts', unit: 'count', me: COMPLETION_DONE.stunts, them: 140 },
-        { id: 'races', unit: 'count', me: COMPLETION_DONE.races, them: 6 },
+        { id: 'flamingos', unit: 'count', me: flamingos, them: fresh ? 47 : flamingos + 9 },
+        { id: 'wainK', unit: 'count', me: foundOf('wainK'), them: fresh ? 38 : foundOf('wainK') - 7 },
+        { id: 'stunts', unit: 'count', me: fresh ? 0 : COMPLETION_DONE.stunts, them: 140 },
+        { id: 'races', unit: 'count', me: fresh ? 0 : COMPLETION_DONE.races, them: 6 },
       ],
     },
   };
 
   const characters = CHARACTERS.map((c) => ({ protagonist: false, ...c }));
-  const poi = buildPois({ seed, missions, collectibles, completion, player });
+  const poi = buildPois({ seed, missions, collectibles, completion, player, fresh });
   const meta = { seed, launch: LAUNCH, now: DEMO_NOW, onlineDay: ONLINE_DAY, moments: DEMO_MOMENTS, counties: COUNTIES, contractVersion: '0.8.0' };
   return {
     meta, player, chapters, missions, characters, sideLines, regions, places, collectibles, completion, trophies,

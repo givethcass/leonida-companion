@@ -16,6 +16,9 @@ function set(next: Marks) {
   AsyncStorage.setItem(KEY, JSON.stringify(marks)).catch(() => {});
 }
 
+/** Forgets every mark (starting the installable app over). */
+export function clearMarks() { loaded = true; set({ found: {}, fav: {} }); }
+
 export function useMarks() {
   const [m, setM] = useState(marks);
   useEffect(() => {
@@ -39,5 +42,11 @@ export function useMarks() {
     if (fav[id]) delete fav[id]; else fav[id] = true;
     set({ ...marks, fav });
   }, []);
-  return { isFound, isFav, toggleFound, toggleFav, favCount: Object.keys(m.fav).length };
+  /** Marks a whole set found or not found at once ("I have all of these"). */
+  const setFound = useCallback((ps: { id: string; found: boolean }[], now: boolean) => {
+    const found = { ...marks.found };
+    for (const p of ps) { if (now === p.found) delete found[p.id]; else found[p.id] = now; }
+    set({ ...marks, found });
+  }, []);
+  return { isFound, isFav, toggleFound, toggleFav, setFound, favCount: Object.keys(m.fav).length, foundCount: Object.values(m.found).filter(Boolean).length };
 }

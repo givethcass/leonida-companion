@@ -32,6 +32,7 @@ export default function RootLayout() {
           <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: color.bg } }}>
             <Stack.Screen name="(tabs)" />
             <Stack.Screen name="reloj" options={{ presentation: 'modal' }} />
+            <Stack.Screen name="bienvenida" options={{ animation: 'fade', gestureEnabled: false }} />
           </Stack>
         </ClockProvider>
       </LangProvider>

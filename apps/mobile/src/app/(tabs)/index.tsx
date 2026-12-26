@@ -1,8 +1,8 @@
 // Inicio: where the story stands, both protagonists side by side, what is left to find, today's news,
 // starter guides, Online and a sponsor. The hero is the sunset scene, edge to edge.
 import { router } from 'expo-router';
-import { useId } from 'react';
-import { Linking, StyleSheet, Text, View } from 'react-native';
+import { useId, useState } from 'react';
+import { Linking, Pressable, StyleSheet, Text, View } from 'react-native';
 import Svg, { Defs, LinearGradient, Path, Rect, Stop } from 'react-native-svg';
 import { api } from '@/api/client';
 import type { Home, Mission, NewsItem, Region } from '@/api/types';
@@ -10,6 +10,8 @@ import { useClock } from '@/lib/clock';
 import { FEEDBACK_URL } from '@/lib/feedback';
 import { ago, money } from '@/lib/format';
 import { useT } from '@/lib/lang';
+import { clearMarks, useMarks } from '@/lib/marks';
+import { saveProfile, useProfile } from '@/lib/profile';
 import { NEWS_KIND, newsScene } from '@/lib/news';
 import { CountUp, GradientTitle, Reveal, Ring } from '@/ui/fx';
 import { Icon, type IconName } from '@/ui/Icon';
@@ -28,11 +30,12 @@ export default function HomeScreen() {
   const region = (id: string) => regions.find((r) => r.id === id)!;
   const { player: p, currentMission: m, online } = home;
   const done = missions.filter((x) => x.status === 'done').length;
+  const { profile, fresh } = useProfile();
   const who = m.who === 'duo' ? 'Jason & Lucia' : m.who === 'jason' ? 'Jason' : 'Lucia';
 
   const hero = (
     <Hero scene="sunset" height={480}>
-      <Reveal delay={60}><Overline style={{ color: color.primary }}>{t('Sigue donde te quedaste')}</Overline></Reveal>
+      <Reveal delay={60}><Overline style={{ color: color.primary }}>{fresh && done === 0 ? t('Tu primera misión') : t('Sigue donde te quedaste')}</Overline></Reveal>
       <Reveal delay={140}><Text style={display.hero} accessibilityRole="header">{t(m.title)}</Text></Reveal>
       <Reveal delay={220}>
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6, flexWrap: 'wrap' }}>
@@ -53,6 +56,9 @@ export default function HomeScreen() {
 
   return (
     <Screen hero={hero}>
+      {fresh && profile?.mapSetup === 'later' && (
+        <Reveal delay={340}><SetupCard onOpen={() => router.push('/puntos')} onClose={() => saveProfile({ ...profile, mapSetup: 'done' })} /></Reveal>
+      )}
       <Reveal delay={380}>
         <View style={{ flexDirection: 'row', gap: 10 }}>
           <Protagonist name="Jason" tint={color.primary} amount={p.money.jason} stars={p.stats.jason.wantedMaxStars} km={p.stats.jason.distanceKm} />
@@ -156,7 +162,46 @@ export default function HomeScreen() {
       <Reveal delay={760}>
         <SponsorAd sponsor={home.sponsor} />
       </Reveal>
+
+      {fresh && profile && <StartOver gamertag={profile.gamertag} platform={profile.platform} />}
     </Screen>
+  );
+}
+
+/** Installable app: until the player has marked their map, Home reminds them (and can be closed). */
+function SetupCard({ onOpen, onClose }: { onOpen: () => void; onClose: () => void }) {
+  const t = useT();
+  const marks = useMarks();
+  const n = marks.foundCount;
+  return (
+    <View style={st.setup}>
+      <View style={{ flexDirection: 'row', alignItems: 'flex-start', gap: 12 }}>
+        <View style={st.feedbackIcon}><Icon name="map" size={18} color={color.primary} /></View>
+        <View style={{ flex: 1, gap: 3 }}>
+          <Text style={st.feedbackTitle}>{t('Termina de armar tu mapa')}</Text>
+          <Text style={st.guideBody}>{n ? t('Llevas {a} lugares marcados. Sigue cuando quieras.', { a: n }) : t('Marca lo que ya encontraste y la app te dirá qué te falta. Va a tu ritmo.')}</Text>
+        </View>
+        <Pressable onPress={onClose} accessibilityRole="button" accessibilityLabel={t('Cerrar')} hitSlop={10}><Text style={st.x}>×</Text></Pressable>
+      </View>
+      <Button onPress={onOpen}>{n ? t('Seguir marcando') : t('Marcar mis puntos')}</Button>
+    </View>
+  );
+}
+
+/** Installable app: who is set up on this phone, and a way to start over (two taps, no dialog). */
+function StartOver({ gamertag, platform }: { gamertag: string; platform: string }) {
+  const t = useT();
+  const [sure, setSure] = useState(false);
+  return (
+    <View style={{ alignItems: 'center', gap: 6, marginTop: 8 }}>
+      <Text style={st.ago}>{t('Configurada para {a}', { a: `${gamertag} · ${platform}` })}</Text>
+      <Pressable onPress={() => {
+        if (!sure) { setSure(true); setTimeout(() => setSure(false), 4000); return; }
+        clearMarks(); saveProfile(null); router.replace('/bienvenida');
+      }} accessibilityRole="button" hitSlop={8}>
+        <Text style={[st.reset, sure && { color: color.action }]}>{sure ? t('Toca otra vez para borrar todo') : t('Empezar de cero')}</Text>
+      </Pressable>
+    </View>
   );
 }
 
@@ -226,6 +271,9 @@ const st = StyleSheet.create({
   ago: { fontFamily: font.bold, fontSize: 11.5, color: color.textSubtle },
   guide: { width: 200, minHeight: 138, gap: 6, padding: 14, borderRadius: 18, backgroundColor: 'rgba(95,211,160,0.08)', borderWidth: 1, borderColor: 'rgba(95,211,160,0.3)' },
   guideIcon: { width: 30, height: 30, borderRadius: 10, alignItems: 'center', justifyContent: 'center', backgroundColor: 'rgba(95,211,160,0.16)' },
+  setup: { gap: 12, padding: 16, borderRadius: 18, backgroundColor: 'rgba(255,173,54,0.10)', borderWidth: 1.5, borderColor: 'rgba(255,173,54,0.55)' },
+  x: { fontFamily: font.bold, fontSize: 22, lineHeight: 22, color: color.textMuted },
+  reset: { fontFamily: font.extrabold, fontSize: 12.5, color: color.textMuted, textDecorationLine: 'underline' },
   feedback: { flexDirection: 'row', alignItems: 'center', gap: 12, padding: 16, borderRadius: 18, backgroundColor: 'rgba(255,173,54,0.10)', borderWidth: 1, borderColor: 'rgba(255,173,54,0.38)' },
   feedbackIcon: { width: 38, height: 38, borderRadius: 12, alignItems: 'center', justifyContent: 'center', backgroundColor: 'rgba(255,173,54,0.16)' },
   feedbackTitle: { fontFamily: font.blackItalic, fontSize: 18, lineHeight: 21, letterSpacing: -0.3, color: color.text },

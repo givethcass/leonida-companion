@@ -8,7 +8,7 @@
     "web": "expo start --web",
     "typecheck": "tsc --noEmit",
     "export:web": "expo export -p web && node scripts/portable-web.mjs",
-    "export:app": "LEONIDA_BASE=/__LEONIDA_BASE__ expo export -p web --output-dir dist-app-raw && node scripts/app-web.mjs"
+    "export:app": "EXPO_PUBLIC_LEONIDA_FRESH=1 LEONIDA_BASE=/__LEONIDA_BASE__ expo export -p web --output-dir dist-app-raw && node scripts/app-web.mjs"
   },
   "dependencies": {
     "@expo-google-fonts/inter-tight": "^0.4.2",

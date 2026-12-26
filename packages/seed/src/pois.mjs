@@ -31,7 +31,7 @@ function cells(runs, flags = '') {
   return out.map((c, i) => [c, flags ? Number(flags[i]) : 0]);
 }
 
-export function buildPois({ seed, missions, collectibles, completion, player }) {
+export function buildPois({ seed, missions, collectibles, completion, player, fresh = false }) {
   const rng = createRng(seed + 0x9e3779);
   const bySource = markersBySource();
   const areas = AREAS.map(([name, region, x, y]) => ({ name, region, x, y }));
@@ -75,8 +75,9 @@ export function buildPois({ seed, missions, collectibles, completion, player }) 
       list = (bySource.get(cat.src) ?? []).map((m) => ({ ...m, exact: true }));
       // Found: the player's share, more likely where they have played longer.
       const rate = rateOf(cat);
-      if (Array.isArray(cat.found)) for (const p of list) p.found = cat.found.includes(p.name);
-      const target = Array.isArray(cat.found) ? 0 : Math.min(list.length, rate == null ? cat.found : Math.round(rate * list.length));
+      // A new player (fresh) has found nothing yet: they mark it themselves.
+      if (Array.isArray(cat.found) && !fresh) for (const p of list) p.found = cat.found.includes(p.name);
+      const target = fresh || Array.isArray(cat.found) ? 0 : Math.min(list.length, rate == null ? cat.found : Math.round(rate * list.length));
       list.map((p, i) => [Math.pow(rng.float(), 1 / (0.25 + hours[p.region] / maxHours)), i]).sort((a, b) => b[0] - a[0]).slice(0, target).forEach(([, i]) => { list[i].found = true; });
       // Numbered north to south, as you would read the map; story missions keep the story's order.
       list.sort((a, b) => a.y - b.y || a.x - b.x);

@@ -4,8 +4,10 @@ import { generate } from '@leonida/seed';
 
 const byNewest = (a, b) => b.publishedAt.localeCompare(a.publishedAt);
 
-export function createApi(seed) {
-  const d = generate(seed === undefined ? {} : { seed });
+/** `opts`: a seed number (as before), or { seed, profile } for a new player set up in the app (see generate). */
+export function createApi(opts) {
+  const { seed, profile } = typeof opts === 'number' ? { seed: opts } : opts ?? {};
+  const d = generate({ ...(seed !== undefined && { seed }), ...(profile && { profile }) });
   const region = (id) => d.regions.find((r) => r.id === id);
   const chapter = (n) => d.chapters.find((c) => c.n === n);
   const visibleNews = (at) => d.news.filter((n) => n.publishedAt <= at).sort(byNewest);

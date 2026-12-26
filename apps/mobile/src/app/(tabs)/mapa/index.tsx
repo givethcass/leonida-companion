@@ -33,7 +33,8 @@ export default function MapScreen() {
   const t = useT();
   const insets = useSafeAreaInsets();
   const { wide, gutter } = useLayout();
-  const { p: linked } = useLocalSearchParams<{ p?: string }>();
+  // ?setup=<category>: marking what you found (from Tus puntos). Only that kind shows, and a tap marks a point.
+  const { p: linked, setup, first } = useLocalSearchParams<{ p?: string; setup?: string; first?: string }>();
   // Read once: the points do not change with the demo clock, and a new array each render would re-run every effect.
   const regions = useMemo(() => api.get<Region[]>('/map/regions'), []);
   const groups = useMemo(() => api.get<PoiGroup[]>('/map/poi/groups'), []);
@@ -84,7 +85,18 @@ export default function MapScreen() {
     if (p) { setHidden((h) => { if (!h.has(p.cat)) return h; const n = new Set(h); n.delete(p.cat); return n; }); setSelected(p.id); setTimeout(() => map.current?.focus(p), 300); }
   }, [linked, points]);
 
-  const select = (p: Poi | null) => { setSelected(p?.id); if (p) setOpen(false); };
+  const setupCat = setup ? cats.get(setup) : undefined;
+  const setupPoints = useMemo(() => (setup ? points.filter((p) => p.cat === setup) : []), [points, setup]);
+  useEffect(() => {
+    if (!setup || !cats.has(setup)) return;
+    setHidden(new Set([...cats.keys()].filter((id) => id !== setup)));
+    setMissing(false); setFavOnly(false); setOpen(false); setSelected(undefined);
+    setTimeout(() => map.current?.fit(boxOf(points.filter((p) => p.cat === setup), 40)), 300);
+  }, [setup, cats, points]);
+  const select = (p: Poi | null) => {
+    if (p && setup && p.cat === setup) { marks.toggleFound(p); return; }
+    setSelected(p?.id); if (p) setOpen(false);
+  };
   const only = (ids: string[]) => {
     setHidden(new Set([...cats.keys()].filter((id) => !ids.includes(id))));
     setMissing(false); setFavOnly(false);
@@ -207,6 +219,10 @@ export default function MapScreen() {
       <View pointerEvents="box-none" style={[st.top, { paddingTop: insets.top + 8, paddingHorizontal: gutter }]}>
         <View pointerEvents="box-none" style={{ gap: 10 }} onLayout={(e) => setTopH(e.nativeEvent.layout.y + e.nativeEvent.layout.height + 6)}>
         <DemoBar />
+        {setupCat ? (
+          <SetupBar name={t(setupCat.cat.name)} icon={setupCat.cat.icon} tint={setupCat.group.color} found={setupPoints.filter((p) => marks.isFound(p)).length} total={setupPoints.length}
+            onAll={(v) => marks.setFound(setupPoints, v)} onDone={() => router.dismissTo(first ? '/puntos?first=1' : '/puntos')} />
+        ) : null}
         <View style={st.search}>
           <Icon name="map" size={17} color={color.textMuted} />
           <TextInput value={query} onChangeText={setQuery} placeholder={t('Buscar en Leonida')} placeholderTextColor={color.textSubtle} style={st.input}
@@ -250,6 +266,27 @@ export default function MapScreen() {
           <ScrollView ref={scroller} scrollEnabled={open} style={{ opacity: open ? 1 : 0 }} pointerEvents={open ? 'auto' : 'none'} contentContainerStyle={{ paddingHorizontal: gutter, paddingBottom: TAB_ROOM + insets.bottom + 20 }} showsVerticalScrollIndicator={false}>{body}</ScrollView>
         </Animated.View>
       )}
+    </View>
+  );
+}
+
+/** The map while marking what you found: one kind, its count, "all" and "done". */
+function SetupBar({ name, icon, tint, found, total, onAll, onDone }: { name: string; icon: string; tint: string; found: number; total: number; onAll: (v: boolean) => void; onDone: () => void }) {
+  const t = useT();
+  const full = found === total;
+  return (
+    <View style={st.setup}>
+      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
+        <PoiIcon icon={icon} tint={tint} size={34} found={full} />
+        <View style={{ flex: 1 }}>
+          <Text style={st.placeName} numberOfLines={1}>{name}</Text>
+          <Text style={st.groupSub} numberOfLines={1}>{t('Toca los que ya encontraste')} · {fmt(found)}/{fmt(total)}</Text>
+        </View>
+        <Pressable onPress={onDone} accessibilityRole="button" style={st.setupDone}><Text style={st.setupDoneText}>{t('Listo')}</Text></Pressable>
+      </View>
+      <View style={{ flexDirection: 'row', gap: 8 }}>
+        <Chip label={full ? t('Quitar todos') : t('Marcar todos')} onPress={() => onAll(!full)} />
+      </View>
     </View>
   );
 }
@@ -408,6 +445,9 @@ function Act({ label, icon, on, onPress, grow }: { label: string; icon: 'check' 
 const glass = { backgroundColor: 'rgba(26,18,32,0.82)', borderWidth: 1, borderColor: 'rgba(255,255,255,0.12)' };
 const st = StyleSheet.create({
   top: { position: 'absolute', left: 0, right: 0, top: 0, gap: 10 },
+  setup: { gap: 10, padding: 12, borderRadius: 18, backgroundColor: 'rgba(26,18,32,0.94)', borderWidth: 1.5, borderColor: '#FFAD36' },
+  setupDone: { height: 36, paddingHorizontal: 16, borderRadius: radius.pill, backgroundColor: '#FFAD36', alignItems: 'center', justifyContent: 'center' },
+  setupDoneText: { fontFamily: font.extrabold, fontSize: 13, color: '#1A1220' },
   search: { flexDirection: 'row', alignItems: 'center', gap: 10, height: 46, paddingHorizontal: 14, borderRadius: radius.pill, ...glass },
   input: { flex: 1, fontFamily: font.bold, fontSize: 15, color: color.text, height: 44, ...(Platform.OS === 'web' ? ({ outlineStyle: 'none' } as object) : {}) },
   clear: { fontFamily: font.bold, fontSize: 22, lineHeight: 24, color: color.textMuted },
