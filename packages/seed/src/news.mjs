@@ -4,6 +4,9 @@
 // 2026-12-18 update, each fact in two sources that agree: Take-Two's launch release and Vice (sales);
 // Tbreak and GamerTagMythras (patches 1.002.002, 1.003 and 1.003.001, no PC or Online date);
 // Wikipedia and TechPowerUp (The Game Awards 2026).
+// 2026-12-26 update: GamesBeat and The Next Web (Circana, November 2026 in the US); Dexerto and Beebom (trophy
+// rates on PSNProfiles, PS5 only, since the Xbox figures they give disagree); GamerHeadlines and TheClick (no patch
+// after 1.003.001 as of Dec 23-24); FinChannel and Vice (no snow or holiday update in GTA VI, the clips are mods).
 import { tr } from './text.mjs';
 
 // [publishedAt, kind, title, summary, body paragraphs]
@@ -98,6 +101,30 @@ export const NEWS = [
       tr('También Mejor dirección, Mejor narrativa, Mejor música, Mejor diseño de audio, Mejor acción y aventura, el voto del público y Mejor actuación para Manni L. Perez, la voz de Lucia.',
         'Also Best Game Direction, Best Narrative, Best Score and Music, Best Audio Design, Best Action/Adventure, Players’ Voice and Best Performance for Manni L. Perez as Lucia.'),
       tr('La única categoría que no ganó fue Mejor dirección de arte.', 'The only category it lost was Best Art Direction.'),
+    ]],
+  ['2026-12-17T11:00:00-06:00', 'launch', tr('El mejor noviembre en EE. UU.', 'The best November in the US'),
+    tr('Según Circana, es el lanzamiento con más ventas en dólares en la historia de Estados Unidos.', 'Circana says it is the biggest launch in US history by dollar sales.'),
+    [
+      tr('El gasto en videojuegos en Estados Unidos llegó a $7,135 millones en noviembre, 31% más que hace un año y récord para ese mes.', 'US video game spending reached $7.135 billion in November, up 31% on last year and a record for the month.'),
+      tr('Fue el juego más vendido del mes y del año, y ya es el más vendido de la historia en PS5 y en Xbox Series. Circana solo mide ventas en Estados Unidos.', "It was the best-selling game of the month and of the year, and it's already the best seller ever on PS5 and Xbox Series. Circana only tracks US sales."),
+    ]],
+  ['2026-12-21T12:00:00-06:00', 'event', tr('Solo 1 de cada 9 terminó la historia', 'Only 1 in 9 has finished the story'),
+    tr('Un mes después, cerca del 11% de los jugadores de PS5 tiene el trofeo de la última misión.', 'A month in, about 11% of PS5 players have the trophy for the final mission.'),
+    [
+      tr('El capítulo 3 es donde más gente se queda: lo termina el 28%. El capítulo 4, el 13%, y el platino, el 0.1%.', 'Chapter 3 is where most people stall: 28% finish it. Chapter 4, 13%, and the platinum, 0.1%.'),
+      tr('Son datos de PSNProfiles, que solo cuenta a quienes registran sus trofeos. ¿Cómo vas tú? Revísalo en Historia.', 'The figures come from PSNProfiles, which only counts players who track their trophies. How are you doing? Check Story.'),
+    ]],
+  ['2026-12-23T10:00:00-06:00', 'known-issue', tr('Ni parche 1.004 ni nieve', 'No patch 1.004, no snow'),
+    tr('El último parche sigue siendo 1.003.001, del 8 de diciembre. Las notas de un "1.004" que circulan son falsas.', 'The latest patch is still 1.003.001, from December 8. The "1.004" notes going around are fake.'),
+    [
+      tr('Rockstar tampoco ha anunciado nieve ni un evento navideño en Leonida. Los videos con nieve salen de mods que activan archivos sin terminar.', "Rockstar hasn't announced snow or a holiday event in Leonida either. The snowy clips come from mods that switch on unfinished files."),
+      tr('La nieve navideña de Rockstar es para GTA Online (GTA V), del 17 de diciembre al 6 de enero.', "Rockstar's holiday snow is for GTA Online (GTA V), from December 17 to January 6."),
+    ]],
+  ['2026-12-26T10:00:00-06:00', 'event', tr('Concurso de fotos: Último atardecer', 'Photo contest: Last sunset'),
+    tr('Despide el año con tu mejor atardecer en Leonida. Cierra el 31 de diciembre.', 'See the year out with your best Leonida sunset. Closes December 31.'),
+    [
+      tr('SunsetSally ganó Hora dorada con un atardecer en Key Lento, entre más de 18,000 fotos.', 'SunsetSally won Golden hour with a Key Lento sunset, out of more than 18,000 photos.'),
+      tr('Es un concurso de Leonida Companion, no del juego. Participa desde Comunidad.', "It's a Leonida Companion contest, not an in-game one. Enter from Social."),
     ]],
   ['2027-04-07T10:00:00-06:00', 'online', tr('Online llega el 14 de abril', 'Online arrives April 14'),
     tr('Anuncio hipotético para la demo: crews, negocios compartidos y eventos semanales.', 'A hypothetical announcement for the demo: crews, shared businesses and weekly events.'),

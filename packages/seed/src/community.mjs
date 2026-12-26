@@ -39,7 +39,7 @@ export const PHOTOS = [
 // The photo of the week (the most liked of the last seven days).
 export const FEATURED_PHOTO = 'ph1';
 // This week's photo contest. top: the leading photos, by index in PHOTOS.
-export const CONTEST = { theme: tr('Hora dorada', 'Golden hour'), brief: tr('Atardeceres y amaneceres en cualquier rincón de Leonida.', 'Sunsets and sunrises anywhere in Leonida.'), entries: 18240, top: [3, 7, 9] };
+export const CONTEST = { theme: tr('Último atardecer', 'Last sunset'), brief: tr('Tu mejor atardecer para despedir el año, en cualquier rincón de Leonida.', 'Your best sunset to see the year out, anywhere in Leonida.'), entries: 3960, top: [9, 4, 10] };
 // The player's own photos, to enter the contest with. [art, region, place, caption, game time]
 export const MY_PHOTOS = [
   ['leonida-keys', 'leonida-keys', 'nws8m4yh', tr('El puente largo de los Cayos', 'The long bridge across the Keys'), '18:55'],
@@ -55,7 +55,7 @@ export const CHALLENGES = [
   { id: 'deep-breath', title: tr('Respira hondo', 'Deep breath'), goal: 3, unit: tr('lugares de meditación', 'meditation spots'), done: 1, players: 96300 },
   { id: 'golden-gun', title: tr('Pulso de oro', 'Golden aim'), goal: 3, unit: tr('oros en el campo de tiro', 'shooting range golds'), done: 3, players: 121700 },
 ];
-export const CHALLENGE_ENDS = '2026-12-24T23:59:00-06:00';
+export const CHALLENGE_ENDS = '2026-12-31T23:59:00-06:00';
 
 export const CREATORS = [
   { id: 'map-maven', name: 'MapMaven', focus: tr('Rutas de coleccionables', 'Collectible routes'), followers: 412000, scene: 'mount-kalaga',
