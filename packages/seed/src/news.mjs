@@ -7,6 +7,8 @@
 // 2026-12-26 update: GamesBeat and The Next Web (Circana, November 2026 in the US); Dexerto and Beebom (trophy
 // rates on PSNProfiles, PS5 only, since the Xbox figures they give disagree); GamerHeadlines and TheClick (no patch
 // after 1.003.001 as of Dec 23-24); FinChannel and Vice (no snow or holiday update in GTA VI, the clips are mods).
+// 2026-12-29 update: Dexerto and Insider Gaming (a hidden Reduce Vignetting setting, found by a dataminer, not
+// announced by Rockstar).
 import { tr } from './text.mjs';
 
 // [publishedAt, kind, title, summary, body paragraphs]
@@ -125,6 +127,12 @@ export const NEWS = [
     [
       tr('SunsetSally ganó Hora dorada con un atardecer en Key Lento, entre más de 18,000 fotos.', 'SunsetSally won Golden hour with a Key Lento sunset, out of more than 18,000 photos.'),
       tr('Es un concurso de Leonida Companion, no del juego. Participa desde Comunidad.', "It's a Leonida Companion contest, not an in-game one. Enter from Social."),
+    ]],
+  ['2026-12-27T11:00:00-06:00', 'known-issue', tr('Viene un ajuste para la viñeta', 'A vignette setting is on the way'),
+    tr('En los archivos del juego apareció la opción "Reducir viñeta", que suaviza los bordes oscuros de la pantalla. Todavía no se puede activar.', 'A "Reduce Vignetting" option has turned up in the game files. It softens the dark edges of the screen, but you can\'t turn it on yet.'),
+    [
+      tr('La encontró un dataminer y Rockstar no la ha anunciado. Según esa persona, Rockstar puede activarla desde sus servidores, sin parche.', "A dataminer found it and Rockstar hasn't announced it. The dataminer says Rockstar can switch it on from its servers, with no patch."),
+      tr('No se sabe cuándo llegará ni si quitará el efecto del todo. Rockstar ya había dicho que la viñeta es una decisión artística.', "There's no word on when it arrives or whether it removes the effect completely. Rockstar has said the vignette is an artistic choice."),
     ]],
   ['2027-04-07T10:00:00-06:00', 'online', tr('Online llega el 14 de abril', 'Online arrives April 14'),
     tr('Anuncio hipotético para la demo: crews, negocios compartidos y eventos semanales.', 'A hypothetical announcement for the demo: crews, shared businesses and weekly events.'),
