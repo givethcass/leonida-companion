@@ -4,7 +4,7 @@
 // afar and the names of towns and neighborhoods up close.
 import { forwardRef, memo, useCallback, useEffect, useImperativeHandle, useMemo, useRef, useState } from 'react';
 import { Linking, PanResponder, Platform, Pressable, StyleSheet, Text, View } from 'react-native';
-import Svg, { Circle, G, Path, Rect, Text as SvgText } from 'react-native-svg';
+import Svg, { Circle, G, Path, Polyline, Rect, Text as SvgText } from 'react-native-svg';
 import type { MapArea, MapSource, Poi, Region, RegionId } from '@/api/types';
 import { useT } from '@/lib/lang';
 import { Icon } from '../Icon';
@@ -41,6 +41,10 @@ interface Props {
   source?: MapSource;
   /** Room the overlays take, in points: the map still fills the frame but fits content inside the rest. */
   pad?: { top: number; bottom: number; left?: number; right?: number };
+  /** The box to open on (map units) instead of all of Leonida. */
+  initial?: Box;
+  /** A driving order to draw under the pins (the route to 100%). */
+  route?: { x: number; y: number }[];
 }
 
 const MIN_U = 0.09;
@@ -57,7 +61,7 @@ function GlyphPaths({ glyph, x, y, size, stroke, width }: { glyph: Glyph; x: num
   );
 }
 
-export const PoiMap = forwardRef<PoiMapHandle, Props>(function PoiMap({ regions, areas, points, styleOf, stateOf, labelOf, selected, onSelect, onRegion, source, pad = { top: 0, bottom: 0 } }, ref) {
+export const PoiMap = forwardRef<PoiMapHandle, Props>(function PoiMap({ regions, areas, points, styleOf, stateOf, labelOf, selected, onSelect, onRegion, source, pad = { top: 0, bottom: 0 }, initial, route }, ref) {
   const t = useT();
   const [size, setSize] = useState({ w: 0, h: 0 });
   const [view, setView] = useState<View3 | null>(null);
@@ -101,7 +105,7 @@ export const PoiMap = forwardRef<PoiMapHandle, Props>(function PoiMap({ regions,
   // Keep a point in the free part: shift by the overlays like viewFor does.
   const viewOf = (v: View3): View3 => ({ ...v, cx: v.cx - ((padL - padR) / 2) * v.u, cy: v.cy - ((pad.top - pad.bottom) / 2) * v.u });
 
-  useEffect(() => { if (size.w && !viewRef.current) setView(home()); }, [size.w, size.h, home]);
+  useEffect(() => { if (size.w && !viewRef.current) setView(initial ? viewFor(initial) : home()); }, [size.w, size.h, home, initial, viewFor]);
 
   const zoomAt = useCallback((factor: number, sx?: number, sy?: number) => {
     const v = viewRef.current; if (!v) return;
@@ -195,6 +199,12 @@ export const PoiMap = forwardRef<PoiMapHandle, Props>(function PoiMap({ regions,
         <Rect x={vx} y={vy} width={vw} height={vh} fill={SEA} onPress={() => onSelect(null)} />
         {tileLayer}
         {base}
+        {route && route.length > 1 && (
+          <G pointerEvents="none">
+            <Polyline points={route.map((p) => `${p.x},${p.y}`).join(' ')} fill="none" stroke="#1A1220" strokeOpacity={0.55} strokeWidth={px(6)} strokeLinejoin="round" strokeLinecap="round" />
+            <Polyline points={route.map((p) => `${p.x},${p.y}`).join(' ')} fill="none" stroke={color.primary} strokeWidth={px(2.6)} strokeDasharray={`${px(6)} ${px(4)}`} strokeLinejoin="round" strokeLinecap="round" />
+          </G>
+        )}
 
         {/* Towns and neighborhoods up close; region names from afar. */}
         {near && areas.filter((a) => inView(a.x, a.y, px(80))).map((a) => (

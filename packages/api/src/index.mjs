@@ -61,6 +61,7 @@ export function createApi(opts) {
     ['GET', /^\/map\/places$/, (_, q) => d.places.filter((p) => (!q.region || p.region === q.region) && (!q.type || p.type === q.type))],
     ['GET', /^\/me\/collectibles$/, () => d.collectibles],
     ['GET', /^\/me\/completion$/, () => ({ percent: d.player.completionPercent, unlocked: d.player.storyPercent === 100, items: d.completion })],
+    ['GET', /^\/route$/, () => d.route],
     ['GET', /^\/me\/trophies$/, () => d.trophies],
     ['GET', /^\/vehicles$/, () => d.vehicles],
     ['GET', /^\/me\/garage$/, () => d.garage],

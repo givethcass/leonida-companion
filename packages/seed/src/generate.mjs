@@ -11,6 +11,7 @@ import { NEWS } from './news.mjs';
 import { PHOTOS, FEATURED_PHOTO, CONTEST, MY_PHOTOS, CHALLENGES, CHALLENGE_ENDS, CREATORS, RIVAL } from './community.mjs';
 import { MARKERS } from './gta6map.mjs';
 import { buildPois } from './pois.mjs';
+import { buildRoute, REQ_OF, SWEEP_NAMES } from './route.mjs';
 
 const HOUR = 3600e3;
 const slug = (s) => s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)/g, '');
@@ -203,9 +204,10 @@ export function generate({ seed = SEED, profile } = {}) {
 
   const characters = CHARACTERS.map((c) => ({ protagonist: false, ...c }));
   const poi = buildPois({ seed, missions, collectibles, completion, player, fresh });
-  const meta = { seed, launch: LAUNCH, now: DEMO_NOW, onlineDay: ONLINE_DAY, moments: DEMO_MOMENTS, counties: COUNTIES, contractVersion: '0.8.0' };
+  const meta = { seed, launch: LAUNCH, now: DEMO_NOW, onlineDay: ONLINE_DAY, moments: DEMO_MOMENTS, counties: COUNTIES, contractVersion: '0.9.0' };
+  const route = { stages: buildRoute({ points: poi.points, missions, sideLines }), reqOf: REQ_OF, kinds: SWEEP_NAMES };
   return {
     meta, player, chapters, missions, characters, sideLines, regions, places, collectibles, completion, trophies,
-    vehicles, garage, properties, news, community, sponsors: SPONSORS, poi,
+    vehicles, garage, properties, news, community, sponsors: SPONSORS, poi, route,
   };
 }

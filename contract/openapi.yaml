@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: Leonida Companion API (simulated)
-  version: 0.8.0
+  version: 0.9.0
   description: >
     Contract for the simulated backend of Leonida Companion, a portfolio concept of an
     official-style companion app for GTA 6. Unofficial; not affiliated with Rockstar Games
@@ -39,6 +39,11 @@ paths:
       summary: The 35 requirements of 100% completion and the player's progress on each
       responses:
         '200': { description: OK, content: { application/json: { schema: { $ref: '#/components/schemas/Completion' } } } }
+  /route:
+    get:
+      summary: The route to 100%, a suggested order of steps (story chapters, sweeps of places, warnings) with the 100% requirement each kind of place counts toward
+      responses:
+        '200': { description: OK, content: { application/json: { schema: { $ref: '#/components/schemas/Route' } } } }
   /me/trophies:
     get:
       summary: All 55 trophies, with the date the player earned each one
@@ -333,6 +338,40 @@ components:
         done: { type: integer, minimum: 0 }
         unit: { type: string, enum: [money, percent] }
         note: { type: string }
+    Route:
+      type: object
+      description: Since 0.9.0. Positions are the game's; the order, the legs and the minutes are the app's own suggestion.
+      required: [stages, reqOf, kinds]
+      properties:
+        stages: { type: array, minItems: 7, maxItems: 7, items: { $ref: '#/components/schemas/RouteStage' } }
+        reqOf: { type: object, description: Map point category to the CompletionItem id it counts toward, additionalProperties: { type: string } }
+        kinds: { type: object, description: Name of each kind of sweep, additionalProperties: { type: string } }
+    RouteStage:
+      type: object
+      required: [n, title, sub, regions, steps, minutes]
+      properties:
+        n: { type: integer, minimum: 1, maximum: 7 }
+        title: { type: string }
+        sub: { type: string }
+        regions: { type: array, items: { $ref: '#/components/schemas/RegionId' } }
+        steps: { type: array, items: { $ref: '#/components/schemas/RouteStep' } }
+        minutes: { type: integer, minimum: 0, description: Estimated time for the stage }
+    RouteStep:
+      type: object
+      required: [id, type]
+      properties:
+        id: { type: string }
+        type: { type: string, enum: [story, side, sweep, before, launder, final] }
+        chapter: { type: integer, minimum: 1, maximum: 5 }
+        missions: { type: array, items: { type: string }, description: Mission ids (story) }
+        lines: { type: array, items: { type: string }, description: Side line ids (side) }
+        kind: { type: string, enum: [collect, stunts, activities, crime, discover] }
+        region: { $ref: '#/components/schemas/RegionId' }
+        area: { type: string, description: The town or neighborhood the leg goes through }
+        part: { type: integer, minimum: 1 }
+        parts: { type: integer, minimum: 2 }
+        stops: { type: array, items: { type: string }, description: Map point ids in driving order (sweep) }
+        minutes: { type: integer, minimum: 0 }
     Completion:
       type: object
       required: [percent, unlocked, items]

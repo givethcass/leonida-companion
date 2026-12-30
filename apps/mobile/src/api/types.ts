@@ -1,4 +1,4 @@
-// Types for contract/openapi.yaml v0.3.0 (hand-written; the contract is the source of truth).
+// Types for contract/openapi.yaml v0.9.0 (hand-written; the contract is the source of truth).
 export type RegionId = 'mount-kalaga' | 'ambrosia' | 'port-gellhorn' | 'grassrivers' | 'vice-city' | 'leonida-keys';
 export type PlaceType = 'shop' | 'safehouse' | 'landmark' | 'service';
 export type Protagonist = 'jason' | 'lucia' | 'duo';
@@ -75,3 +75,13 @@ export interface Poi {
 export interface MapArea { name: string; region: RegionId; x: number; y: number }
 /** Where exact points come from: credit and a link to each place's page (link + id). */
 export interface MapSource { name: string; url: string; link: string; linkEs: string }
+
+/** The route to 100% (contract 0.9.0): a suggested order; positions are the game's, the order and times the app's. */
+export type SweepKind = 'collect' | 'stunts' | 'activities' | 'crime' | 'discover';
+export interface RouteStep {
+  id: string; type: 'story' | 'side' | 'sweep' | 'before' | 'launder' | 'final';
+  chapter?: number; missions?: string[]; lines?: string[];
+  kind?: SweepKind; region?: RegionId; area?: string; part?: number; parts?: number; stops?: string[]; minutes?: number;
+}
+export interface RouteStage { n: number; title: string; sub: string; regions: RegionId[]; steps: RouteStep[]; minutes: number }
+export interface Route { stages: RouteStage[]; reqOf: Record<string, string>; kinds: Record<SweepKind, string> }

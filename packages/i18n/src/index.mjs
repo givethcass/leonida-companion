@@ -1,8 +1,9 @@
 import { exact, templates } from './content.mjs';
 import { ui as base } from './ui.mjs';
 import { onboarding } from './onboarding.mjs';
+import { route } from './route.mjs';
 
-const ui = { ...base, ...onboarding };
+const ui = { ...base, ...onboarding, ...route };
 const all = { ...exact, ...ui };
 const compiled = [...templates, ...Object.entries(ui).filter(([k]) => k.includes('{'))].map(([es, en]) => {
   const names = [...es.matchAll(/\{(\w)\}/g)].map((m) => m[1]);

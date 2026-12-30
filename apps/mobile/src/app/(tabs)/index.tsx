@@ -11,7 +11,10 @@ import { FEEDBACK_URL } from '@/lib/feedback';
 import { ago, money } from '@/lib/format';
 import { useT } from '@/lib/lang';
 import { clearMarks, useMarks } from '@/lib/marks';
-import { saveProfile, useProfile } from '@/lib/profile';
+import { currentProfile, FRESH, saveProfile, useProfile } from '@/lib/profile';
+import { clearTracker, useRoute } from '@/lib/tracker';
+import { KIND_TINT, regionName, StepRow, st as rbits, useStepText } from '@/route/bits';
+import { RouteMini } from '@/ui/map/RouteMini';
 import { NEWS_KIND, newsScene } from '@/lib/news';
 import { CountUp, GradientTitle, Reveal, Ring } from '@/ui/fx';
 import { Icon, type IconName } from '@/ui/Icon';
@@ -33,7 +36,25 @@ export default function HomeScreen() {
   const { profile, fresh } = useProfile();
   const who = m.who === 'duo' ? 'Jason & Lucia' : m.who === 'jason' ? 'Jason' : 'Lucia';
 
-  const hero = (
+  const r = useRoute();
+  const tracking = r.tracker.started;
+  const stage = r.route.stages[r.current];
+  const next = r.nextMission;
+
+  const hero = tracking ? (
+    <Hero scene="sunset" height={460}>
+      <Reveal delay={60}><Overline style={{ color: color.primary }}>{t('Tu ruta al 100%')} · {t('Etapa {a} de {b}', { a: stage.n, b: r.route.stages.length })}</Overline></Reveal>
+      <Reveal delay={140}><Text style={display.hero} accessibilityRole="header">{t(stage.title)}</Text></Reveal>
+      <Reveal delay={220}><Text style={st.meta}>{t(stage.sub)}</Text></Reveal>
+      <Reveal delay={300} style={{ flexDirection: 'row', alignItems: 'center', gap: 14, marginTop: 10 }}>
+        <Ring value={r.percent / 100} size={84} stroke={8} label={t('Ruta')} />
+        <View style={{ flex: 1, gap: 8 }}>
+          <Text style={st.who} numberOfLines={2}>{next ? t('Siguiente: {a}', { a: next.title }) : t('Historia terminada')}</Text>
+          <Button onPress={() => router.push('/ruta')}>{t('Ver mi ruta')}</Button>
+        </View>
+      </Reveal>
+    </Hero>
+  ) : (
     <Hero scene="sunset" height={480}>
       <Reveal delay={60}><Overline style={{ color: color.primary }}>{fresh && done === 0 ? t('Tu primera misión') : t('Sigue donde te quedaste')}</Overline></Reveal>
       <Reveal delay={140}><Text style={display.hero} accessibilityRole="header">{t(m.title)}</Text></Reveal>
@@ -48,7 +69,8 @@ export default function HomeScreen() {
         <Ring value={p.storyPercent / 100} size={84} stroke={8} label={t('Historia')} />
         <View style={{ flex: 1, gap: 8 }}>
           <Text style={st.who}>{who} · {t('Misión {a} de {b}', { a: done + 1, b: missions.length })}</Text>
-          <Button onPress={() => router.push('/historia')}>{t('Continuar historia')}</Button>
+          <Text style={st.meta} numberOfLines={2}>{t('Lleva tu partida al 100%, paso a paso y a tu ritmo.')}</Text>
+          <Button onPress={() => router.push('/ruta/empezar')}>{t('Empezar mi ruta al 100%')}</Button>
         </View>
       </Reveal>
     </Hero>
@@ -56,6 +78,7 @@ export default function HomeScreen() {
 
   return (
     <Screen hero={hero}>
+      {tracking && <Reveal delay={320}><TrackerCard r={r} /></Reveal>}
       {fresh && profile?.mapSetup === 'later' && (
         <Reveal delay={340}><SetupCard onOpen={() => router.push('/puntos')} onClose={() => saveProfile({ ...profile, mapSetup: 'done' })} /></Reveal>
       )}
@@ -188,6 +211,58 @@ function SetupCard({ onOpen, onClose }: { onOpen: () => void; onClose: () => voi
   );
 }
 
+/** The route to 100% on Home: what to do now. The next mission (checked off here in the installable app), the
+ * next sweep of the region the story is in, with its map, and what is waiting: characters, warnings, what was left behind. */
+function TrackerCard({ r }: { r: ReturnType<typeof useRoute> }) {
+  const t = useT();
+  const { title, sub } = useStepText(r);
+  const m = r.nextMission;
+  const p = currentProfile();
+  const s = r.sweep;
+  const stops = s ? s.stops!.map((id) => r.points.get(id)!).filter(Boolean) : [];
+  return (
+    <View style={{ gap: 10 }}>
+      <SectionHead title={t('Ahora')} action={t('Toda la ruta')} onAction={() => router.push('/ruta')} />
+      {m && (
+        <View style={rbits.card}>
+          <Text style={rbits.overline}>{t('Historia')} · {t('Cap. {a}', { a: m.chapter })} · {regionName(m.region)}</Text>
+          <Text style={[rbits.big, { fontSize: 22 }]}>{m.title}</Text>
+          {m.tip ? <Body muted lines={2}>{t(m.tip)}</Body> : null}
+          <View style={{ flexDirection: 'row', gap: 8, flexWrap: 'wrap' }}>
+            {FRESH && p ? <Button onPress={() => saveProfile({ ...p, done: Math.min(90, p.done + 1) })}>{t('Ya la terminé')}</Button> : null}
+            <Button ghost onPress={() => router.push(`/mision/${m.id}`)}>{t('Ver la ficha')}</Button>
+          </View>
+        </View>
+      )}
+      {s && (
+        <Tap onPress={() => router.push(`/ruta/${s.id}`)} label={title(s)} style={rbits.card}>
+          <Text style={[rbits.overline, { color: KIND_TINT[s.kind!] }]}>{t('Mientras estás por aquí')}</Text>
+          <Text style={[rbits.big, { fontSize: 22 }]}>{title(s)}</Text>
+          <Text style={rbits.sub}>{sub(s)}</Text>
+          {stops.length > 0 && <RouteMini stops={stops.map((q) => ({ x: q.x, y: q.y, found: r.marks.isFound(q), tint: KIND_TINT[s.kind!] }))} />}
+          <Text style={[rbits.title, { color: color.primary }]}>{t('Abrir el tramo')} ›</Text>
+        </Tap>
+      )}
+      {(r.side || r.warn || r.behind.length > 0) && (
+        <View style={[rbits.card, { paddingVertical: 4 }]}>
+          {r.side && <StepRow r={r} s={r.side} />}
+          {r.warn && <StepRow r={r} s={r.warn} />}
+          {r.behind.length > 0 && (
+            <Pressable onPress={() => router.push('/ruta')} accessibilityRole="button" style={rbits.row}>
+              <View style={[rbits.dot, { backgroundColor: '#C59BFF' }]}><Text style={rbits.dotText}>{r.behind.length}</Text></View>
+              <View style={{ flex: 1 }}>
+                <Text style={rbits.title}>{t('Te quedó atrás')}</Text>
+                <Text style={rbits.sub}>{t('{a} tramos de etapas anteriores. Nada se pierde.', { a: r.behind.length })}</Text>
+              </View>
+              <Icon name="chev" size={15} color={color.textSubtle} />
+            </Pressable>
+          )}
+        </View>
+      )}
+    </View>
+  );
+}
+
 /** Installable app: who is set up on this phone, and a way to start over (two taps, no dialog). */
 function StartOver({ gamertag, platform }: { gamertag: string; platform: string }) {
   const t = useT();
@@ -197,7 +272,7 @@ function StartOver({ gamertag, platform }: { gamertag: string; platform: string 
       <Text style={st.ago}>{t('Configurada para {a}', { a: `${gamertag} · ${platform}` })}</Text>
       <Pressable onPress={() => {
         if (!sure) { setSure(true); setTimeout(() => setSure(false), 4000); return; }
-        clearMarks(); saveProfile(null); router.replace('/bienvenida');
+        clearMarks(); clearTracker(); saveProfile(null); router.replace('/bienvenida');
       }} accessibilityRole="button" hitSlop={8}>
         <Text style={[st.reset, sure && { color: color.action }]}>{sure ? t('Toca otra vez para borrar todo') : t('Empezar de cero')}</Text>
       </Pressable>
